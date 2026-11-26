@@ -46,7 +46,7 @@ class TestGenerateSpecUsage:
     def test_returns_usage_with_tokens(self, tmp_path, config):
         client = MagicMock()
         client.chat.completions.create.return_value = _make_response(
-            '{"run_id": "run_0001", "primary_outcome": {"mapped_variable": "y"}, "treatment_variable": {"mapped_variable": "t"}, "files_to_use": ["data.csv"], "model": "difference_in_means"}'
+            '{"run_id": "run_0001", "planned_analyses": [{"id": "a1", "name": "Primary", "section": "", "source_text": "", "is_primary": true, "outcome": {"plan_label": "y", "exact_text": "y", "mapped_variable": "y", "file": "data.csv"}, "treatment_variable": {"mapped_variable": "t"}, "estimand": "intent_to_treat", "exclusion_criteria": [], "statistical_method": {"model_family": "difference_in_means"}, "hypothesis_test": "two-sided", "other_notes": [], "assumptions": []}], "files_to_use": ["data.csv"]}'
         )
         with patch("reanalysis_tool.spec_generator.OpenAI", return_value=client):
             spec, usage = generate_spec(
@@ -54,8 +54,9 @@ class TestGenerateSpecUsage:
                 tmp_path,
                 "run_0001",
                 "conservative_plan_follower",
-                {"estimand": "intent_to_treat", "population": "pop", "primary_outcome": {"label": "x"}},
+                {"plan_id": "p1", "planned_analyses": [], "unbundled_elements": []},
                 {"files": []},
+                {"planned_analyses": [], "unbundled_elements": []},
             )
         assert spec["run_id"] == "run_0001"
         assert usage["prompt_tokens"] == 100
@@ -71,8 +72,9 @@ class TestGenerateSpecUsage:
                 tmp_path,
                 "run_0001",
                 "conservative_plan_follower",
-                {"estimand": "intent_to_treat", "population": "pop", "primary_outcome": {"label": "x"}},
+                {"plan_id": "p1", "planned_analyses": [], "unbundled_elements": []},
                 {"files": []},
+                {"planned_analyses": [], "unbundled_elements": []},
             )
         assert spec["run_id"] == "run_0001"
         assert usage is None
@@ -86,8 +88,9 @@ class TestGenerateSpecUsage:
                 tmp_path,
                 "run_0001",
                 "conservative_plan_follower",
-                {"estimand": "intent_to_treat", "population": "pop", "primary_outcome": {"label": "x"}},
+                {"plan_id": "p1", "planned_analyses": [], "unbundled_elements": []},
                 {"files": []},
+                {"planned_analyses": [], "unbundled_elements": []},
             )
         assert spec["run_id"] == "run_0001"
         assert usage is not None

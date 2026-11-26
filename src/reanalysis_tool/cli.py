@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import click
+import yaml
 
 from reanalysis_tool.access_control import (
     AccessControl,
@@ -49,18 +50,24 @@ def validate_config(config_path: str) -> None:
 @main.command()
 @click.argument("config_path", type=click.Path(exists=True, dir_okay=False))
 def parse_plan(config_path: str) -> None:
-    """Stage 1: parse analysis plan into plan_contract.json."""
+    """Stage 1: parse analysis plan into plan_contract.json and plan_evidence.yaml."""
     config = load_config(config_path)
     access = AccessControl(config)
     access.ensure_state(State.UNINITIALIZED)
 
-    contract = run_parse_plan(config)
-    out_path = Path(config.output.ai_work_dir) / "plan_contract.json"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(contract.model_dump_json(indent=2), encoding="utf-8")
-    click.echo(f"Wrote plan contract to {out_path}")
+    plan_evidence, plan_contract = run_parse_plan(config)
+    out_dir = Path(config.output.ai_work_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-    usage_path = Path(config.output.ai_work_dir) / "plan_parse_usage.json"
+    evidence_path = out_dir / "plan_evidence.yaml"
+    evidence_path.write_text(yaml.dump(plan_evidence.model_dump(mode="json"), default_flow_style=False, sort_keys=False), encoding="utf-8")
+    click.echo(f"Wrote plan evidence to {evidence_path}")
+
+    contract_path = out_dir / "plan_contract.json"
+    contract_path.write_text(plan_contract.model_dump_json(indent=2), encoding="utf-8")
+    click.echo(f"Wrote plan contract to {contract_path}")
+
+    usage_path = out_dir / "plan_parse_usage.json"
     if usage_path.exists():
         try:
             usage = json.loads(usage_path.read_text(encoding="utf-8"))
@@ -105,8 +112,10 @@ def run(config_path: str, n_runs: int) -> None:
     access.ensure_state(State.DATA_INVENTORIED)
 
     plan_path = Path(config.output.ai_work_dir) / "plan_contract.json"
+    evidence_path = Path(config.output.ai_work_dir) / "plan_evidence.yaml"
     inventory_path = Path(config.output.ai_work_dir) / "data_inventory.json"
     plan_contract = json.loads(plan_path.read_text(encoding="utf-8"))
+    plan_evidence = yaml.safe_load(evidence_path.read_text(encoding="utf-8")) if evidence_path.exists() else None
     data_inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
 
     archetype_ids = allocate_archetypes(n_runs)
@@ -118,7 +127,7 @@ def run(config_path: str, n_runs: int) -> None:
         validation = None
         llm_usage = None
         try:
-            spec, llm_usage = generate_spec(config, workspace, run_id, archetype_id, plan_contract, data_inventory)
+            spec, llm_usage = generate_spec(config, workspace, run_id, archetype_id, plan_contract, data_inventory, plan_evidence)
             validation = validate_spec(spec, plan_contract, data_inventory, config, workspace)
             spec_path = workspace / "work" / "analysis_spec.json"
             spec_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")

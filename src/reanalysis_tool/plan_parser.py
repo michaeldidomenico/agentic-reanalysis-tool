@@ -1,4 +1,4 @@
-"""Parse analysis plans from PDF/DOCX into a structured plan contract."""
+"""Parse analysis plans from PDF/DOCX into a structured plan contract and evidence."""
 from __future__ import annotations
 
 import hashlib
@@ -15,24 +15,37 @@ from pypdf import PdfReader
 from reanalysis_tool.config import Config
 
 
+class PlannedAnalysis(BaseModel):
+    id: str
+    name: str
+    section: str = ""
+    source_text: str = ""
+    is_primary: bool = True
+    outcome: dict[str, str] = {}
+    estimand: str = ""
+    hypothesis_test: str = ""
+    exclusion_criteria: list[str] = []
+    statistical_method: str = ""
+    other_notes: list[str] = []
+    assumptions: list[str] = []
+
+
+class PlanEvidence(BaseModel):
+    schema_version: str = "1.0"
+    plan_id: str
+    source_file: str
+    source_hash: str
+    planned_analyses: list[dict[str, Any]] = []
+    unbundled_elements: list[dict[str, Any]] = []
+
+
 class PlanContract(BaseModel):
     schema_version: str = "1.0"
     plan_id: str
     source_file: str
     source_hash: str
-    primary_outcome: dict[str, str]
-    estimand: str
-    population: str
-    treatment_definition: str
-    comparison_definition: str
-    primary_method: str
-    secondary_outcomes: list[str] = []
-    required_analyses: list[str] = []
-    constraints: list[str] = []
-    binding_commitments: dict[str, str] = {}
-    underspecified_elements: list[str] = []
-    ambiguities: list[dict[str, str]] = []
-    raw_text: str = ""
+    planned_analyses: list[dict[str, Any]] = []
+    unbundled_elements: list[dict[str, Any]] = []
 
 
 _SUPPORTED_PLAN_EXTENSIONS = {".pdf", ".docx"}
@@ -90,15 +103,12 @@ def _extract_json(text: str) -> str:
     3. The stripped raw text as a last resort.
     """
     text = text.strip()
-    # 1) Markdown code fence with or without language tag
     match = re.search(r'```(?:json)?\s*([\s\S]*?)\s*```', text)
     if match:
         return match.group(1).strip()
-    # 2) First top-level JSON object
     match = re.search(r'\{[\s\S]*\}', text)
     if match:
         return match.group(0).strip()
-    # 3) Fallback to whatever is left
     return text
 
 
@@ -123,7 +133,7 @@ def _usage_from_response(response, model: str) -> dict[str, Any]:
     }
 
 
-def _structure_with_llm(text: str, config: Config) -> tuple[dict[str, Any], dict[str, Any] | None]:
+def _structure_with_llm(text: str, config: Config) -> tuple[dict[str, Any], dict[str, Any] | None, dict[str, Any]]:
     from openai import OpenAI
 
     api_key = os.environ.get("OPENROUTER_API_KEY")
@@ -138,15 +148,16 @@ def _structure_with_llm(text: str, config: Config) -> tuple[dict[str, Any], dict
     )
 
     system = (
-        "You are a research methods assistant. Extract a structured analysis plan contract "
-        "from the provided text. Return ONLY valid JSON matching the schema: "
-        '{"plan_id":"string","primary_outcome":{"label":"string","description":"string"},'
-        '"estimand":"intent_to_treat|treatment_on_the_treated|average_treatment_effect|unspecified",'
-        '"population":"string","treatment_definition":"string","comparison_definition":"string","primary_method":"string","secondary_outcomes":["string"],"required_analyses":["string"],'
-        '"constraints":["string"],"binding_commitments":{"primary_outcome":"string","estimand":"string",'
-        '"population":"string","treatment_definition":"string","comparison_definition":"string","primary_method":"string"},'
-        '"underspecified_elements":["string"],"ambiguities":[{"element":"string","plan_language":"string","resolution":"leave_to_evaluator|require_human_review"}]}. '
-        "Use exact plan language where possible. Do not invent details."
+        "You are a research methods assistant. Extract a structured evidence contract "
+        "from the provided analysis plan text. Return ONLY valid JSON with this shape: "
+        '{"plan_id":"string","planned_analyses":[{"id":"string","name":"string","section":"string",'
+        '"source_text":"string","is_primary":true,"outcome":{"exact_text":"string","mapped_variable":"string",'
+        '"rationale":"string"},"estimand":"string","hypothesis_test":"string",'
+        '"exclusion_criteria":["string"],"statistical_method":"string","other_notes":["string"],'
+        '"assumptions":["string"]}],'
+        '"unbundled_elements":[{"category":"string","exact_text":"string","is_binding":true}]}. '
+        "Capture every named analysis, test, outcome, exclusion, and constraint from the plan. "
+        "Use exact plan language in source_text and exact_text fields. Do not invent details."
     )
     user = f"PLAN TEXT:\n{text}\n\nJSON:"
 
@@ -164,7 +175,9 @@ def _structure_with_llm(text: str, config: Config) -> tuple[dict[str, Any], dict
             usage = _usage_from_response(response, config.llm.model)
             content = response.choices[0].message.content or ""
             content = _extract_json(content)
-            return json.loads(content), usage
+            data = json.loads(content)
+            contract = _derive_contract(data)
+            return data, usage, contract
         except Exception:
             if attempt == 0:
                 continue
@@ -172,25 +185,46 @@ def _structure_with_llm(text: str, config: Config) -> tuple[dict[str, Any], dict
     raise OSError("LLM plan parsing failed after retries.")
 
 
-def _fallback_contract(text: str, source_file: str, source_hash: str) -> dict[str, Any]:
+def _derive_contract(evidence: dict[str, Any]) -> dict[str, Any]:
     return {
-        "plan_id": Path(source_file).stem,
-        "primary_outcome": {"label": "Unknown", "description": "Extracted from plan text."},
-        "estimand": "unspecified",
-        "population": "",
-        "treatment_definition": "",
-        "comparison_definition": "",
-        "primary_method": "",
-        "secondary_outcomes": [],
-        "required_analyses": [],
-        "constraints": [],
-        "binding_commitments": {},
-        "underspecified_elements": ["full plan parsing requires LLM configuration"],
-        "ambiguities": [],
+        "plan_id": evidence.get("plan_id", ""),
+        "source_file": evidence.get("source_file", ""),
+        "source_hash": evidence.get("source_hash", ""),
+        "planned_analyses": evidence.get("planned_analyses", []),
+        "unbundled_elements": evidence.get("unbundled_elements", []),
     }
 
 
-def parse_plan(config: Config) -> PlanContract:
+def _fallback_evidence(text: str, source_file: str, source_hash: str) -> dict[str, Any]:
+    return {
+        "plan_id": Path(source_file).stem,
+        "source_file": source_file,
+        "source_hash": source_hash,
+        "planned_analyses": [
+            {
+                "id": "analysis-fallback",
+                "name": "Fallback analysis",
+                "section": "",
+                "source_text": "",
+                "is_primary": True,
+                "outcome": {"exact_text": "", "mapped_variable": "", "rationale": "LLM parsing failed"},
+                "estimand": "unspecified",
+                "hypothesis_test": "",
+                "exclusion_criteria": [],
+                "statistical_method": "",
+                "other_notes": ["Full plan parsing requires LLM configuration"],
+                "assumptions": [],
+            }
+        ],
+        "unbundled_elements": [],
+    }
+
+
+def _fallback_contract(evidence: dict[str, Any]) -> dict[str, Any]:
+    return _derive_contract(evidence)
+
+
+def parse_plan(config: Config) -> tuple[PlanEvidence, PlanContract]:
     plan_dir = Path(config.input.analysis_plan_dir)
     if not plan_dir.exists() or not plan_dir.is_dir():
         raise FileNotFoundError(f"Analysis plan directory not found: {plan_dir}")
@@ -213,9 +247,10 @@ def parse_plan(config: Config) -> PlanContract:
     source_hash = _sha256(plan_path)
 
     try:
-        data, usage = _structure_with_llm(text, config)
+        evidence_data, usage, contract_data = _structure_with_llm(text, config)
     except Exception:  # noqa: BLE001
-        data = _fallback_contract(text, str(plan_path), source_hash)
+        evidence_data = _fallback_evidence(text, str(plan_path), source_hash)
+        contract_data = _fallback_contract(evidence_data)
         usage = None
 
     usage_path = Path(config.output.ai_work_dir) / "plan_parse_usage.json"
@@ -225,14 +260,23 @@ def parse_plan(config: Config) -> PlanContract:
         encoding="utf-8",
     )
 
-    data["plan_id"] = data.get("plan_id", plan_path.stem)
-    data["source_file"] = str(plan_path)
-    data["source_hash"] = source_hash
+    evidence_data.setdefault("plan_id", plan_path.stem)
+    evidence_data.setdefault("source_file", str(plan_path))
+    evidence_data.setdefault("source_hash", source_hash)
+    contract_data.setdefault("plan_id", plan_path.stem)
+    contract_data.setdefault("source_file", str(plan_path))
+    contract_data.setdefault("source_hash", source_hash)
 
     try:
-        return PlanContract.model_validate(data)
+        plan_evidence = PlanEvidence.model_validate(evidence_data)
     except ValidationError:
-        data = _fallback_contract(text, str(plan_path), source_hash)
-        data["source_file"] = str(plan_path)
-        data["source_hash"] = source_hash
-        return PlanContract.model_validate(data)
+        evidence_data = _fallback_evidence(text, str(plan_path), source_hash)
+        plan_evidence = PlanEvidence.model_validate(evidence_data)
+
+    try:
+        plan_contract = PlanContract.model_validate(contract_data)
+    except ValidationError:
+        contract_data = _fallback_contract(evidence_data)
+        plan_contract = PlanContract.model_validate(contract_data)
+
+    return plan_evidence, plan_contract

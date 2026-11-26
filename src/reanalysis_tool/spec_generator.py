@@ -1,4 +1,4 @@
-"""Generate analysis specs from plan contract, data inventory, and archetype."""
+"""Generate analysis specs from plan contract, data inventory, archetype, and evidence."""
 from __future__ import annotations
 
 import json
@@ -19,11 +19,12 @@ def generate_spec(
     archetype_id: str,
     plan_contract: dict[str, Any],
     data_inventory: dict[str, Any],
+    plan_evidence: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
     spec: dict[str, Any] = {}
     usage: dict[str, Any] | None = None
     try:
-        prompt = spec_generation_prompt(plan_contract, data_inventory, archetype_id)
+        prompt = spec_generation_prompt(plan_contract, data_inventory, archetype_id, plan_evidence)
 
         api_key = os.environ.get("OPENROUTER_API_KEY")
         if not api_key:
@@ -81,6 +82,9 @@ def generate_spec(
 
     spec.setdefault("run_id", run_id)
     spec.setdefault("archetype", archetype_id)
+    spec.setdefault("plan_contract_path", "input/plan_contract.json")
+    spec.setdefault("plan_evidence_path", "input/plan_evidence.yaml")
+    spec.setdefault("data_inventory_path", "input/data_inventory.json")
     spec = _normalize_paths(spec, workspace)
     return _apply_fallback(spec, plan_contract, data_inventory, workspace), usage
 
@@ -110,28 +114,90 @@ def _apply_fallback(
 ) -> dict[str, Any]:
     files = _available_files(workspace)
     data_files = [f for f in files if f["suffix"] in {".csv", ".xlsx", ".xls", ".parquet"}]
-    primary_outcome = spec.get("primary_outcome") or {}
-    treatment_variable = spec.get("treatment_variable") or {}
 
-    if not primary_outcome.get("mapped_variable"):
-        primary_outcome = _fallback_primary_outcome(plan_contract, data_inventory, data_files)
-        spec["primary_outcome"] = primary_outcome
+    planned_analyses = spec.get("planned_analyses") or []
+    if not planned_analyses:
+        # Fallback: build one planned_analysis from top-level fields or defaults
+        primary_outcome = spec.get("primary_outcome") or {}
+        treatment_variable = spec.get("treatment_variable") or {}
+        if not primary_outcome.get("mapped_variable"):
+            primary_outcome = _fallback_primary_outcome(plan_contract, data_inventory, data_files)
+        if not treatment_variable.get("mapped_variable"):
+            treatment_variable = _fallback_treatment_variable(data_inventory, data_files)
+        planned_analyses = [
+            {
+                "id": "analysis-fallback",
+                "name": primary_outcome.get("plan_label", "Fallback analysis"),
+                "section": "",
+                "source_text": "",
+                "is_primary": True,
+                "outcome": {
+                    "plan_label": primary_outcome.get("plan_label", ""),
+                    "exact_text": primary_outcome.get("plan_label", ""),
+                    "mapped_variable": primary_outcome.get("mapped_variable", ""),
+                    "file": primary_outcome.get("file", data_files[0]["path"] if data_files else ""),
+                    "rationale": primary_outcome.get("rationale", "Selected from fallback mapping."),
+                },
+                "treatment_variable": {
+                    "mapped_variable": treatment_variable.get("mapped_variable", ""),
+                    "file": treatment_variable.get("file", ""),
+                },
+                "estimand": _first(plan_contract.get("estimand"), "intent_to_treat"),
+                "exclusion_criteria": [],
+                "statistical_method": {
+                    "model_family": _first(spec.get("model"), "difference_in_means"),
+                    "covariates": _first(spec.get("covariates"), []),
+                    "standard_errors": _first(spec.get("standard_errors"), "classical"),
+                    "transformations": _first(spec.get("transformations"), []),
+                    "exact_text": plan_contract.get("primary_method", ""),
+                },
+                "hypothesis_test": _first(spec.get("hypothesis_test"), "Two-sided test of no treatment effect"),
+                "other_notes": [],
+                "assumptions": _first(spec.get("assumptions"), []),
+            }
+        ]
 
-    if not treatment_variable.get("mapped_variable"):
-        treatment_variable = _fallback_treatment_variable(data_inventory, data_files)
-        spec["treatment_variable"] = treatment_variable
+    # Ensure each planned analysis has required fields
+    for analysis in planned_analyses:
+        analysis.setdefault("id", analysis.get("name", "analysis-unknown"))
+        analysis.setdefault("name", analysis.get("id", "analysis-unknown"))
+        analysis.setdefault("section", "")
+        analysis.setdefault("source_text", "")
+        analysis.setdefault("is_primary", True)
+        analysis.setdefault("outcome", {})
+        analysis.setdefault("estimand", "intent_to_treat")
+        analysis.setdefault("hypothesis_test", "")
+        analysis.setdefault("exclusion_criteria", [])
+        analysis.setdefault("statistical_method", {})
+        analysis.setdefault("other_notes", [])
+        analysis.setdefault("assumptions", [])
+        analysis.setdefault("treatment_variable", {})
 
-    spec.setdefault("files_to_use", _fallback_files(data_files, primary_outcome, treatment_variable))
-    spec.setdefault("estimand", _first(plan_contract.get("estimand"), "intent_to_treat"))
-    spec.setdefault("analytic_population", _first(plan_contract.get("population"), "All units with nonmissing outcomes"))
-    spec.setdefault("missing_data_strategy", "complete_case")
-    spec.setdefault("covariates", [])
-    spec.setdefault("model", "difference_in_means")
-    spec.setdefault("standard_errors", "classical")
-    spec.setdefault("transformations", [])
-    spec.setdefault("hypothesis_test", "Two-sided test of no treatment effect")
-    spec.setdefault("assumptions", [])
-    spec.setdefault("secondary_analyses", [])
+        if not isinstance(analysis["statistical_method"], dict):
+            analysis["statistical_method"] = {
+                "model_family": str(analysis["statistical_method"]),
+                "covariates": [],
+                "standard_errors": "classical",
+                "transformations": [],
+                "exact_text": plan_contract.get("primary_method", ""),
+            }
+        analysis["statistical_method"].setdefault("model_family", "difference_in_means")
+        analysis["statistical_method"].setdefault("covariates", [])
+        analysis["statistical_method"].setdefault("standard_errors", "classical")
+        analysis["statistical_method"].setdefault("transformations", [])
+        analysis["statistical_method"].setdefault("exact_text", "")
+
+        analysis["outcome"].setdefault("mapped_variable", "")
+        analysis["outcome"].setdefault("file", "")
+        analysis["outcome"].setdefault("rationale", "")
+        analysis["outcome"].setdefault("exact_text", analysis["outcome"].get("plan_label", ""))
+        analysis["outcome"].setdefault("plan_label", analysis["outcome"].get("exact_text", ""))
+
+        analysis["treatment_variable"].setdefault("mapped_variable", "")
+        analysis["treatment_variable"].setdefault("file", "")
+
+    spec["planned_analyses"] = planned_analyses
+    spec.setdefault("files_to_use", _fallback_files(data_files, planned_analyses[0]["outcome"], planned_analyses[0]["treatment_variable"]))
     return spec
 
 

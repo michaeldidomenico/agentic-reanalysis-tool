@@ -60,7 +60,13 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
     rejected = [r for r in results if r.get("validation_status") == "rejected"]
     failed = [r for r in results if r.get("validation_status") == "failed_execution"]
 
-    estimates = [r["primary_results"][0]["estimate"] for r in accepted if r.get("primary_results")]
+    estimates = []
+    for r in accepted:
+        for result in r.get("primary_results", []):
+            est = result.get("estimate")
+            if est is not None:
+                estimates.append(est)
+
     mean_estimate = sum(estimates) / len(estimates) if estimates else None
     std_estimate = (
         sum((e - mean_estimate) ** 2 for e in estimates) / len(estimates)
@@ -198,6 +204,12 @@ def _build_report(summary: dict[str, Any], config: Config, plan_meta: dict[str, 
     mean = summary.get("mean_estimate")
     std = summary.get("std_estimate")
 
+    planned_analyses = plan_meta.get("planned_analyses", [])
+    analyses_summary = "\n".join(
+        f"- {a.get('name', a.get('id', 'unknown'))} (primary={a.get('is_primary', False)})"
+        for a in planned_analyses
+    ) if planned_analyses else "- None captured"
+
     lines = [
         "# Synthesis Report",
         "",
@@ -211,6 +223,10 @@ def _build_report(summary: dict[str, Any], config: Config, plan_meta: dict[str, 
         data_sources,
         f"- **LLM:** {llm_model} (temperature: {temperature})",
         f"- **Runs executed:** {summary['total_runs']} ({summary['accepted_runs']} accepted, {summary['rejected_runs']} rejected, {summary['failed_runs']} failed)",
+        "",
+        "## Planned Analyses",
+        "",
+        analyses_summary,
         "",
         "## Estimates Distribution",
         "",

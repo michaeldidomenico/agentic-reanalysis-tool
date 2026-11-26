@@ -4,13 +4,17 @@ from __future__ import annotations
 from reanalysis_tool.archetypes import ARCHETYPES
 
 
-def spec_generation_prompt(plan_contract: dict, data_inventory: dict, archetype_id: str) -> str:
+def spec_generation_prompt(plan_contract: dict, data_inventory: dict, archetype_id: str, plan_evidence: dict | None = None) -> str:
     archetype = ARCHETYPES[archetype_id]
+    evidence_section = ""
+    if plan_evidence:
+        evidence_section = f"\n## Plan Evidence (for faithfulness audit)\n{plan_evidence}\n"
+
     return f"""You are a research analyst following the {archetype.label} approach.
 
 ## Analysis Plan Contract
 {plan_contract}
-
+{evidence_section}
 ## Data Inventory
 {data_inventory}
 
@@ -24,34 +28,49 @@ Produce an analysis specification JSON with exactly these keys:
   "archetype": "{archetype_id}",
   "plan_contract_path": "input/plan_contract.json",
   "data_inventory_path": "input/data_inventory.json",
+  "plan_evidence_path": "input/plan_evidence.yaml",
   "files_to_use": ["string"],
-  "primary_outcome": {{
-    "plan_label": "string",
-    "mapped_variable": "string",
-    "file": "string",
-    "sheet": "string",
-    "rationale": "string"
-  }},
-  "treatment_variable": {{
-    "mapped_variable": "string",
-    "file": "string"
-  }},
-  "estimand": "string",
-  "analytic_population": "string",
-  "missing_data_strategy": "complete_case | available_case | explicit_omission",
-  "covariates": ["string"],
-  "model": "difference_in_means | linear_regression | logistic_regression",
-  "standard_errors": "classical | robust | clustered_by_site | clustered_by_site_state",
-  "transformations": [],
-  "hypothesis_test": "string",
-  "assumptions": ["string"],
-  "secondary_analyses": []
+  "planned_analyses": [
+    {{
+      "id": "string",
+      "name": "string",
+      "section": "string",
+      "source_text": "string",
+      "is_primary": true,
+      "outcome": {{
+        "plan_label": "string",
+        "exact_text": "string",
+        "mapped_variable": "string",
+        "file": "string",
+        "rationale": "string"
+      }},
+      "treatment_variable": {{
+        "mapped_variable": "string",
+        "file": "string"
+      }},
+      "estimand": "string",
+      "exclusion_criteria": ["string"],
+      "statistical_method": {{
+        "model_family": "difference_in_means | linear_regression | logistic_regression",
+        "covariates": ["string"],
+        "standard_errors": "classical | robust | clustered_by_site | clustered_by_site_state",
+        "transformations": ["string"],
+        "exact_text": "string"
+      }},
+      "hypothesis_test": "string",
+      "other_notes": ["string"],
+      "assumptions": ["string"]
+    }}
+  ]
 }}
 
 Rules:
-- Use ONLY the plan contract and data inventory provided above.
+- Use ONLY the plan contract, plan evidence, and data inventory provided above.
 - Do not reference files outside the workspace input directory.
 - Map variables to files and sheets explicitly.
-- If any mapping is ambiguous, leave it to the evaluator and note it in assumptions.
+- The planned_analyses array must include EVERY test or reported result specified in the plan. Include primary analyses, sensitivity analyses, exploratory analyses, and subgroup analyses.
+- For each planned analysis, include ALL exclusion criteria that apply to that specific analysis.
+- Use the exact_text fields from plan_evidence wherever possible to ensure faithful reproduction.
+- If any mapping is ambiguous, leave it to the evaluator and note it in assumptions or other_notes.
 - Return ONLY valid JSON. No markdown fences, no commentary.
 """
