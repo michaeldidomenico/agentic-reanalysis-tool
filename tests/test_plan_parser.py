@@ -135,6 +135,10 @@ class TestFallbackEvidence:
         result = _fallback_evidence("some text", "test.pdf", "sha256:123")
         assert "Full plan parsing requires LLM configuration" in result["planned_analyses"][0]["other_notes"]
 
+    def test_fallback_outcome_has_no_mapped_variable(self):
+        result = _fallback_evidence("some text", "test.pdf", "sha256:123")
+        assert "mapped_variable" not in result["planned_analyses"][0]["outcome"]
+
 
 class TestStructureWithLlm:
     def _make_response(self, content: str, usage: dict | None = None):
@@ -148,31 +152,33 @@ class TestStructureWithLlm:
     def test_successful_json_extraction(self, config):
         client = MagicMock()
         client.chat.completions.create.return_value = self._make_response(
-            '{"plan_id": "p1", "planned_analyses": [{"id": "a1", "name": "Primary", "section": "", "source_text": "", "is_primary": true, "outcome": {"exact_text": "x", "mapped_variable": "y"}, "estimand": "intent_to_treat", "hypothesis_test": "two-sided", "exclusion_criteria": [], "statistical_method": "linear regression", "other_notes": [], "assumptions": []}], "unbundled_elements": []}'
+            '{"plan_id": "p1", "planned_analyses": [{"id": "a1", "name": "Primary", "section": "", "source_text": "", "is_primary": true, "outcome": {"exact_text": "x", "plan_label": "y", "rationale": "z"}, "estimand": "intent_to_treat", "hypothesis_test": "two-sided", "exclusion_criteria": [], "statistical_method": "linear regression", "other_notes": [], "assumptions": []}], "unbundled_elements": []}'
         )
         with patch("openai.OpenAI", return_value=client):
             result, usage, contract = _structure_with_llm("plan text", config)
         assert result["plan_id"] == "p1"
         assert result["planned_analyses"][0]["id"] == "a1"
+        assert "mapped_variable" not in result["planned_analyses"][0]["outcome"]
         assert usage["total_tokens"] == 30
         assert contract["planned_analyses"][0]["id"] == "a1"
 
     def test_trailing_text_after_fence(self, config):
         client = MagicMock()
         client.chat.completions.create.return_value = self._make_response(
-            '{"plan_id": "p1", "planned_analyses": [{"id": "a1", "name": "Primary", "section": "", "source_text": "", "is_primary": true, "outcome": {"exact_text": "x"}, "estimand": "intent_to_treat", "hypothesis_test": "two-sided", "exclusion_criteria": [], "statistical_method": "linear regression", "other_notes": [], "assumptions": []}], "unbundled_elements": []}\n```\n\nLet me know if you need anything else.'
+            '{"plan_id": "p1", "planned_analyses": [{"id": "a1", "name": "Primary", "section": "", "source_text": "", "is_primary": true, "outcome": {"exact_text": "x", "plan_label": "y", "rationale": "z"}, "estimand": "intent_to_treat", "hypothesis_test": "two-sided", "exclusion_criteria": [], "statistical_method": "linear regression", "other_notes": [], "assumptions": []}], "unbundled_elements": []}\n```\n\nLet me know if you need anything else.'
         )
         with patch("openai.OpenAI", return_value=client):
             result, usage, contract = _structure_with_llm("plan text", config)
         assert result["plan_id"] == "p1"
         assert result["planned_analyses"][0]["id"] == "a1"
+        assert "mapped_variable" not in result["planned_analyses"][0]["outcome"]
         assert usage["total_tokens"] == 30
 
     def test_retry_on_first_malformed_response(self, config):
         client = MagicMock()
         client.chat.completions.create.side_effect = [
             self._make_response("This is not JSON."),
-            self._make_response('{"plan_id": "p1", "planned_analyses": [{"id": "a1", "name": "Primary", "section": "", "source_text": "", "is_primary": true, "outcome": {"exact_text": "x"}, "estimand": "intent_to_treat", "hypothesis_test": "two-sided", "exclusion_criteria": [], "statistical_method": "linear regression", "other_notes": [], "assumptions": []}], "unbundled_elements": []}'),
+            self._make_response('{"plan_id": "p1", "planned_analyses": [{"id": "a1", "name": "Primary", "section": "", "source_text": "", "is_primary": true, "outcome": {"exact_text": "x", "plan_label": "y", "rationale": "z"}, "estimand": "intent_to_treat", "hypothesis_test": "two-sided", "exclusion_criteria": [], "statistical_method": "linear regression", "other_notes": [], "assumptions": []}], "unbundled_elements": []}'),
         ]
         with patch("openai.OpenAI", return_value=client):
             result, usage, contract = _structure_with_llm("plan text", config)
@@ -237,7 +243,7 @@ class TestParsePlan:
                     "section": "Primary",
                     "source_text": "exact text",
                     "is_primary": True,
-                    "outcome": {"exact_text": "one-week outcome", "mapped_variable": "week1_kwh"},
+                    "outcome": {"exact_text": "one-week outcome", "plan_label": "Primary one-week", "rationale": "matched"},
                     "estimand": "intent_to_treat",
                     "hypothesis_test": "two-sided",
                     "exclusion_criteria": [],
@@ -263,6 +269,7 @@ class TestParsePlan:
         assert contract.plan_id == "1808"
         assert evidence.planned_analyses[0]["id"] == "a1"
         assert contract.planned_analyses[0]["id"] == "a1"
+        assert "mapped_variable" not in evidence.planned_analyses[0]["outcome"]
         assert evidence.source_file.endswith(".docx")
 
         usage_path = tmp_path / "plan_parse_usage.json"
@@ -288,7 +295,7 @@ class TestParsePlan:
                     "section": "Primary",
                     "source_text": "exact text",
                     "is_primary": True,
-                    "outcome": {"exact_text": "one-week outcome", "mapped_variable": "week1_kwh"},
+                    "outcome": {"exact_text": "one-week outcome", "plan_label": "Primary one-week", "rationale": "matched"},
                     "estimand": "intent_to_treat",
                     "hypothesis_test": "two-sided",
                     "exclusion_criteria": [],
@@ -313,6 +320,7 @@ class TestParsePlan:
         assert evidence.plan_id == "1808"
         assert contract.plan_id == "1808"
         assert evidence.planned_analyses[0]["id"] == "a1"
+        assert "mapped_variable" not in evidence.planned_analyses[0]["outcome"]
         assert evidence.source_file.endswith(".pdf")
 
         usage_path = Path(config.output.ai_work_dir) / "plan_parse_usage.json"

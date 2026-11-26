@@ -151,7 +151,7 @@ def _structure_with_llm(text: str, config: Config) -> tuple[dict[str, Any], dict
         "You are a research methods assistant. Extract a structured evidence contract "
         "from the provided analysis plan text. Return ONLY valid JSON with this shape: "
         '{"plan_id":"string","planned_analyses":[{"id":"string","name":"string","section":"string",'
-        '"source_text":"string","is_primary":true,"outcome":{"exact_text":"string","mapped_variable":"string",'
+        '"source_text":"string","is_primary":true,"outcome":{"exact_text":"string","plan_label":"string",'
         '"rationale":"string"},"estimand":"string","hypothesis_test":"string",'
         '"exclusion_criteria":["string"],"statistical_method":"string","other_notes":["string"],'
         '"assumptions":["string"]}],'
@@ -207,7 +207,7 @@ def _fallback_evidence(text: str, source_file: str, source_hash: str) -> dict[st
                 "section": "",
                 "source_text": "",
                 "is_primary": True,
-                "outcome": {"exact_text": "", "mapped_variable": "", "rationale": "LLM parsing failed"},
+                "outcome": {"exact_text": "", "plan_label": "", "rationale": "LLM parsing failed"},
                 "estimand": "unspecified",
                 "hypothesis_test": "",
                 "exclusion_criteria": [],

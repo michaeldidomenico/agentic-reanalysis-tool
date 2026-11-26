@@ -27,8 +27,8 @@ Produce an analysis specification JSON with exactly these keys:
   "run_id": "string",
   "archetype": "{archetype_id}",
   "plan_contract_path": "input/plan_contract.json",
-  "data_inventory_path": "input/data_inventory.json",
   "plan_evidence_path": "input/plan_evidence.yaml",
+  "data_inventory_path": "input/data_inventory.json",
   "files_to_use": ["string"],
   "planned_analyses": [
     {{
@@ -51,9 +51,9 @@ Produce an analysis specification JSON with exactly these keys:
       "estimand": "string",
       "exclusion_criteria": ["string"],
       "statistical_method": {{
-        "model_family": "difference_in_means | linear_regression | logistic_regression",
+        "model_family": "string",
         "covariates": ["string"],
-        "standard_errors": "classical | robust | clustered_by_site | clustered_by_site_state",
+        "standard_errors": "string",
         "transformations": ["string"],
         "exact_text": "string"
       }},
