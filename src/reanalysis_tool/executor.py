@@ -5,6 +5,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 from scipy import stats
@@ -20,9 +21,11 @@ def execute_spec(
         return _error_result(spec, "No planned_analyses specified in spec.", start)
 
     results = []
+    decision_audit: list[dict[str, Any]] = []
     for analysis in planned_analyses:
         result = _run_planned_analysis(analysis, workspace, start)
         results.append(result)
+        decision_audit.extend(result.pop("decision_audit", []))
 
     elapsed = round(time.time() - start, 3)
     return {
@@ -30,6 +33,7 @@ def execute_spec(
         "run_id": str(spec.get("run_id", "unknown")),
         "validation_status": "accepted",
         "primary_results": results,
+        "decision_audit": decision_audit,
         "conclusion_classification": _classify_results(results),
         "execution_time_seconds": elapsed,
     }
@@ -64,19 +68,53 @@ def _run_planned_analysis(analysis: dict[str, Any], workspace: Path, start: floa
             start,
         )
 
+    n_total = len(df)
+
     # Apply exclusion criteria from the plan
     valid = df[[outcome_col, treatment_col]].copy()
+    applied_exclusions: list[str] = []
     for exc in analysis.get("exclusion_criteria", []):
-        valid = _apply_exclusion(valid, exc, outcome_col, treatment_col)
+        new_valid = _apply_exclusion(valid, exc, outcome_col, treatment_col)
+        if len(new_valid) < len(valid):
+            applied_exclusions.append(exc)
+        valid = new_valid
 
+    n_before_missing = len(valid)
     valid = valid.dropna(subset=[outcome_col, treatment_col])
-    if len(valid) == 0:
+    n_analytic = len(valid)
+
+    missing_data_decision = _decide_missing_data_strategy(analysis, df, outcome_col, n_before_missing, n_analytic)
+    outlier_decision = _decide_outlier_strategy(analysis, df, outcome_col)
+
+    if n_analytic == 0:
         return _error_result_for_analysis(analysis, "Empty analytic sample after exclusions and dropping missing values.", start)
 
     y = valid[outcome_col].astype(float)
     x = valid[treatment_col].astype(int)
 
     results = _run_model(model_type, y, x, analysis)
+
+    execution_decisions = [
+        {
+            "decision_point": "Missing data strategy",
+            "plan_constraint": "; ".join(analysis.get("exclusion_criteria", [])),
+            "archetype_guidance": _archetype_guidance_text(analysis),
+            "options_considered": missing_data_decision["options"],
+            "choice": missing_data_decision["choice"],
+            "rationale": missing_data_decision["rationale"],
+            "data_evidence": f"Total N={n_total}, after exclusions N={n_before_missing}, after dropping missing N={n_analytic}; missing_rate={(1 - n_analytic / max(n_before_missing, 1)):.2%}",
+        },
+        {
+            "decision_point": "Outlier handling",
+            "plan_constraint": "; ".join(analysis.get("other_notes", [])),
+            "archetype_guidance": _archetype_guidance_text(analysis),
+            "options_considered": outlier_decision["options"],
+            "choice": outlier_decision["choice"],
+            "rationale": outlier_decision["rationale"],
+            "data_evidence": outlier_decision["evidence"],
+        },
+    ]
+
     return {
         "analysis_id": analysis.get("id", "unknown"),
         "analysis_name": analysis.get("name", "Unknown analysis"),
@@ -93,8 +131,49 @@ def _run_planned_analysis(analysis: dict[str, Any], workspace: Path, start: floa
             round(float(results["estimate"]) + 1.96 * float(results["se"]), 6),
         ],
         "p_value": round(float(results["p_value"]), 6),
-        "n": len(df),
-        "n_analytic": len(valid),
+        "n": n_total,
+        "n_excluded": n_total - n_before_missing,
+        "n_missing_dropped": n_before_missing - n_analytic,
+        "n_analytic": n_analytic,
+        "applied_exclusions": applied_exclusions,
+        "decision_audit": execution_decisions,
+    }
+
+
+def _archetype_guidance_text(analysis: dict[str, Any]) -> str:
+    # archetype is on the spec; include it for audit traceability
+    return f"Archetype: {analysis.get('archetype', 'unknown')}"
+
+
+def _decide_missing_data_strategy(analysis: dict[str, Any], df: pd.DataFrame, outcome_col: str, n_before: int, n_analytic: int) -> dict[str, Any]:
+    # Execution-side decision: did we drop missing, and was that the only option?
+    options = ["complete_case", "available_case", "imputation"]
+    if n_analytic < n_before:
+        choice = "complete_case"
+        rationale = "Executor drops rows with missing outcome/treatment after applying plan exclusion criteria."
+    else:
+        choice = "complete_case"
+        rationale = "No missing values observed in outcome or treatment after plan exclusions."
+    return {
+        "options": options,
+        "choice": choice,
+        "rationale": rationale,
+        "evidence": f"Outcome column '{outcome_col}' missing after exclusions: {n_before - n_analytic} rows",
+    }
+
+
+def _decide_outlier_strategy(analysis: dict[str, Any], df: pd.DataFrame, outcome_col: str) -> dict[str, Any]:
+    options = ["keep_all", "winsorize_5pct", "remove_outliers"]
+    # Heuristic: if extreme values exist, note them; executor currently keeps all
+    col = df[outcome_col] if outcome_col in df.columns else pd.Series(dtype=float)
+    q1, q99 = col.quantile(0.01), col.quantile(0.99)
+    extreme = int(((col < q1) | (col > q99)).sum()) if not col.empty else 0
+    evidence = f"Outcome column '{outcome_col}' has {extreme} values outside 1st-99th percentile range"
+    return {
+        "options": options,
+        "choice": "keep_all",
+        "rationale": "No explicit outlier rule in plan; executor preserves full sample.",
+        "evidence": evidence,
     }
 
 
@@ -190,6 +269,7 @@ def _error_result(spec: dict[str, Any], message: str, start: float) -> dict[str,
         "run_id": str(spec.get("run_id", "unknown")),
         "validation_status": "failed_execution",
         "primary_results": [],
+        "decision_audit": [],
         "conclusion_classification": "null",
         "execution_time_seconds": round(time.time() - start, 3),
         "error": message,
@@ -209,6 +289,10 @@ def _error_result_for_analysis(analysis: dict[str, Any], message: str, start: fl
         "confidence_interval": [None, None],
         "p_value": None,
         "n": 0,
+        "n_excluded": 0,
+        "n_missing_dropped": 0,
         "n_analytic": 0,
+        "applied_exclusions": [],
+        "decision_audit": [],
         "error": message,
     }

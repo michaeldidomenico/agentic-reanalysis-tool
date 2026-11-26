@@ -43,6 +43,28 @@ def _write_run(tmp_path: Path, run_id: str, status: str, usage: dict | None = No
         "run_id": run_id,
         "validation_status": status,
         "primary_results": [{"estimate": 1.0}] if status == "accepted" else [],
+        "decision_audit": [
+            {
+                "decision_point": "Missing data strategy",
+                "plan_constraint": "Units with >75% missing data excluded",
+                "archetype_guidance": "Archetype: conservative_plan_follower",
+                "options_considered": ["complete_case", "available_case", "imputation"],
+                "choice": "complete_case",
+                "rationale": "Plan specifies >75% exclusion; archetype prefers simplest defensible analysis",
+                "data_evidence": "Total N=100, after exclusions N=100, after dropping missing N=100; missing_rate=0.00%",
+                "run_id": run_id,
+            },
+            {
+                "decision_point": "Outlier handling",
+                "plan_constraint": "No explicit outlier rule",
+                "archetype_guidance": "Archetype: conservative_plan_follower",
+                "options_considered": ["keep_all", "winsorize_5pct", "remove_outliers"],
+                "choice": "keep_all",
+                "rationale": "No explicit outlier rule in plan; executor preserves full sample.",
+                "data_evidence": "Outcome column has 2 values outside 1st-99th percentile range",
+                "run_id": run_id,
+            },
+        ],
         "conclusion_classification": "null",
         "execution_time_seconds": 1.0,
         "error": "" if status == "accepted" else "bad",
@@ -130,3 +152,30 @@ class TestSynthesizerUsage:
         usage = summary["total_llm_usage"]
         assert usage["total_tokens"] == 0
         assert usage["estimated_cost"] == 0.0
+
+
+class TestSynthesizerDecisionAudit:
+    def test_aggregates_decision_audit(self, tmp_path: Path, config: Config):
+        _write_run(tmp_path, "run_0001", "accepted", None)
+        _write_run(tmp_path, "run_0002", "accepted", None)
+
+        summary, _ = synthesize(config)
+        decision_summary = summary.get("decision_audit_summary", {})
+        assert decision_summary["total_decisions"] == 4
+        assert len(decision_summary["decision_points"]) == 2
+        point_names = {p["decision_point"] for p in decision_summary["decision_points"]}
+        assert "Missing data strategy" in point_names
+        assert "Outlier handling" in point_names
+
+    def test_handles_empty_decision_audit(self, tmp_path: Path, config: Config):
+        run_dir = tmp_path / "ai_work" / "runs" / "run_0001"
+        run_dir.mkdir(parents=True, exist_ok=True)
+        (run_dir / "output").mkdir(parents=True, exist_ok=True)
+        (run_dir / "output" / "results.json").write_text(
+            json.dumps({"schema_version": "1.0", "validation_status": "accepted", "primary_results": [{"estimate": 1.0}], "decision_audit": []}, indent=2),
+            encoding="utf-8",
+        )
+        (run_dir / "output" / "audit_log.json").write_text("{}", encoding="utf-8")
+
+        summary, _ = synthesize(config)
+        assert summary["decision_audit_summary"]["total_decisions"] == 0

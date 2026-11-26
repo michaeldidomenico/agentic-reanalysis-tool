@@ -85,6 +85,7 @@ def generate_spec(
     spec.setdefault("plan_contract_path", "input/plan_contract.json")
     spec.setdefault("plan_evidence_path", "input/plan_evidence.yaml")
     spec.setdefault("data_inventory_path", "input/data_inventory.json")
+    spec.setdefault("decision_audit", [])
     spec = _normalize_paths(spec, workspace)
     return _apply_fallback(spec, plan_contract, data_inventory, workspace), usage
 
@@ -198,6 +199,7 @@ def _apply_fallback(
 
     spec["planned_analyses"] = planned_analyses
     spec.setdefault("files_to_use", _fallback_files(data_files, planned_analyses[0]["outcome"], planned_analyses[0]["treatment_variable"]))
+    spec.setdefault("decision_audit", [])
     return spec
 
 

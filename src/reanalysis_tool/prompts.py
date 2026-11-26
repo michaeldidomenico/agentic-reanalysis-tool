@@ -61,6 +61,17 @@ Produce an analysis specification JSON with exactly these keys:
       "other_notes": ["string"],
       "assumptions": ["string"]
     }}
+  ],
+  "decision_audit": [
+    {{
+      "decision_point": "string",
+      "plan_constraint": "string",
+      "archetype_guidance": "string",
+      "options_considered": ["string"],
+      "choice": "string",
+      "rationale": "string",
+      "data_evidence": "string"
+    }}
   ]
 }}
 
@@ -71,6 +82,7 @@ Rules:
 - The planned_analyses array must include EVERY test or reported result specified in the plan. Include primary analyses, sensitivity analyses, exploratory analyses, and subgroup analyses.
 - For each planned analysis, include ALL exclusion criteria that apply to that specific analysis.
 - Use the exact_text fields from plan_evidence wherever possible to ensure faithful reproduction.
+- The decision_audit array must document EVERY researcher degree of freedom you faced when constructing the analysis spec. For each decision, list the plan constraint, archetype guidance, options considered, your choice, rationale, and any relevant data evidence.
 - If any mapping is ambiguous, leave it to the evaluator and note it in assumptions or other_notes.
 - Return ONLY valid JSON. No markdown fences, no commentary.
 """

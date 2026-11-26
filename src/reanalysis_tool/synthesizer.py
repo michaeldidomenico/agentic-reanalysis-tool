@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,7 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
     total_completion_tokens = 0
     total_tokens = 0
     total_cost = 0.0
+    decision_audits: list[dict[str, Any]] = []
 
     for run_dir in sorted(runs_root.iterdir()):
         if not run_dir.is_dir():
@@ -29,6 +31,9 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
             data = json.loads(results_path.read_text(encoding="utf-8"))
             data["_run_dir"] = run_dir.name
             results.append(data)
+            for item in data.get("decision_audit", []) or []:
+                item.setdefault("run_id", run_dir.name)
+                decision_audits.append(item)
         except json.JSONDecodeError:
             continue
 
@@ -72,6 +77,8 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
         sum((e - mean_estimate) ** 2 for e in estimates) / len(estimates)
     ) ** 0.5 if estimates else None
 
+    decision_summary = _summarize_decisions(decision_audits)
+
     summary = {
         "schema_version": "1.0",
         "total_runs": len(results),
@@ -89,13 +96,40 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
             "estimated_cost": total_cost,
             "currency": "USD",
         },
+        "decision_audit_summary": decision_summary,
     }
 
     plan_meta = _load_plan_contract(config)
     data_meta = _load_data_inventory(config)
     svg = _generate_estimates_svg(estimates)
-    report = _build_report(summary, config, plan_meta, data_meta, svg)
+    report = _build_report(summary, config, plan_meta, data_meta, svg, decision_summary)
     return summary, report
+
+
+def _summarize_decisions(decision_audits: list[dict[str, Any]]) -> dict[str, Any]:
+    if not decision_audits:
+        return {"total_decisions": 0, "decision_points": []}
+
+    points: dict[str, list[str]] = {}
+    for item in decision_audits:
+        dp = item.get("decision_point", "unknown")
+        choice = item.get("choice", "unknown")
+        points.setdefault(dp, []).append(choice)
+
+    decision_points = []
+    for dp, choices in sorted(points.items()):
+        counter = Counter(choices)
+        decision_points.append({
+            "decision_point": dp,
+            "unique_choices": len(counter),
+            "choice_counts": dict(counter),
+            "runs": len(choices),
+        })
+
+    return {
+        "total_decisions": len(decision_audits),
+        "decision_points": decision_points,
+    }
 
 
 def _load_plan_contract(config: Config) -> dict[str, Any]:
@@ -184,7 +218,7 @@ def _generate_estimates_svg(estimates: list[float]) -> str:
     return "\n".join(parts)
 
 
-def _build_report(summary: dict[str, Any], config: Config, plan_meta: dict[str, Any], data_meta: dict[str, Any], svg: str) -> str:
+def _build_report(summary: dict[str, Any], config: Config, plan_meta: dict[str, Any], data_meta: dict[str, Any], svg: str, decision_summary: dict[str, Any]) -> str:
     plan_source = plan_meta.get("source_file", config.input.analysis_plan_dir)
     plan_id = plan_meta.get("plan_id", "N/A")
 
@@ -251,6 +285,21 @@ def _build_report(summary: dict[str, Any], config: Config, plan_meta: dict[str, 
     lines.extend([
         f"| Total LLM tokens | {summary['total_llm_usage']['total_tokens']} |",
         f"| Estimated LLM cost | ${summary['total_llm_usage']['estimated_cost']:.4f} |",
+        "",
+        "## Decision Audit",
+        "",
+    ])
+
+    decision_points = decision_summary.get("decision_points", [])
+    if decision_points:
+        lines.append("| Decision Point | Unique Choices | Choice Counts |")
+        lines.append("|----------------|----------------|---------------|")
+        for dp in decision_points:
+            lines.append(f"| {dp['decision_point']} | {dp['unique_choices']} | {dp['choice_counts']} |")
+    else:
+        lines.append("No decision audit entries captured.")
+
+    lines.extend([
         "",
         "## Rejection Reasons",
         "",
