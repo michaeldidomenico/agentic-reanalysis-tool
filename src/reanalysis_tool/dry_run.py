@@ -81,6 +81,70 @@ def validate_code(code: str, valid_columns: list[str]) -> DryRunResult:
     if 'pd.read_csv' not in code and 'pd.read_excel' not in code:
         issues.append("Code must read data using pandas")
 
+    # Variable coherence check - find undefined variables
+    try:
+        tree = ast.parse(code)
+        defined_vars = set()
+        used_vars = set()
+        
+        for node in ast.walk(tree):
+            # Track variable assignments
+            if isinstance(node, ast.Assign):
+                for target in node.targets:
+                    if isinstance(target, ast.Name):
+                        defined_vars.add(target.id)
+            # Track for-loop variables
+            if isinstance(node, ast.For):
+                if isinstance(node.target, ast.Name):
+                    defined_vars.add(node.target.id)
+            # Track with-statement variables
+            if isinstance(node, ast.With):
+                for item in node.items:
+                    if item.optional_vars and isinstance(item.optional_vars, ast.Name):
+                        defined_vars.add(item.optional_vars.id)
+            # Track except clause variables
+            if isinstance(node, ast.ExceptHandler):
+                if node.name and isinstance(node.name, str):
+                    defined_vars.add(node.name)
+            # Track function arguments
+            if isinstance(node, ast.arguments):
+                for arg in node.args:
+                    if isinstance(arg, ast.Name):
+                        defined_vars.add(arg.id)
+            # Track function/class definitions
+            if isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+                defined_vars.add(node.name)
+            # Track list comprehension variables
+            if isinstance(node, ast.ListComp):
+                for gen in node.generators:
+                    if isinstance(gen.target, ast.Name):
+                        defined_vars.add(gen.target.id)
+            # Track generator expression variables
+            if isinstance(node, ast.GeneratorExp):
+                for gen in node.generators:
+                    if isinstance(gen.target, ast.Name):
+                        defined_vars.add(gen.target.id)
+            # Track variable references
+            if isinstance(node, ast.Name):
+                used_vars.add(node.id)
+        
+        # Variables that are used but never defined (excluding builtins and common names)
+        builtins = {'print', 'len', 'range', 'str', 'int', 'float', 'list', 'dict', 'set', 'tuple',
+                    'True', 'False', 'None', 'abs', 'min', 'max', 'sum', 'sorted', 'enumerate',
+                    'zip', 'map', 'filter', 'isinstance', 'hasattr', 'getattr', 'setattr',
+                    'json', 'math', 'pd', 'np', 'sm', 'stats', 'Exception', 'ValueError', 
+                    'KeyError', 'TypeError', 'IndexError', 'AttributeError', 'RuntimeError',
+                    'StopIteration', 'OSError', 'IOError', 'Warning', 'UserWarning'}
+        
+        undefined = used_vars - defined_vars - builtins
+        # Filter out common function names and method calls
+        undefined = {v for v in undefined if not v.startswith('_')}
+        
+        if undefined:
+            issues.append(f"Possibly undefined variables: {sorted(undefined)}")
+    except SyntaxError:
+        pass  # Already caught above
+
     if issues:
         return DryRunResult(approved=False, issues=issues, fixed_code=None)
 

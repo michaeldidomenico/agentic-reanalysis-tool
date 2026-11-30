@@ -10,7 +10,7 @@ from typing import Any
 
 from reanalysis_tool.config import Config
 from reanalysis_tool.dry_run import dry_run_validate
-from reanalysis_tool.prompts import generate_analysis_code_prompt
+from reanalysis_tool.prompts import generate_analysis_code_prompt, sanitize_spec
 
 from openai import OpenAI
 
@@ -99,8 +99,15 @@ def _run_planned_analysis(
     for attempt in range(max_retries + 1):
         dry_run_issues = []  # Reset for each attempt
         try:
+            # Sanitize spec to remove LaTeX/math notation and clean covariates
+            available_columns = []
+            for file_info in data_inventory.get("files", []):
+                for col in file_info.get("columns", []):
+                    available_columns.append(col.get("name", ""))
+            sanitized_spec = sanitize_spec(single_analysis_spec, available_columns)
+            
             code_str, usage = generate_analysis_code(
-                single_analysis_spec, data_inventory, data_path, archetype_id, model=model,
+                sanitized_spec, data_inventory, data_path, archetype_id, model=model,
             )
             
             # Save generated code for debugging
@@ -227,6 +234,26 @@ def _patch_common_bugs(code_str: str) -> str:
     
     for old, new in replacements:
         code_str = code_str.replace(old, new)
+    
+    # Prepend safe_summary function if model.summary() is used
+    if 'model.summary()' in code_str or 'results.summary()' in code_str:
+        safe_summary_def = (
+            "\ndef _safe_summary(model):\n"
+            "    try:\n"
+            "        return model.summary().as_text()\n"
+            "    except Exception:\n"
+            "        return \'Model summary unavailable due to singular matrix\'\n"
+            "\n"
+        )
+        code_str = safe_summary_def + code_str
+        code_str = code_str.replace(
+            "model.summary().as_text()",
+            "(_safe_summary(model))"
+        )
+        code_str = code_str.replace(
+            "results.summary().as_text()",
+            "(_safe_summary(results))"
+        )
     
     return code_str
 

@@ -107,3 +107,24 @@ The experiment succeeds if the distribution of accepted estimates centers on:
 - **Week 8**: approximately **-0.83 kWh** (-5.0%)
 
 Large deviations, systematic bias, or high rejection rates indicate the tool is not recovering the known effect.
+
+
+## Outstanding Issues (as of latest test)
+
+### 1. Variable coherence false positives
+The AST-based undefined-variable check still flags exception class names like `Exception`, `ValueError` when they appear in `except` blocks. We added them to the builtins exclusion list, but the check runs before the except handler binding in some cases. **Fix:** expand the builtins set or scope the check to function/loop bodies only.
+
+### 2. Rank-deficient matrix crashes
+`model.summary().as_text()` crashes on singular matrices even though the estimates are valid. We added a patcher that injects `_safe_summary()` and replaces the call, but it only triggers when `model.summary()` appears literally. Some LLM outputs use `results.summary().as_text()` or assign to a variable first. **Fix:** broaden the patcher to catch `summary().as_text()` on any fitted-model variable.
+
+### 3. LLM variable name mismatches
+The generated code sometimes references variables that aren't defined in the current scope (e.g., `y_model` when only `y` exists). The validator catches these, but they still cause execution failures. **Fix:** strengthen the prompt's self-review instruction and/or add a pre-execution AST scope check.
+
+### 4. Sanitizer regex FutureWarning
+`re.sub(r'\[[^\]]*\]', '', text)` triggers a FutureWarning in Python 3.14 about nested sets. **Fix:** rewrite as `re.sub(r'\[[^\[\]]*\]', '', text)`.
+
+### 5. Test coverage
+We have only validated on 3 runs with 3 workers. Need to verify behavior at 500-run scale, especially:
+- Dry-run validation overhead
+- LLM reviewer API call volume
+- Cost accumulation

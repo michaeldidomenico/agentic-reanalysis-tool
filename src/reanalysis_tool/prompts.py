@@ -84,6 +84,77 @@ Rules:
 """
 
 
+def sanitize_spec(spec: dict, available_columns: list[str]) -> dict:
+    """Sanitize spec fields to remove LaTeX/math notation and replace with plain language."""
+    import re
+    
+    def sanitize_text(text: str) -> str:
+        if not isinstance(text, str):
+            return text
+        # Remove LaTeX math notation: $...$, \(...\), \[...\]
+        text = re.sub(r'\$[^$]*\$', '', text)
+        text = re.sub(r'\\([^)]*\\)', '', text)
+        text = re.sub(r'\[[^\[\]]*\]', '', text)
+        # Remove common math symbols
+        text = re.sub(r'[αβγδεζηθικλμνξοπρστυφχψωΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ]', '', text)
+        text = re.sub(r'[_^]', '', text)
+        # Clean up extra whitespace
+        text = re.sub(r'\s+', ' ', text).strip()
+        return text
+    
+    def sanitize_list(items: list) -> list:
+        if not isinstance(items, list):
+            return items
+        return [sanitize_text(item) if isinstance(item, str) else item for item in items]
+    
+    def sanitize_covariates(covariates: list) -> list:
+        if not isinstance(covariates, list):
+            return covariates
+        result = []
+        for cov in covariates:
+            if isinstance(cov, str):
+                # Check if it's a real column name
+                if cov in available_columns:
+                    result.append(cov)
+                else:
+                    # Sanitize math notation
+                    clean = sanitize_text(cov)
+                    if clean and clean in available_columns:
+                        result.append(clean)
+                    # Don't add hallucinated names
+            else:
+                result.append(cov)
+        return result
+    
+    sanitized = spec.copy()
+    if 'planned_analyses' in sanitized:
+        for analysis in sanitized['planned_analyses']:
+            # outcome is a dict, sanitize its string fields
+            if 'outcome' in analysis and isinstance(analysis['outcome'], dict):
+                for key, val in analysis['outcome'].items():
+                    if isinstance(val, str):
+                        analysis['outcome'][key] = sanitize_text(val)
+            elif 'outcome' in analysis and isinstance(analysis['outcome'], str):
+                analysis['outcome'] = sanitize_text(analysis['outcome'])
+            if 'estimand' in analysis and isinstance(analysis['estimand'], str):
+                analysis['estimand'] = sanitize_text(analysis['estimand'])
+            if 'exclusion_criteria' in analysis:
+                analysis['exclusion_criteria'] = sanitize_list(analysis.get('exclusion_criteria', []))
+            if 'statistical_method' in analysis:
+                method = analysis['statistical_method']
+                if isinstance(method, dict):
+                    if 'covariates' in method:
+                        method['covariates'] = sanitize_covariates(method.get('covariates', []))
+                    if 'exact_text' in method and isinstance(method['exact_text'], str):
+                        method['exact_text'] = sanitize_text(method['exact_text'])
+            if 'other_notes' in analysis:
+                analysis['other_notes'] = sanitize_list(analysis.get('other_notes', []))
+            if 'assumptions' in analysis:
+                analysis['assumptions'] = sanitize_list(analysis.get('assumptions', []))
+    return sanitized
+
+
+
 def generate_analysis_code_prompt(spec: dict, data_inventory: dict, data_path: str, archetype_id: str) -> str:
     archetype = ARCHETYPES[archetype_id]
 
@@ -150,10 +221,16 @@ The script must:
 - The treatment variable is binary (0=control, 1=treatment).
 - When accessing coefficients or standard errors from a fitted model, use label-based indexing by NAME (e.g., model.params['treatment']), not integer positional indexing.
 - Use ONLY column names from the Available Columns list above. Do NOT invent column names.
+- Before using any column name, verify it exists in the Available Columns list. If a variable from the analysis spec does not exist in the data, substitute the most appropriate available column.
+- After writing your code, review it for: undefined variables, missing required output fields, and integer positional indexing on model results.
 - Handle missing data by dropping rows with missing values in model variables.
 - Apply ALL exclusion criteria before fitting.
 - The confidence_interval should be [lower, upper] for a 95% interval.
 - Import every module you use.
+
+## Model Summary Requirement
+- Include a model_summary string in the output.
+- Wrap model.summary().as_text() in a try/except. If it crashes (e.g., on singular matrices), set model_summary to a simple descriptive string like "Model summary unavailable due to singular matrix".
 
 ## Constraints
 - Only use these imports: pandas, numpy, statsmodels, scipy, json, math.
