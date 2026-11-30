@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import yaml
 import json
 import os
 import re
@@ -224,7 +225,7 @@ def _fallback_contract(evidence: dict[str, Any]) -> dict[str, Any]:
     return _derive_contract(evidence)
 
 
-def parse_plan(config: Config) -> tuple[PlanEvidence, PlanContract]:
+def parse_plan(config: Config, output_dir: Path | None = None) -> tuple[PlanEvidence, PlanContract]:
     plan_dir = Path(config.input.analysis_plan_dir)
     if not plan_dir.exists() or not plan_dir.is_dir():
         raise FileNotFoundError(f"Analysis plan directory not found: {plan_dir}")
@@ -253,19 +254,20 @@ def parse_plan(config: Config) -> tuple[PlanEvidence, PlanContract]:
         contract_data = _fallback_contract(evidence_data)
         usage = None
 
-    usage_path = Path(config.output.ai_work_dir) / "plan_parse_usage.json"
+    out_dir = output_dir if output_dir is not None else Path(config.output.ai_work_dir)
+    usage_path = out_dir / "plan_parse_usage.json"
     usage_path.parent.mkdir(parents=True, exist_ok=True)
     usage_path.write_text(
         json.dumps(usage or {"error": "LLM parsing failed or not attempted"}, indent=2),
         encoding="utf-8",
     )
 
-    evidence_data.setdefault("plan_id", plan_path.stem)
-    evidence_data.setdefault("source_file", str(plan_path))
-    evidence_data.setdefault("source_hash", source_hash)
-    contract_data.setdefault("plan_id", plan_path.stem)
-    contract_data.setdefault("source_file", str(plan_path))
-    contract_data.setdefault("source_hash", source_hash)
+    evidence_data["plan_id"] = plan_path.stem
+    evidence_data["source_file"] = str(plan_path)
+    evidence_data["source_hash"] = source_hash
+    contract_data["plan_id"] = plan_path.stem
+    contract_data["source_file"] = str(plan_path)
+    contract_data["source_hash"] = source_hash
 
     try:
         plan_evidence = PlanEvidence.model_validate(evidence_data)
@@ -278,5 +280,14 @@ def parse_plan(config: Config) -> tuple[PlanEvidence, PlanContract]:
     except ValidationError:
         contract_data = _fallback_contract(evidence_data)
         plan_contract = PlanContract.model_validate(contract_data)
+
+    # Write outputs after validation
+    evidence_path = out_dir / "plan_evidence.yaml"
+    evidence_path.write_text(
+        yaml.dump(plan_evidence.model_dump(mode="json"), default_flow_style=False, sort_keys=False),
+        encoding="utf-8",
+    )
+    contract_path = out_dir / "plan_contract.json"
+    contract_path.write_text(plan_contract.model_dump_json(indent=2), encoding="utf-8")
 
     return plan_evidence, plan_contract

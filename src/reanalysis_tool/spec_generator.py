@@ -17,14 +17,13 @@ def generate_spec(
     workspace: Path,
     run_id: str,
     archetype_id: str,
-    plan_contract: dict[str, Any],
+    plan_text: str,
     data_inventory: dict[str, Any],
-    plan_evidence: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
     spec: dict[str, Any] = {}
     usage: dict[str, Any] | None = None
     try:
-        prompt = spec_generation_prompt(plan_contract, data_inventory, archetype_id, plan_evidence)
+        prompt = spec_generation_prompt(plan_text, data_inventory, archetype_id)
 
         api_key = os.environ.get("OPENROUTER_API_KEY")
         if not api_key:
@@ -87,7 +86,7 @@ def generate_spec(
     spec.setdefault("data_inventory_path", "input/data_inventory.json")
     spec.setdefault("decision_audit", [])
     spec = _normalize_paths(spec, workspace)
-    return _apply_fallback(spec, plan_contract, data_inventory, workspace), usage
+    return _apply_fallback(spec, {}, data_inventory, workspace), usage
 
 
 def _normalize_paths(spec: dict[str, Any], workspace: Path) -> dict[str, Any]:
@@ -232,6 +231,17 @@ def _fallback_primary_outcome(
         for col in f.get("columns", [])
         if any(role == "outcome" for role in col.get("role_candidates", []))
     ]
+    # Prefer explicitly named outcomes over baseline covariates.
+    # Baseline variables often contain "kwh" and get mislabeled as outcomes.
+    def _priority(name: str) -> int:
+        lower = name.lower()
+        if any(k in lower for k in ["week1", "week8", "endline", "outcome", "result"]):
+            return 0
+        if "baseline" in lower:
+            return 2
+        return 1
+
+    candidates.sort(key=_priority)
     mapped = candidates[0] if candidates else ""
     file_path = data_files[0]["path"] if data_files else ""
     return {

@@ -37,4 +37,7 @@ def _copy_allowed_inputs(config: Config, dest: Path) -> None:
             rel = src_path.relative_to(src_dir)
             dst_path = dest / src_dir.name / rel
             dst_path.parent.mkdir(parents=True, exist_ok=True)
-            dst_path.write_bytes(src_path.read_bytes())
+            try:
+                dst_path.symlink_to(src_path.resolve())
+            except (OSError, NotImplementedError):
+                dst_path.write_bytes(src_path.read_bytes())

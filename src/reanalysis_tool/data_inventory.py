@@ -90,7 +90,7 @@ def _read_file(path: Path) -> tuple[pd.DataFrame, str, list[str]]:
         raise ValueError(f"Unsupported file format: {ext}")
 
 
-def inspect_data(config: Config) -> DataInventory:
+def inspect_data(config: Config, output_path: Path | None = None) -> DataInventory:
     raw_dir = Path(config.input.raw_data_dir)
     if not raw_dir.exists():
         raise FileNotFoundError(f"Raw data directory not found: {raw_dir}")

@@ -69,7 +69,7 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
     for r in accepted:
         for result in r.get("primary_results", []):
             est = result.get("estimate")
-            if est is not None:
+            if est is not None and not (isinstance(est, float) and (est != est or abs(est) == float('inf'))):
                 estimates.append(est)
 
     mean_estimate = sum(estimates) / len(estimates) if estimates else None
@@ -102,7 +102,7 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
     plan_meta = _load_plan_contract(config)
     data_meta = _load_data_inventory(config)
     svg = _generate_estimates_svg(estimates)
-    report = _build_report(summary, config, plan_meta, data_meta, svg, decision_summary)
+    report = _build_report(summary, config, plan_meta, data_meta, svg, decision_summary, accepted=accepted)
     return summary, report
 
 
@@ -218,7 +218,7 @@ def _generate_estimates_svg(estimates: list[float]) -> str:
     return "\n".join(parts)
 
 
-def _build_report(summary: dict[str, Any], config: Config, plan_meta: dict[str, Any], data_meta: dict[str, Any], svg: str, decision_summary: dict[str, Any]) -> str:
+def _build_report(summary: dict[str, Any], config: Config, plan_meta: dict[str, Any], data_meta: dict[str, Any], svg: str, decision_summary: dict[str, Any], accepted: list[dict[str, Any]] | None = None) -> str:
     plan_source = plan_meta.get("source_file", config.input.analysis_plan_dir)
     plan_id = plan_meta.get("plan_id", "N/A")
 
@@ -289,6 +289,20 @@ def _build_report(summary: dict[str, Any], config: Config, plan_meta: dict[str, 
         "## Decision Audit",
         "",
     ])
+
+    # Add model summaries if available
+    model_summaries = []
+    for r in accepted:
+        for result in r.get("primary_results", []):
+            ms = result.get("model_summary")
+            if ms:
+                model_summaries.append(f"- {result.get('analysis_name', 'unknown')}: {ms}")
+    if model_summaries:
+        lines.extend([
+            "## Model Summaries",
+            "",
+        ])
+        lines.extend(model_summaries)
 
     decision_points = decision_summary.get("decision_points", [])
     if decision_points:

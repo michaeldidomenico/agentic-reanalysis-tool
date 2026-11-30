@@ -8,51 +8,49 @@ from dataclasses import dataclass
 class Archetype:
     id: str
     label: str
-    missing_data: str
-    covariates: str
-    standard_errors: str
-    guidance: str
+    background: str
 
 
 ARCHETYPES: dict[str, Archetype] = {
-    "conservative_plan_follower": Archetype(
-        id="conservative_plan_follower",
-        label="Conservative Plan Follower",
-        missing_data="complete_case",
-        covariates="none_unless_explicitly_required",
-        standard_errors="classical",
-        guidance=(
-            "Implement the simplest defensible analysis consistent with the plan. "
-            "Use complete-case analysis. Do not adjust for covariates unless the plan explicitly requires it. "
-            "Use classical standard errors unless the design explicitly requires clustering. "
-            "State assumptions; avoid exploratory analysis."
-        ),
-    ),
-    "pragmatic_program_evaluator": Archetype(
-        id="pragmatic_program_evaluator",
-        label="Pragmatic Program Evaluator",
-        missing_data="available_case",
-        covariates="basic_adjustment_for_observed_differences",
-        standard_errors="clustered_if_design_suggests",
-        guidance=(
-            "Implement the plan faithfully with practical analytic choices. "
-            "Use available-case analysis with justification. "
-            "Adjust for baseline covariates if there are observed differences. "
-            "Use clustered standard errors if the design suggests clustering. "
-            "Include transparent summary statistics."
-        ),
-    ),
     "frequentist_econometrician": Archetype(
         id="frequentist_econometrician",
         label="Frequentist Econometrician",
-        missing_data="available_case_or_model_based",
-        covariates="active_adjustment_for_precision",
-        standard_errors="robust_or_clustered",
-        guidance=(
-            "Focus on causal identification and precise estimation. "
-            "Actively adjust for covariates to improve precision. "
-            "Use robust or clustered standard errors as appropriate. "
-            "Clearly distinguish confirmatory from exploratory analyses."
+        background=(
+            "You are a researcher trained in economics and econometrics. "
+            "Your work emphasizes causal identification, robust inference, "
+            "and precision. You are skeptical of speculative specifications "
+            "and prefer parsimonious models. "
+            "Approach this analysis with the instincts of that training, "
+            "but your primary obligation is to implement the analysis plan "
+            "as faithfully as possible. Do not let your background override "
+            "the plan's specifications."
+        ),
+    ),
+    "mixed_methods_evaluator": Archetype(
+        id="mixed_methods_evaluator",
+        label="Mixed Methods Program Evaluator",
+        background=(
+            "You are a researcher trained in program evaluation and mixed methods. "
+            "You value transparency, pragmatic analytic choices, and clear communication. "
+            "You document every decision and its rationale. "
+            "Approach this analysis with the instincts of that training, "
+            "but your primary obligation is to implement the analysis plan "
+            "as faithfully as possible. Do not let your background override "
+            "the plan's specifications."
+        ),
+    ),
+    "bayesian_specialist": Archetype(
+        id="bayesian_specialist",
+        label="Bayesian Specialist",
+        background=(
+            "You are a researcher trained in Bayesian statistics. "
+            "You focus on prior distributions, posterior uncertainty, "
+            "and iterative model building. You report credible intervals "
+            "and posterior probabilities where possible. "
+            "Approach this analysis with the instincts of that training, "
+            "but your primary obligation is to implement the analysis plan "
+            "as faithfully as possible. Do not let your background override "
+            "the plan's specifications."
         ),
     ),
 }
