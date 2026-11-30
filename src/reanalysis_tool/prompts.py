@@ -148,15 +148,12 @@ The script must:
 ## Rules
 - Always include BOTH treatment and control groups.
 - The treatment variable is binary (0=control, 1=treatment).
-- For OLS/linear regression: use statsmodels OLS. Access coefficients by NAME (e.g., model.params['treatment']).
-- For difference_in_means: compute mean(treatment) - mean(control).
+- When accessing coefficients or standard errors from a fitted model, use label-based indexing by NAME (e.g., model.params['treatment']), not integer positional indexing.
 - Use ONLY column names from the Available Columns list above. Do NOT invent column names.
-- If standard_errors mention "HC2", "HC3", "robust", or "heteroskedasticity", use cov_type='HC2'.
 - Handle missing data by dropping rows with missing values in model variables.
 - Apply ALL exclusion criteria before fitting.
 - The confidence_interval should be [lower, upper] for a 95% interval.
-- If any computation fails, fall back to the simplest reasonable model and note it in model_summary.
-- Import every module you use, including math.
+- Import every module you use.
 
 ## Constraints
 - Only use these imports: pandas, numpy, statsmodels, scipy, json, math.
@@ -165,45 +162,5 @@ The script must:
 - Do not spawn subprocesses.
 - Use only the data file provided at {data_path}.
 - Print ONLY the JSON result object to stdout. No other print statements.
-- Return ONLY the Python code. No markdown fences, no commentary.
-"""
-
-
-def generate_simplified_analysis_code_prompt(spec: dict, data_inventory: dict, data_path: str, archetype_id: str) -> str:
-    """Simplified prompt for fallback retry."""
-    archetype = ARCHETYPES[archetype_id]
-    analysis = spec.get("planned_analyses", [{}])[0] if spec.get("planned_analyses") else {}
-    outcome = analysis.get("outcome", {}).get("plan_label", "the outcome")
-
-    return f"""You are a research analyst with the following background:
-
-## Analyst Background
-{archetype.background}
-
-## Analysis
-{analysis.get('name', 'Analysis')}
-
-## Outcome Variable
-{outcome}
-
-## Data Inventory
-{data_inventory}
-
-## Data File
-The data is available at: {data_path}
-
-## Task
-Write the SIMPLEST possible Python script to estimate the treatment effect.
-
-Rules:
-- Read the data from {data_path} (CSV format).
-- Drop rows with missing values in treatment or outcome.
-- Compute difference in means: mean(treatment) - mean(control).
-- If the plan asks for regression, use OLS with only treatment (no covariates).
-- Use HC2 robust standard errors if using regression.
-- Print ONLY a JSON object to stdout with these exact fields:
-  "estimate", "standard_error", "p_value", "n_analytic", "confidence_interval", "model_summary"
-- Only use imports: pandas, numpy, statsmodels, scipy, json, math.
-- Do not write files, make network requests, or spawn subprocesses.
 - Return ONLY the Python code. No markdown fences, no commentary.
 """

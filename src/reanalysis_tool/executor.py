@@ -10,7 +10,7 @@ from typing import Any
 
 from reanalysis_tool.config import Config
 from reanalysis_tool.dry_run import dry_run_validate
-from reanalysis_tool.prompts import generate_analysis_code_prompt, generate_simplified_analysis_code_prompt
+from reanalysis_tool.prompts import generate_analysis_code_prompt
 
 from openai import OpenAI
 
@@ -99,23 +99,14 @@ def _run_planned_analysis(
     for attempt in range(max_retries + 1):
         dry_run_issues = []  # Reset for each attempt
         try:
-            if attempt == 0:
-                # First attempt: full prompt with all analysis details
-                code_str, usage = generate_analysis_code(
-                    single_analysis_spec, data_inventory, data_path, archetype_id, model=model,
-                    analysis_specific=True,
-                )
-            else:
-                # Retry with simplified prompt
-                code_str, usage = generate_analysis_code(
-                    single_analysis_spec, data_inventory, data_path, archetype_id, model=model,
-                    analysis_specific=False,
-                )
+            code_str, usage = generate_analysis_code(
+                single_analysis_spec, data_inventory, data_path, archetype_id, model=model,
+            )
             
             # Save generated code for debugging
             (workspace / "output" / f"generated_code_{analysis.get('id', 'unknown')}.py").write_text(code_str, encoding="utf-8")
             
-            # Patch common statsmodels indexing bugs
+            # Patch common bugs
             code_str = _patch_common_bugs(code_str)
             
             # Dry-run validation
@@ -146,23 +137,20 @@ def _run_planned_analysis(
             results, error = execute_analysis_code(code_str, data_path, workspace)
             if error or results is None:
                 last_error = error or "Execution returned no results."
-                if attempt < max_retries:
-                    continue
+                # Execution failures are NOT retried - mark as failed
                 return _error_result_for_analysis(analysis, last_error, start, validation_warnings=dry_run_issues if dry_run_issues else None)
             
             # Post-execution sanity check
             sanity = _sanity_check_results(results)
             if not sanity["passed"]:
                 last_error = f"Post-execution sanity check failed: {sanity['reason']}"
-                if attempt < max_retries:
-                    continue
+                # Sanity check failures are NOT retried - mark as failed
                 return _error_result_for_analysis(analysis, last_error, start, validation_warnings=dry_run_issues if dry_run_issues else None)
             
             break
         except Exception as exc:
             last_error = str(exc)
-            if attempt < max_retries:
-                continue
+            # Execution exceptions are NOT retried - mark as failed
             return _error_result_for_analysis(analysis, last_error, start, validation_warnings=dry_run_issues if dry_run_issues else None)
     else:
         return _error_result_for_analysis(analysis, last_error, start, validation_warnings=dry_run_issues if dry_run_issues else None)
@@ -220,30 +208,21 @@ def _run_planned_analysis(
 
 def _patch_common_bugs(code_str: str) -> str:
     """Patch common LLM-generated code bugs."""
-    # Fix integer indexing on statsmodels results
-    # After sm.add_constant(), coefficients are indexed by name ('const', 'treatment')
-    # not by integer position.
+    # Fix integer positional indexing on model results.
+    # After adding a constant, coefficients are indexed by name, not position.
     
     # Only patch if 'treatment' column exists in the code
     if 'treatment' not in code_str:
         return code_str
     
     # Replace integer indexing with label-based indexing
-    # [1] is typically the treatment coefficient
-    # [0] is typically the intercept/const
     replacements = [
-        ("model.bse[1]", "model.bse['treatment']"),
-        ("model.pvalues[1]", "model.pvalues['treatment']"),
-        ("model.params[1]", "model.params['treatment']"),
-        ("results.bse[1]", "results.bse['treatment']"),
-        ("results.pvalues[1]", "results.pvalues['treatment']"),
-        ("results.params[1]", "results.params['treatment']"),
-        ("model.bse[0]", "model.bse['const']"),
-        ("model.pvalues[0]", "model.pvalues['const']"),
-        ("model.params[0]", "model.params['const']"),
-        ("results.bse[0]", "results.bse['const']"),
-        ("results.pvalues[0]", "results.pvalues['const']"),
-        ("results.params[0]", "results.params['const']"),
+        (".params[0]", ".params['const']"),
+        (".params[1]", ".params['treatment']"),
+        (".bse[0]", ".bse['const']"),
+        (".bse[1]", ".bse['treatment']"),
+        (".pvalues[0]", ".pvalues['const']"),
+        (".pvalues[1]", ".pvalues['treatment']"),
     ]
     
     for old, new in replacements:
@@ -290,7 +269,6 @@ def generate_analysis_code(
     data_path: Path,
     archetype_id: str,
     model: str = "openai/gpt-4o-mini",
-    analysis_specific: bool = True,
 ) -> tuple[str, dict[str, Any]]:
     api_key = __import__("os").environ.get("OPENROUTER_API_KEY")
     if not api_key:
@@ -301,10 +279,7 @@ def generate_analysis_code(
         api_key=api_key,
     )
 
-    if analysis_specific:
-        prompt = generate_analysis_code_prompt(spec, data_inventory, str(data_path), archetype_id)
-    else:
-        prompt = generate_simplified_analysis_code_prompt(spec, data_inventory, str(data_path), archetype_id)
+    prompt = generate_analysis_code_prompt(spec, data_inventory, str(data_path), archetype_id)
 
     response = client.chat.completions.create(
         model=model,

@@ -59,6 +59,28 @@ def validate_code(code: str, valid_columns: list[str]) -> DryRunResult:
     if 'treatment' not in code:
         issues.append("Code must reference 'treatment' variable")
 
+    # Check for integer positional indexing on model results (common pandas/statsmodels bug)
+    integer_index_patterns = [
+        r'\.params\[0\]',
+        r'\.params\[1\]',
+        r'\.params\[2\]',
+        r'\.bse\[0\]',
+        r'\.bse\[1\]',
+        r'\.bse\[2\]',
+        r'\.pvalues\[0\]',
+        r'\.pvalues\[1\]',
+        r'\.pvalues\[2\]',
+        r'\.conf_int\(\)\[0\]',
+        r'\.conf_int\(\)\[1\]',
+    ]
+    for pattern in integer_index_patterns:
+        if re.search(pattern, code):
+            issues.append(f"Possible integer positional indexing detected: {pattern}. Use label-based indexing by name instead.")
+
+    # Check for data file read
+    if 'pd.read_csv' not in code and 'pd.read_excel' not in code:
+        issues.append("Code must read data using pandas")
+
     if issues:
         return DryRunResult(approved=False, issues=issues, fixed_code=None)
 
