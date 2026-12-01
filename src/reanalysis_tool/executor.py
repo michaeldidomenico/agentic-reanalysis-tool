@@ -122,9 +122,10 @@ def execute_run(
         return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "failed_execution")
 
     # Extract and write DECISIONS.md
-    decisions_md = results.pop("decisions_md", "")
-    if not decisions_md:
-        decisions_md = "\n".join(results.get("decision_notes", []))
+    all_decision_notes = []
+    for res in results:
+        all_decision_notes.extend(res.get("decision_notes", []))
+    decisions_md = "\n".join(all_decision_notes) if all_decision_notes else ""
     (workspace / "work" / "DECISIONS.md").write_text(decisions_md, encoding="utf-8")
 
     # Step 6: Write final artifacts
@@ -141,32 +142,37 @@ def execute_run(
         except (TypeError, ValueError):
             return default
 
-    ci = results.get("confidence_interval") or [0.0, 0.0]
-    if not isinstance(ci, (list, tuple)) or len(ci) < 2:
-        ci = [0.0, 0.0]
-
     elapsed = round(time.time() - start, 3)
+    primary_results = []
+    for res in results:
+        ci = res.get("confidence_interval") or [0.0, 0.0]
+        if not isinstance(ci, (list, tuple)) or len(ci) < 2:
+            ci = [0.0, 0.0]
+        primary_results.append({
+            "outcome": str(res.get("outcome", "Unknown")),
+            "estimate": _safe_float(res.get("estimate"), 0.0),
+            "standard_error": _safe_float(res.get("standard_error"), 0.0),
+            "confidence_interval": [_safe_float(ci[0], 0.0), _safe_float(ci[1], 0.0)],
+            "p_value": _safe_float(res.get("p_value"), 1.0),
+            "n": int(res.get("n_analytic") or 0),
+            "n_excluded": 0,
+            "n_missing_dropped": 0,
+            "n_analytic": int(res.get("n_analytic") or 0),
+            "applied_exclusions": [],
+            "decision_notes": res.get("decision_notes", []),
+            "model_summary": str(res.get("model_summary", "")),
+            "estimand": str(res.get("estimand", "")),
+        })
+
+    # Classify based on the first result for backward compatibility
+    first = results[0] if results else {}
     return {
         "schema_version": "1.0",
         "run_id": workspace.parent.name,
         "validation_status": "accepted",
-        "primary_results": [{
-            "outcome": str(results.get("outcome", "Unknown")),
-            "estimate": _safe_float(results.get("estimate"), 0.0),
-            "standard_error": _safe_float(results.get("standard_error"), 0.0),
-            "confidence_interval": [_safe_float(ci[0], 0.0), _safe_float(ci[1], 0.0)],
-            "p_value": _safe_float(results.get("p_value"), 1.0),
-            "n": int(results.get("n_analytic") or 0),
-            "n_excluded": 0,
-            "n_missing_dropped": 0,
-            "n_analytic": int(results.get("n_analytic") or 0),
-            "applied_exclusions": [],
-            "decision_notes": results.get("decision_notes", []),
-            "model_summary": str(results.get("model_summary", "")),
-            "estimand": str(results.get("estimand", "")),
-        }],
+        "primary_results": primary_results,
         "conclusion_classification": _classify(
-            results.get("p_value"), results.get("estimate"), results.get("standard_error")
+            first.get("p_value"), first.get("estimate"), first.get("standard_error")
         ),
         "execution_time_seconds": elapsed,
         "llm_calls": llm_calls,
@@ -361,36 +367,45 @@ def _execute_code(
     except json.JSONDecodeError:
         return None, f"Code execution produced invalid JSON: {stdout[:200]}"
 
+    # Normalize single result object to list
+    if isinstance(results, dict):
+        results = [results]
+    if not isinstance(results, list) or not results:
+        return None, "Code execution produced empty or invalid result array."
+
     return results, None
 
 
-def _sanity_check_results(results: dict[str, Any]) -> dict[str, bool]:
+def _sanity_check_results(results: list[dict[str, Any]]) -> dict[str, bool]:
     if not results:
         return {"passed": False, "reason": "Empty results"}
 
     required = ["estimate", "standard_error", "p_value", "n_analytic", "confidence_interval"]
-    for field in required:
-        val = results.get(field)
-        if val is None:
-            return {"passed": False, "reason": f"Missing or null {field}"}
-        if field == "confidence_interval":
-            if not isinstance(val, (list, tuple)) or len(val) < 2:
-                return {"passed": False, "reason": "Invalid confidence_interval"}
-            continue
-        if field == "n_analytic":
+    for i, res in enumerate(results):
+        if not isinstance(res, dict):
+            return {"passed": False, "reason": f"Result {i} is not an object"}
+        for field in required:
+            val = res.get(field)
+            if val is None:
+                return {"passed": False, "reason": f"Result {i}: missing or null {field}"}
+            if field == "confidence_interval":
+                if not isinstance(val, (list, tuple)) or len(val) < 2:
+                    return {"passed": False, "reason": f"Result {i}: invalid confidence_interval"}
+                continue
+            if field == "n_analytic":
+                try:
+                    n = int(val)
+                    if n <= 0:
+                        return {"passed": False, "reason": f"Result {i}: n_analytic must be positive, got {n}"}
+                except (TypeError, ValueError):
+                    return {"passed": False, "reason": f"Result {i}: n_analytic is not an integer: {val}"}
+                continue
             try:
-                n = int(val)
-                if n <= 0:
-                    return {"passed": False, "reason": f"n_analytic must be positive, got {n}"}
+                fval = float(val)
+                if math.isnan(fval) or math.isfinite(fval) is False:
+                    return {"passed": False, "reason": f"Result {i}: {field} is NaN or Inf"}
             except (TypeError, ValueError):
-                return {"passed": False, "reason": f"n_analytic is not an integer: {val}"}
-            continue
-        try:
-            fval = float(val)
-            if math.isnan(fval) or math.isinf(fval):
-                return {"passed": False, "reason": f"{field} is NaN or Inf"}
-        except (TypeError, ValueError):
-            return {"passed": False, "reason": f"{field} is not numeric: {val}"}
+                return {"passed": False, "reason": f"Result {i}: {field} is not numeric: {val}"}
 
     return {"passed": True, "reason": ""}
 

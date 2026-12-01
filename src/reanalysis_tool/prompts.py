@@ -61,7 +61,8 @@ The script must:
 2. Implement the analyses faithfully to the plan extraction.
 3. Handle missing data, exclusions, covariates, and standard errors as described.
 4. Compute the estimate, standard error, p-value, confidence interval, and N.
-5. Print a JSON object to stdout with these exact fields:
+5. Print a JSON array of result objects to stdout — one object per planned analysis or estimand. Each object must have these exact fields:
+   - "outcome": string (name of the outcome variable or analysis)
    - "estimate": float
    - "standard_error": float
    - "p_value": float
@@ -74,7 +75,7 @@ The script must:
 ## Hard constraints
 - Do NOT use these operations: exec, eval, __import__, subprocess, os.system, socket, compile, open() (file I/O), network calls
 - Import every module you use
-- Print ONLY the JSON result object to stdout. No other print statements.
+- Print ONLY the JSON result array to stdout. No other print statements.
 - When accessing model coefficients, use label-based indexing by NAME, not integer positional indexing
 - Handle missing data by dropping rows with missing values in model variables
 - The confidence_interval should be [lower, upper] for a 95% interval
@@ -134,6 +135,6 @@ Fix the code. Keep the analysis faithful to the plan extraction.
 ## Constraints
 - Do NOT use these operations: exec, eval, __import__, subprocess, os.system, socket, compile, open() (file I/O), network calls
 - Import every module you use
-- Print ONLY the JSON result object to stdout. No other print statements.
+- Print ONLY the JSON result array to stdout. No other print statements.
 - Return ONLY the corrected Python script. No commentary, no markdown fences.
 """

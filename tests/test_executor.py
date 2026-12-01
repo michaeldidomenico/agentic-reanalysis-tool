@@ -80,17 +80,20 @@ import pandas as pd
 import json
 
 df = pd.read_csv("input/data.csv")
-result = {
-    "estimate": 0.5,
-    "standard_error": 0.2,
-    "p_value": 0.04,
-    "n_analytic": 4,
-    "confidence_interval": [0.01, 0.99],
-    "model_summary": "OLS",
-    "estimand": "intent_to_treat",
-    "decision_notes": ["complete case"],
-}
-print(json.dumps(result))
+results = [
+    {
+        "outcome": "test_outcome",
+        "estimate": 0.5,
+        "standard_error": 0.2,
+        "p_value": 0.04,
+        "n_analytic": 4,
+        "confidence_interval": [0.01, 0.99],
+        "model_summary": "OLS",
+        "estimand": "intent_to_treat",
+        "decision_notes": ["complete case"],
+    }
+]
+print(json.dumps(results))
 """
 
         with patch("reanalysis_tool.executor.OpenAI") as mock_client:
