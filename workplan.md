@@ -381,6 +381,56 @@ execution:
 - **States:** `UNINITIALIZED` → `DATA_INVENTORIED` → `RUNS_COMPLETE` → `SYNTHESIZED`
 - **Behavior:** Unchanged. Plan parsing is no longer a state transition; it happens inside each run.
 
+
+### 3.4.1 Parallel Test Results: LLM Extraction vs. Raw Plan Text
+
+**Date:** 2025-12-01
+**Branch:** `refactor-architecture`
+**Config:** demo project (energy-use-feedback plan), 3 runs × 3 workers
+
+#### Test Design
+
+Two parallel tests were run to compare plan extraction strategies:
+
+- **Option A:** Improved `plan_extraction_prompt()` reframed as "comprehensive analyst notes" rather than a fixed-field extraction. Strong model (`openai/gpt-4o-mini`) produces markdown extraction; code-generation model (`qwen/qwen3-coder-flash`) consumes the extraction.
+- **Option B:** Raw plan text (full PDF extraction, ~699 lines) sent directly to the code-generation agent, skipping the LLM extraction step. Controlled by new `--raw-plan` CLI flag.
+
+#### Quantitative Results
+
+| Metric | Option A | Option B |
+|--------|----------|----------|
+| Runs completed | 3 (2 accepted, 1 failed) | 3 (3 accepted) |
+| Acceptance rate | **66.7%** | **100%** |
+| LLM cost | $0.0150 | $0.0164 |
+| Extraction length | 27 lines (all 3 identical) | 699 lines (verbatim plan) |
+| Primary estimand diversity | 1 unique outcome label | 3 unique outcome labels |
+
+#### Qualitative Findings
+
+**Option A extraction quality:** The improved prompt did not change behavior. All three extractions were identical to the pre-test baseline — 27 lines covering only research questions, hard constraints, ambiguities, and study design. Critical technical details were still dropped:
+- Equation parameter definitions (`T_ib`, `Z'_ib`, `α`, `ε_ib`, `β_1`)
+- Covariate specification (baseline energy + imputed baseline indicator)
+- Block fixed effects definition (development × bedroom group × missing baseline)
+- Standard error type (HC2 robust)
+- Inference criteria (two-tailed, p-value thresholds at 1%/5%/10%, no multiple comparison adjustment)
+- Missing-data threshold math (`T* ≥ 0.75 × T`)
+- Energy-use calculation formula and endpoint definitions
+
+**Code quality (Option A):** Successful runs produced bare-bones OLS (treatment + intercept only, no block FE, no baseline covariate, no HC2 SEs). Estimates were ~19.36 kWh (raw un-averaged value). One run crashed with a pandas `get_loc` error during result formatting.
+
+**Option B code quality:** All three runs produced correctly specified analyses:
+- OLS with treatment, baseline energy covariate, missing-baseline indicator, and block fixed effects
+- HC2 robust standard errors as specified in the plan
+- Estimates ~−0.13 to −0.15 kWh/day (plausible daily average reduction)
+- Diverse methodological choices across runs (full FE model vs. simplified but still HC2-correct)
+- DECISIONS.md documented agent choices in all three runs
+
+#### Conclusion
+
+The extraction step is a **lossy bottleneck**. Even prompt reframing to "comprehensive analyst notes" failed to overcome the LLM's tendency to produce brief structured summaries. The raw-plan-text approach (Option B) is the preferred path: it eliminates information loss, achieves higher acceptance rates, and produces more faithful analyses. The cost difference is negligible (~$0.0014 per 3-run test).
+
+**Decision:** Default to `--raw-plan` for subsequent tests and production runs. The `--raw-plan` flag has been added to `cli.py`. The improved extraction prompt was reverted because it produced no measurable benefit.
+
 ### 3.4 Detailed Execution Flow
 
 #### Command: `reanalysis inventory config.yaml`
