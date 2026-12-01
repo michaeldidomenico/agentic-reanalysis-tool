@@ -80,56 +80,91 @@ def execute_run(
     if error:
         last_error = error
 
-    # Step 4: Debug loop
-    if results is None and debug_retries > 0:
-        for attempt in range(1, debug_retries + 1):
-            # Debug fix
-            fix_code, fix_usage = _debug_fix(
-                config, workspace, plan_extraction, data_inventory, data_profile,
-                data_path, code_str, last_error, archetype_id, effective_model,
-                simplify=(attempt == debug_retries),
-            )
-            llm_calls += 1
-            total_tokens += fix_usage.get("total_tokens", 0)
-            total_cost += fix_usage.get("cost", 0.0)
+    # Track 1: Debug retry for execution failures only (retry 1)
+    if results is None and debug_retries >= 1:
+        fix_code, fix_usage = _debug_fix(
+            config, workspace, plan_extraction, data_inventory, data_profile,
+            data_path, code_str, last_error, archetype_id, effective_model,
+            simplify=False,
+        )
+        llm_calls += 1
+        total_tokens += fix_usage.get("total_tokens", 0)
+        total_cost += fix_usage.get("cost", 0.0)
 
-            code_str = fix_code
-            code_path.write_text(code_str, encoding="utf-8")
+        code_str = fix_code
+        code_path.write_text(code_str, encoding="utf-8")
 
-            # Security scan
-            if config.execution.security_scan:
-                sec_issues = security_scan(code_str)
-                if sec_issues:
-                    last_error = f"Security scan failed after debug: {'; '.join(sec_issues)}"
-                    continue
-
-            # Execute
-            results, error = _execute_code(code_str, data_path, workspace, timeout)
-            if error:
-                last_error = error
-            if results is not None:
-                break
+        # Security scan
+        if config.execution.security_scan:
+            sec_issues = security_scan(code_str)
+            if sec_issues:
+                last_error = f"Security scan failed after debug: {'; '.join(sec_issues)}"
+            else:
+                results, error = _execute_code(code_str, data_path, workspace, timeout)
+                if error:
+                    last_error = error
 
     # Step 5: Validate results
-    if results is None:
-        _write_artifacts(workspace, code_str, "", last_error, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "failed_execution")
-        return _make_error_result(workspace, last_error, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "failed_execution")
+    validation_error = None
+    if results is not None:
+        sanity = _sanity_check_results(results)
+        if not sanity["passed"]:
+            validation_error = f"Post-execution sanity check failed: {sanity['reason']}"
+        else:
+            valid_columns = _get_valid_columns(data_inventory)
+            invalid_outcomes = []
+            for res in results:
+                outcome = res.get("outcome")
+                if outcome and outcome not in valid_columns:
+                    invalid_outcomes.append(outcome)
+            if invalid_outcomes:
+                validation_error = f"Invalid outcome column(s): {', '.join(invalid_outcomes)}. Valid columns: {', '.join(sorted(valid_columns))}"
 
-    sanity = _sanity_check_results(results)
-    if not sanity["passed"]:
-        error_msg = f"Post-execution sanity check failed: {sanity['reason']}"
-        _write_artifacts(workspace, code_str, "", error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "failed_execution")
-        return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "failed_execution")
+    # Track 2: Debug retry for validation failures (retry 2)
+    if validation_error and debug_retries >= 2:
+        fix_code, fix_usage = _debug_fix(
+            config, workspace, plan_extraction, data_inventory, data_profile,
+            data_path, code_str, validation_error, archetype_id, effective_model,
+            simplify=False,
+        )
+        llm_calls += 1
+        total_tokens += fix_usage.get("total_tokens", 0)
+        total_cost += fix_usage.get("cost", 0.0)
 
-    # Validate outcome values against data columns
-    valid_columns = _get_valid_columns(data_inventory)
-    invalid_outcomes = []
-    for res in results:
-        outcome = res.get("outcome")
-        if outcome and outcome not in valid_columns:
-            invalid_outcomes.append(outcome)
-    if invalid_outcomes:
-        error_msg = f"Invalid outcome column(s): {', '.join(invalid_outcomes)}. Valid columns: {', '.join(sorted(valid_columns))}"
+        code_str = fix_code
+        code_path.write_text(code_str, encoding="utf-8")
+
+        # Security scan
+        if config.execution.security_scan:
+            sec_issues = security_scan(code_str)
+            if sec_issues:
+                validation_error = f"Security scan failed after validation debug: {'; '.join(sec_issues)}"
+                results = None
+            else:
+                results, error = _execute_code(code_str, data_path, workspace, timeout)
+                if error:
+                    validation_error = error
+                    results = None
+                else:
+                    # Re-validate
+                    sanity = _sanity_check_results(results)
+                    if not sanity["passed"]:
+                        validation_error = f"Post-execution sanity check failed after retry: {sanity['reason']}"
+                    else:
+                        valid_columns = _get_valid_columns(data_inventory)
+                        invalid_outcomes = []
+                        for res in results:
+                            outcome = res.get("outcome")
+                            if outcome and outcome not in valid_columns:
+                                invalid_outcomes.append(outcome)
+                        if invalid_outcomes:
+                            validation_error = f"Invalid outcome column(s) after retry: {', '.join(invalid_outcomes)}. Valid columns: {', '.join(sorted(valid_columns))}"
+                        else:
+                            validation_error = None
+
+    # Final rejection
+    if results is None or validation_error:
+        error_msg = validation_error or last_error or "Unknown error"
         _write_artifacts(workspace, code_str, "", error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "failed_execution")
         return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "failed_execution")
 
