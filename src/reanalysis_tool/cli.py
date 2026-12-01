@@ -69,7 +69,8 @@ def inventory(config_path: str) -> None:
 @click.option("--workers", default=4, show_default=True, type=int)
 @click.option("--code-model", default=None, help="Model for code generation (default: from config)")
 @click.option("--dry-run/--no-dry-run", default=False, help="Dry-run mode (not used in agentic flow)")
-def run(config_path: str, n_runs: int | None, workers: int, code_model: str | None, dry_run: bool) -> None:
+@click.option("--raw-plan/--no-raw-plan", default=False, help="Send raw plan text to code generator instead of LLM extraction")
+def run(config_path: str, n_runs: int | None, workers: int, code_model: str | None, dry_run: bool, raw_plan: bool) -> None:
     """Stage 2: execute isolated analysis runs."""
     config = load_config(config_path)
     access = AccessControl(config)
@@ -78,6 +79,16 @@ def run(config_path: str, n_runs: int | None, workers: int, code_model: str | No
     effective_n_runs = n_runs if n_runs is not None else config.researcher_simulation.number_of_runs
     archetype_ids = allocate_archetypes(effective_n_runs)
     click.echo(f"Executing {len(archetype_ids)} runs with {workers} workers...")
+
+    # Pre-extract raw plan text if --raw-plan is set
+    raw_plan_text = None
+    if raw_plan:
+        plan_dir = Path(config.input.analysis_plan_dir)
+        plan_files = [p for p in plan_dir.iterdir() if p.suffix.lower() in {".pdf", ".docx"} and p.is_file()]
+        if not plan_files:
+            raise FileNotFoundError("No analysis plan PDF/DOCX found.")
+        raw_plan_text = _extract_text(plan_files[0])
+        click.echo("Using raw plan text (skipping LLM plan extraction).")
 
     # Load data inventory (shared across runs)
     inventory_path = Path(config.output.ai_work_dir) / "data_inventory.json"
@@ -103,9 +114,13 @@ def run(config_path: str, n_runs: int | None, workers: int, code_model: str | No
         workspace = create_run_workspace(config, run_id)
         results = {}
         try:
-            # Per-run plan extraction
-            _plan_extraction, extraction_text, _usage = run_parse_plan(config)
-            (workspace / "work" / "plan_extraction.md").write_text(extraction_text, encoding="utf-8")
+            # Plan extraction: either LLM extraction or raw plan text
+            if raw_plan_text is not None:
+                extraction_text = raw_plan_text
+                (workspace / "work" / "plan_extraction.md").write_text(extraction_text, encoding="utf-8")
+            else:
+                _plan_extraction, extraction_text, _usage = run_parse_plan(config)
+                (workspace / "work" / "plan_extraction.md").write_text(extraction_text, encoding="utf-8")
 
             # Agent loop
             results = execute_run(
@@ -198,11 +213,12 @@ def synthesize(config_path: str) -> None:
 @click.option("--workers", default=4, show_default=True, type=int)
 @click.option("--code-model", default=None, help="Model for code generation (default: from config)")
 @click.option("--dry-run/--no-dry-run", default=False, help="Dry-run mode (not used in agentic flow)")
-def run_all(config_path: str, n_runs: int | None, workers: int, code_model: str | None, dry_run: bool) -> None:
+@click.option("--raw-plan/--no-raw-plan", default=False, help="Send raw plan text to code generator instead of LLM extraction")
+def run_all(config_path: str, n_runs: int | None, workers: int, code_model: str | None, dry_run: bool, raw_plan: bool) -> None:
     """Execute all stages in order."""
     ctx = click.get_current_context()
     ctx.invoke(inventory, config_path=config_path)
-    ctx.invoke(run, config_path=config_path, workers=workers, code_model=code_model, dry_run=dry_run, n_runs=n_runs)
+    ctx.invoke(run, config_path=config_path, workers=workers, code_model=code_model, dry_run=dry_run, n_runs=n_runs, raw_plan=raw_plan)
     ctx.invoke(synthesize, config_path=config_path)
 
 
