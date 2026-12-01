@@ -85,6 +85,7 @@ User Project
     │   ├── run_0001/
     │   │   ├── input/              ← isolated copy of raw data
     │   │   ├── plan_extraction.md  ← per-run plan extraction (semi-structured markdown)
+    │   │   ├── data_profile.md     ← deterministic data profiling
     │   │   ├── work/
     │   │   │   ├── analysis.py     ← LLM-generated analysis code
     │   │   │   └── DECISIONS.md    ← agent's documented choices
@@ -107,8 +108,9 @@ User Project
    - Creates isolated workspace `ai_work/runs/run_XXXX/`
    - Copies raw data files into workspace `input/`
    - Extracts plan text (deterministic)
-   - LLM plan extraction → `plan_extraction.md`
-   - LLM code generation → `analysis.py` + `DECISIONS.md`
+   - LLM plan extraction → `work/plan_extraction.md`.
+   - Deterministic data profiling → `work/data_profile.md`.
+   - LLM code generation → `work/analysis.py` + `work/DECISIONS.md`.
    - Security scan (AST-based)
    - Execute `analysis.py`
    - If failed: debug retry 1 (LLM fix) → security scan → execute
@@ -172,12 +174,36 @@ User Project
 [... one section per decision point ...]
 ```
 
-#### 3.2.3 data_inventory.json
+#### 3.2.3 data_profile.md
+*Produced by: deterministic data profiling (no LLM). Summarizes key data characteristics to inform code generation.*
+
+```markdown
+# Data Profile
+
+## Treatment/Control Balance
+- Treatment n: [N], Control n: [N], Total: [N]
+
+## Outcome Variables
+| Variable | Arm | N | Missing | Mean | SD | Min | Max |
+|----------|------|---|---------|------|----|-----|-----|
+| [name]  | Treatment | [N] | [N] | [val] | [val] | [val] | [val] |
+| [name]  | Control   | [N] | [N] | [val] | [val] | [val] | [val] |
+
+## Covariates
+| Variable | Type | Missing | Notes |
+|----------|------|---------|-------|
+| [name] | [type] | [N] | [any anomalies] |
+
+## Anomalies
+- [Zero-variance columns, perfect prediction, extreme missingness, etc.]
+```
+
+#### 3.2.4 data_inventory.json
 *Produced by: `inventory`. Deterministic inspection of raw data and metadata.*
 
 Same shape as current implementation. Unchanged.
 
-#### 3.2.4 results.json
+#### 3.2.5 results.json
 *Produced by: executor/agent loop.*
 
 ```json
@@ -208,7 +234,7 @@ Same shape as current implementation. Unchanged.
 }
 ```
 
-#### 3.2.5 audit_log.json
+#### 3.2.6 audit_log.json
 *Produced by: run orchestration.*
 
 ```json
@@ -238,7 +264,7 @@ Same shape as current implementation. Unchanged.
 }
 ```
 
-#### 3.2.6 config.yaml
+#### 3.2.7 config.yaml
 *User-editable configuration for a project.*
 
 ```yaml
@@ -264,7 +290,7 @@ researcher_simulation:
 
 llm:
   provider: "openrouter"
-  plan_model: "qwen/qwen3-coder-flash"
+  plan_model: "openai/gpt-4o-mini"
   code_model: "qwen/qwen3-coder-flash"
   temperature: 0.7
   max_tokens: 4096
@@ -306,7 +332,18 @@ execution:
 - **Responsibility:** Define archetypes and sample archetypes for runs.
 - **Behavior:** Unchanged from current implementation. Three archetypes with equal allocation for PoC.
 
-#### 3.3.5 Security Scanner (`security_scanner.py`) [NEW]
+#### 3.3.5 Data Profiler (`data_profiler.py`) [NEW]
+- **Responsibility:** Generate deterministic data profile for code generation context.
+- **Behavior:**
+  - Reads the data inventory and raw data files.
+  - Computes treatment/control balance (n, %).
+  - Computes outcome variable distributions by arm (mean, SD, min, max, missingness).
+  - Computes covariate summary stats.
+  - Detects anomalies: zero-variance columns, perfect prediction, extreme missingness.
+  - Writes `data_profile.md` in markdown format.
+  - No LLM calls. Pure Python/pandas.
+
+#### 3.3.6 Security Scanner (`security_scanner.py`) [NEW]
 - **Responsibility:** AST-based pre-execution security check.
 - **Behavior:**
   - Parses generated code with `ast.parse`.
@@ -315,7 +352,7 @@ execution:
   - Does NOT block specific imports. Any import from standard data science packages is allowed.
   - Returns list of security issues found, or empty list if clean.
 
-#### 3.3.6 Executor / Agent Loop (`executor.py`) [REWRITTEN]
+#### 3.3.7 Executor / Agent Loop (`executor.py`) [REWRITTEN]
 - **Responsibility:** Per-run agent loop: generate code → security scan → execute → debug → validate results.
 - **Behavior:**
   - **Code generation:** Sends plan extraction + data inventory + archetype to LLM. Receives `analysis.py` and `DECISIONS.md`.
@@ -326,7 +363,7 @@ execution:
   - **Results validation:** Checks JSON output has required fields, all numeric, non-NaN/Inf, n_analytic > 0.
   - **Write artifacts:** `work/analysis.py`, `work/DECISIONS.md`, `output/results.json`, `output/audit_log.json`, `output/generated_code.py`, `output/stdout.txt`, `output/stderr.txt`.
 
-#### 3.3.7 Synthesizer (`synthesizer.py`) [UPDATED]
+#### 3.3.8 Synthesizer (`synthesizer.py`) [UPDATED]
 - **Input:** `ai_work/runs/*/output/results.json` and `work/DECISIONS.md`
 - **Output:** `ai_work/synthesis/summary.json`, `ai_work/synthesis/final_report.md`
 - **Behavior:**
@@ -337,7 +374,7 @@ execution:
   - Writes machine-readable summary JSON and human-readable markdown report.
   - Reports acceptance rate, rejection reasons, and total LLM usage/cost.
 
-#### 3.3.8 Access Control & State Machine (`access_control.py`)
+#### 3.3.9 Access Control & State Machine (`access_control.py`)
 - **Responsibility:** Enforce temporal ordering and path restrictions.
 - **States:** `UNINITIALIZED` → `DATA_INVENTORIED` → `RUNS_COMPLETE` → `SYNTHESIZED`
 - **Behavior:** Unchanged. Plan parsing is no longer a state transition; it happens inside each run.
@@ -360,6 +397,7 @@ execution:
    - Copy raw data files into workspace `input/`.
    - Extract plan text (deterministic, from `input/analysis_plan/`).
    - LLM plan extraction → `work/plan_extraction.md`.
+   - Deterministic data profiling → `work/data_profile.md`.
    - LLM code generation → `work/analysis.py` + `work/DECISIONS.md`.
    - Security scan on `analysis.py`.
    - If clean: execute.
@@ -414,6 +452,9 @@ in the plan extraction, using the provided data.
 
 ## Data inventory
 [JSON from data inventory]
+
+## Data profile
+[markdown from deterministic profiling: treatment balance, outcome distributions, anomalies]
 
 ## Data file
 The data is available at: [absolute path]
