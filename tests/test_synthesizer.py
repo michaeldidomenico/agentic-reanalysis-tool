@@ -1,4 +1,4 @@
-"""Tests for synthesizer aggregation with estimand grouping and decision audit."""
+"""Tests for synthesizer aggregation with outcome-based grouping and decision audit."""
 from __future__ import annotations
 
 import json
@@ -44,7 +44,7 @@ def _write_run(tmp_path: Path, run_id: str, status: str, usage: dict | None = No
         "schema_version": "1.0",
         "run_id": run_id,
         "validation_status": status,
-        "primary_results": [{"estimate": 1.0, "estimand": "intent_to_treat", "decision_notes": ["complete case"]}] if status == "accepted" else [],
+        "primary_results": [{"estimate": 1.0, "outcome": "week1_kwh", "decision_notes": ["complete case"]}] if status == "accepted" else [],
         "conclusion_classification": "null",
         "execution_time_seconds": 1.0,
         "llm_calls": 1,
@@ -85,7 +85,7 @@ class TestSynthesizerAggregation:
         assert summary["rejected_runs"] == 0
         assert summary["acceptance_rate"] == 1.0
 
-    def test_groups_by_estimand(self, tmp_path: Path, config: Config):
+    def test_groups_by_outcome(self, tmp_path: Path, config: Config):
         _write_run(tmp_path, "run_0001", "accepted")
         run2_dir = tmp_path / "ai_work" / "runs" / "run_0002"
         run2_dir.mkdir(parents=True)
@@ -94,7 +94,7 @@ class TestSynthesizerAggregation:
             "schema_version": "1.0",
             "run_id": "run_0002",
             "validation_status": "accepted",
-            "primary_results": [{"estimate": 2.0, "estimand": "treatment_on_the_treated", "decision_notes": []}],
+            "primary_results": [{"estimate": 2.0, "outcome": "week8_kwh", "decision_notes": []}],
             "conclusion_classification": "null",
             "execution_time_seconds": 1.0,
             "llm_calls": 1,
@@ -124,12 +124,12 @@ class TestSynthesizerAggregation:
         (run2_dir / "output" / "audit_log.json").write_text(json.dumps(audit2, indent=2), encoding="utf-8")
 
         summary, _report = synthesize(config)
-        estimands = summary["estimates_by_estimand"]
-        assert "intent_to_treat" in estimands
-        assert "treatment_on_the_treated" in estimands
-        assert estimands["intent_to_treat"]["mean_estimate"] == 1.0
-        assert estimands["treatment_on_the_treated"]["mean_estimate"] == 2.0
-        assert "ci_95" not in estimands["intent_to_treat"]
+        outcomes = summary["estimates_by_outcome"]
+        assert "week1_kwh" in outcomes
+        assert "week8_kwh" in outcomes
+        assert outcomes["week1_kwh"]["mean_estimate"] == 1.0
+        assert outcomes["week8_kwh"]["mean_estimate"] == 2.0
+        assert "ci_95" not in outcomes["week1_kwh"]
 
     def test_handles_failed_runs(self, tmp_path: Path, config: Config):
         _write_run(tmp_path, "run_0001", "accepted")

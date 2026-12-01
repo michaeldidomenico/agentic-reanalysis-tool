@@ -60,22 +60,22 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
     accepted = [r for r in results if r.get("validation_status") == "accepted"]
     rejected = [r for r in results if r.get("validation_status") in ("rejected", "failed_execution")]
 
-    # Group estimates by estimand
-    estimates_by_estimand: dict[str, list[float]] = defaultdict(list)
+    # Group estimates by outcome (exact data column name)
+    estimates_by_outcome: dict[str, list[float]] = defaultdict(list)
     for r in accepted:
         for result in r.get("primary_results", []):
             est = result.get("estimate")
-            estimand = result.get("estimand") or "unspecified"
+            outcome = result.get("outcome") or "unspecified"
             if est is not None and not (isinstance(est, float) and (math.isnan(est) or abs(est) == float('inf'))):
-                estimates_by_estimand[estimand].append(est)
+                estimates_by_outcome[outcome].append(est)
 
-    estimand_summaries = {}
-    for estimand, estimates in estimates_by_estimand.items():
+    outcome_summaries = {}
+    for outcome, estimates in estimates_by_outcome.items():
         mean = sum(estimates) / len(estimates) if estimates else None
         std = (
             sum((e - mean) ** 2 for e in estimates) / len(estimates)
         ) ** 0.5 if estimates else None
-        estimand_summaries[estimand] = {
+        outcome_summaries[outcome] = {
             "count": len(estimates),
             "mean_estimate": mean,
             "std_estimate": std,
@@ -90,7 +90,7 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
         "rejected_runs": len(rejected),
         "acceptance_rate": len(accepted) / len(results) if results else 0.0,
         "rejection_reasons": [r.get("error", "unknown") for r in rejected],
-        "estimates_by_estimand": estimand_summaries,
+        "estimates_by_outcome": outcome_summaries,
         "total_llm_usage": {
             "prompt_tokens": total_prompt_tokens,
             "completion_tokens": total_completion_tokens,
@@ -196,8 +196,8 @@ def _build_report(summary: dict[str, Any], config: Config, accepted: list[dict[s
         "",
     ]
 
-    for estimand, est_summary in summary.get("estimates_by_estimand", {}).items():
-        lines.append(f"### {estimand}")
+    for outcome, est_summary in summary.get("estimates_by_outcome", {}).items():
+        lines.append(f"### {outcome}")
         lines.append(f"- Count: {est_summary['count']}")
         if est_summary["mean_estimate"] is not None:
             lines.append(f"- Mean: {est_summary['mean_estimate']:.4f}")

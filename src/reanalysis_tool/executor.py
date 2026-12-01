@@ -121,6 +121,18 @@ def execute_run(
         _write_artifacts(workspace, code_str, "", error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "failed_execution")
         return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "failed_execution")
 
+    # Validate outcome values against data columns
+    valid_columns = _get_valid_columns(data_inventory)
+    invalid_outcomes = []
+    for res in results:
+        outcome = res.get("outcome")
+        if outcome and outcome not in valid_columns:
+            invalid_outcomes.append(outcome)
+    if invalid_outcomes:
+        error_msg = f"Invalid outcome column(s): {', '.join(invalid_outcomes)}. Valid columns: {', '.join(sorted(valid_columns))}"
+        _write_artifacts(workspace, code_str, "", error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "failed_execution")
+        return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "failed_execution")
+
     # Extract and write DECISIONS.md
     all_decision_notes = []
     for res in results:
@@ -374,6 +386,18 @@ def _execute_code(
         return None, "Code execution produced empty or invalid result array."
 
     return results, None
+
+
+
+def _get_valid_columns(data_inventory: dict[str, Any]) -> set[str]:
+    """Extract valid column names from data inventory."""
+    columns = set()
+    for file_info in data_inventory.get("files", []):
+        for col in file_info.get("columns", []):
+            col_name = col.get("name")
+            if col_name:
+                columns.add(col_name)
+    return columns
 
 
 def _sanity_check_results(results: list[dict[str, Any]]) -> dict[str, bool]:

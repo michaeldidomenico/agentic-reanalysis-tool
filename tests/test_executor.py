@@ -82,7 +82,7 @@ import json
 df = pd.read_csv("input/data.csv")
 results = [
     {
-        "outcome": "test_outcome",
+        "outcome": "outcome",
         "estimate": 0.5,
         "standard_error": 0.2,
         "p_value": 0.04,

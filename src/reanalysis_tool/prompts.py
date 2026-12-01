@@ -62,7 +62,7 @@ The script must:
 3. Handle missing data, exclusions, covariates, and standard errors as described.
 4. Compute the estimate, standard error, p-value, confidence interval, and N.
 5. Print a JSON array of result objects to stdout — one object per planned analysis or estimand. Each object must have these exact fields:
-   - "outcome": string (name of the outcome variable or analysis)
+   - "outcome": string (exact column name from the data file used as the dependent variable)
    - "estimate": float
    - "standard_error": float
    - "p_value": float
