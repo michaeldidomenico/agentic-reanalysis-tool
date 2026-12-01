@@ -80,7 +80,6 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
             "mean_estimate": mean,
             "std_estimate": std,
             "median_estimate": _median(estimates),
-            "ci_95": _percentile_ci(estimates),
             "raw_estimates": estimates,
         }
 
@@ -204,8 +203,6 @@ def _build_report(summary: dict[str, Any], config: Config, accepted: list[dict[s
             lines.append(f"- Mean: {est_summary['mean_estimate']:.4f}")
             lines.append(f"- Std: {est_summary['std_estimate']:.4f}")
             lines.append(f"- Median: {est_summary['median_estimate']:.4f}")
-            if est_summary.get("ci_95"):
-                lines.append(f"- 95% CI: [{est_summary['ci_95'][0]:.4f}, {est_summary['ci_95'][1]:.4f}]")
         lines.append("")
 
     lines.extend([

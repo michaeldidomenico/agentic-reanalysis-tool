@@ -121,6 +121,12 @@ def execute_run(
         _write_artifacts(workspace, code_str, "", error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "failed_execution")
         return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "failed_execution")
 
+    # Extract and write DECISIONS.md
+    decisions_md = results.pop("decisions_md", "")
+    if not decisions_md:
+        decisions_md = "\n".join(results.get("decision_notes", []))
+    (workspace / "work" / "DECISIONS.md").write_text(decisions_md, encoding="utf-8")
+
     # Step 6: Write final artifacts
     _write_artifacts(workspace, code_str, json.dumps(results, indent=2), "", start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "accepted")
 
@@ -145,7 +151,7 @@ def execute_run(
         "run_id": workspace.parent.name,
         "validation_status": "accepted",
         "primary_results": [{
-            "outcome": results.get("outcome", "Unknown"),
+            "outcome": str(results.get("outcome", "Unknown")),
             "estimate": _safe_float(results.get("estimate"), 0.0),
             "standard_error": _safe_float(results.get("standard_error"), 0.0),
             "confidence_interval": [_safe_float(ci[0], 0.0), _safe_float(ci[1], 0.0)],

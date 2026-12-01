@@ -129,6 +129,7 @@ class TestSynthesizerAggregation:
         assert "treatment_on_the_treated" in estimands
         assert estimands["intent_to_treat"]["mean_estimate"] == 1.0
         assert estimands["treatment_on_the_treated"]["mean_estimate"] == 2.0
+        assert "ci_95" not in estimands["intent_to_treat"]
 
     def test_handles_failed_runs(self, tmp_path: Path, config: Config):
         _write_run(tmp_path, "run_0001", "accepted")

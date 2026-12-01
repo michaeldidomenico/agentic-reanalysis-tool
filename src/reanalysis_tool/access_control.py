@@ -9,22 +9,19 @@ from reanalysis_tool.config import Config
 
 class State(str, Enum):
     UNINITIALIZED = "UNINITIALIZED"
-    PLAN_PARSED = "PLAN_PARSED"
     DATA_INVENTORIED = "DATA_INVENTORIED"
     RUNS_COMPLETE = "RUNS_COMPLETE"
     SYNTHESIZED = "SYNTHESIZED"
 
 
 _ALLOWED_TRANSITIONS: dict[State, set[State]] = {
-    State.UNINITIALIZED: {State.PLAN_PARSED},
-    State.PLAN_PARSED: {State.DATA_INVENTORIED},
+    State.UNINITIALIZED: {State.DATA_INVENTORIED},
     State.DATA_INVENTORIED: {State.RUNS_COMPLETE},
     State.RUNS_COMPLETE: {State.SYNTHESIZED},
     State.SYNTHESIZED: set(),
 }
 
 _STATE_FILES: dict[State, str] = {
-    State.PLAN_PARSED: "plan_contract.json",
     State.DATA_INVENTORIED: "data_inventory.json",
     State.RUNS_COMPLETE: "runs",
     State.SYNTHESIZED: "synthesis/final_report.md",
@@ -61,7 +58,7 @@ class AccessControl:
 
     def _detect_state(self) -> State:
         base = Path(self.config.output.ai_work_dir)
-        for state in (State.SYNTHESIZED, State.RUNS_COMPLETE, State.DATA_INVENTORIED, State.PLAN_PARSED):
+        for state in (State.SYNTHESIZED, State.RUNS_COMPLETE, State.DATA_INVENTORIED):
             rel = _STATE_FILES[state]
             if (base / rel).exists():
                 return state

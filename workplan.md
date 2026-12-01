@@ -204,7 +204,7 @@ User Project
 Same shape as current implementation. Unchanged.
 
 #### 3.2.5 results.json
-*Produced by: executor/agent loop.*
+*Produced by: executor/agent loop. All numeric values come directly from the agent's code output — the synthesizer does not calculate or modify them.*
 
 ```json
 {
@@ -221,7 +221,7 @@ Same shape as current implementation. Unchanged.
       "n": 2981,
       "n_analytic": 2981,
       "estimand": "intent_to_treat",
-      "model_summary": "OLS Regression Results",
+      "model_summary": "OLS — treatment effect with HC0 robust standard errors",
       "decision_notes": ["Used complete case analysis", "HC2 robust SE"]
     }
   ],
@@ -355,13 +355,14 @@ execution:
 #### 3.3.7 Executor / Agent Loop (`executor.py`) [REWRITTEN]
 - **Responsibility:** Per-run agent loop: generate code → security scan → execute → debug → validate results.
 - **Behavior:**
-  - **Code generation:** Sends plan extraction + data inventory + archetype to LLM. Receives `analysis.py` and `DECISIONS.md`.
+  - **Code generation:** Sends plan extraction + data inventory + data profile + archetype to LLM. Receives `analysis.py` and `DECISIONS.md`.
   - **Security scan:** Runs AST scanner on generated code. Rejects if dangerous patterns found.
   - **Execute:** Runs `analysis.py` in subprocess. Captures stdout, stderr, return code.
   - **Debug loop (retry 1):** If execution fails, sends error + code + plan extraction to LLM. Receives fixed code. Security scan → execute.
   - **Debug loop (retry 2):** If still failing, sends error + code + plan extraction to LLM with permission to simplify. Security scan → execute.
   - **Results validation:** Checks JSON output has required fields, all numeric, non-NaN/Inf, n_analytic > 0.
   - **Write artifacts:** `work/analysis.py`, `work/DECISIONS.md`, `output/results.json`, `output/audit_log.json`, `output/generated_code.py`, `output/stdout.txt`, `output/stderr.txt`.
+  - **DECISIONS.md requirement:** The agent must write `DECISIONS.md` to the workspace `work/` directory. The executor verifies the file exists after code generation and rejects the run if missing.
 
 #### 3.3.8 Synthesizer (`synthesizer.py`) [UPDATED]
 - **Input:** `ai_work/runs/*/output/results.json` and `work/DECISIONS.md`
@@ -369,7 +370,8 @@ execution:
 - **Behavior:**
   - Reads only accepted and failed runs.
   - Groups estimates by `estimand` field in results.
-  - Computes per-estimand distributions: count, mean, std, median, 95% CI, raw estimates.
+  - **Does not calculate confidence intervals or any other per-run statistic.** The only calculations permitted are aggregation functions across runs: count, mean, std, median, percentile-based CI of the estimate distribution itself, and raw estimate lists.
+  - All values in `primary_results` (estimate, SE, p-value, CI, n, model_summary, decision_notes) are taken directly from each run's `results.json` without modification.
   - Aggregates DECISIONS.md into decision-point summaries: for each decision type (missing data, covariates, SE type, model family), counts how many runs made each choice.
   - Writes machine-readable summary JSON and human-readable markdown report.
   - Reports acceptance rate, rejection reasons, and total LLM usage/cost.
