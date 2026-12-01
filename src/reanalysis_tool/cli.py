@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 import json
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import click
-import yaml
 
 from reanalysis_tool.access_control import (
     AccessControl,
@@ -15,11 +15,10 @@ from reanalysis_tool.access_control import (
 from reanalysis_tool.archetypes import allocate_archetypes
 from reanalysis_tool.config import load_config
 from reanalysis_tool.data_inventory import inspect_data
-from reanalysis_tool.executor import execute_spec
-from reanalysis_tool.plan_parser import _extract_text, parse_plan as run_parse_plan
-from reanalysis_tool.spec_generator import generate_spec
+from reanalysis_tool.executor import execute_run
+from reanalysis_tool.plan_parser import _extract_text
+from reanalysis_tool.plan_parser import parse_plan as run_parse_plan
 from reanalysis_tool.synthesizer import synthesize as run_synthesize
-from reanalysis_tool.validator import ValidationResult, validate_spec
 from reanalysis_tool.workspace import create_run_workspace
 
 
@@ -50,50 +49,11 @@ def validate_config(config_path: str) -> None:
 
 @main.command()
 @click.argument("config_path", type=click.Path(exists=True, dir_okay=False))
-def parse_plan(config_path: str) -> None:
-    """Stage 1: parse analysis plan into plan_contract.json and plan_evidence.yaml."""
+def inventory(config_path: str) -> None:
+    """Stage 1: inspect raw data into data_inventory.json."""
     config = load_config(config_path)
     access = AccessControl(config)
     access.ensure_state(State.UNINITIALIZED)
-
-    plan_evidence, plan_contract = run_parse_plan(config)
-    out_dir = Path(config.output.ai_work_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    evidence_path = out_dir / "plan_evidence.yaml"
-    evidence_path.write_text(yaml.dump(plan_evidence.model_dump(mode="json"), default_flow_style=False, sort_keys=False), encoding="utf-8")
-    click.echo(f"Wrote plan evidence to {evidence_path}")
-
-    contract_path = out_dir / "plan_contract.json"
-    contract_path.write_text(plan_contract.model_dump_json(indent=2), encoding="utf-8")
-    click.echo(f"Wrote plan contract to {contract_path}")
-
-    usage_path = out_dir / "plan_parse_usage.json"
-    if usage_path.exists():
-        try:
-            usage = json.loads(usage_path.read_text(encoding="utf-8"))
-            tokens = usage.get("total_tokens")
-            cost = usage.get("cost")
-            parts = []
-            if tokens is not None:
-                parts.append(f"{tokens} tokens")
-            if cost is not None:
-                parts.append(f"${cost:.4f}")
-            if parts:
-                click.echo(f"Plan parse LLM usage: {', '.join(parts)}")
-        except json.JSONDecodeError:
-            pass
-
-    access.transition_to(State.PLAN_PARSED)
-
-
-@main.command()
-@click.argument("config_path", type=click.Path(exists=True, dir_okay=False))
-def inventory(config_path: str) -> None:
-    """Stage 2: inspect raw data into data_inventory.json."""
-    config = load_config(config_path)
-    access = AccessControl(config)
-    access.ensure_state(State.PLAN_PARSED)
 
     inventory = inspect_data(config)
     out_path = Path(config.output.ai_work_dir) / "data_inventory.json"
@@ -105,25 +65,21 @@ def inventory(config_path: str) -> None:
 
 @main.command()
 @click.argument("config_path", type=click.Path(exists=True, dir_okay=False))
-@click.option("--n-runs", default=60, show_default=True, type=int)
+@click.option("--n-runs", default=None, type=int, help="Override number of runs")
 @click.option("--workers", default=4, show_default=True, type=int)
-@click.option("--code-model", default=None, help="Model for code generation (default: qwen/qwen3-coder-flash)")
-@click.option("--review-model", default=None, help="Model for LLM code review (default: openai/gpt-4o-mini)")
-@click.option("--dry-run/--no-dry-run", default=True, help="Enable dry-run validation before execution")
-@click.option("--llm-review/--no-llm-review", default=True, help="Enable LLM code review")
-@click.option("--retry-failures", default=0, show_default=True, type=int, help="Number of retries for failed code execution")
-def run(config_path: str, n_runs: int, workers: int, code_model: str | None, review_model: str | None, dry_run: bool, llm_review: bool, retry_failures: int) -> None:
-    """Stage 3: execute isolated analysis runs."""
+@click.option("--code-model", default=None, help="Model for code generation (default: from config)")
+@click.option("--dry-run/--no-dry-run", default=False, help="Dry-run mode (not used in agentic flow)")
+def run(config_path: str, n_runs: int | None, workers: int, code_model: str | None, dry_run: bool) -> None:
+    """Stage 2: execute isolated analysis runs."""
     config = load_config(config_path)
     access = AccessControl(config)
     access.ensure_state(State.DATA_INVENTORIED)
 
-    effective_n_runs = config.researcher_simulation.number_of_runs
+    effective_n_runs = n_runs if n_runs is not None else config.researcher_simulation.number_of_runs
     archetype_ids = allocate_archetypes(effective_n_runs)
     click.echo(f"Executing {len(archetype_ids)} runs with {workers} workers...")
-    click.echo(f"Dry-run: {dry_run}, LLM review: {llm_review}, Retries: {retry_failures}")
 
-    # Load shared data inventory
+    # Load data inventory (shared across runs)
     inventory_path = Path(config.output.ai_work_dir) / "data_inventory.json"
     data_inventory = {}
     if inventory_path.exists():
@@ -137,47 +93,30 @@ def run(config_path: str, n_runs: int, workers: int, code_model: str | None, rev
     plan_files = [p for p in plan_dir.iterdir() if p.suffix.lower() in {".pdf", ".docx"} and p.is_file()]
     if not plan_files:
         raise FileNotFoundError("No analysis plan PDF/DOCX found.")
-    plan_text = _extract_text(plan_files[0])
+    _extract_text(plan_files[0])
 
-    # Determine models
-    effective_code_model = code_model or "qwen/qwen3-coder-flash"
-    effective_review_model = review_model or "openai/gpt-4o-mini"
+    effective_code_model = code_model or config.llm.code_model
 
     def _execute_single(args: tuple[int, str]) -> None:
         i, archetype_id = args
         run_id = f"run_{i:04d}"
         workspace = create_run_workspace(config, run_id)
-        spec = {}
-        validation = None
-        llm_usage = None
+        results = {}
         try:
-            # Each run independently generates analysis spec from plan text + data inventory
-            spec, llm_usage = generate_spec(config, workspace, run_id, archetype_id, plan_text, data_inventory)
-            validation = validate_spec(spec, {}, data_inventory, config, workspace)
-            spec_path = workspace / "work" / "analysis_spec.json"
-            spec_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
+            # Per-run plan extraction
+            _plan_extraction, extraction_text, _usage = run_parse_plan(config)
+            (workspace / "work" / "plan_extraction.md").write_text(extraction_text, encoding="utf-8")
 
-            if validation.accepted:
-                results = execute_spec(
-                    spec, workspace,
-                    data_inventory=data_inventory,
-                    model=effective_code_model,
-                    use_dry_run=dry_run,
-                    use_llm_review=llm_review,
-                    review_model=effective_review_model,
-                    max_retries=retry_failures,
-                )
-            else:
-                results = {
-                    "schema_version": "1.0",
-                    "run_id": run_id,
-                    "validation_status": "rejected",
-                    "primary_results": [],
-                    "conclusion_classification": "null",
-                    "execution_time_seconds": 0.0,
-                    "error": "; ".join(validation.errors),
-                }
-        except Exception as exc: # BLE001 allowed for orchestration
+            # Agent loop
+            results = execute_run(
+                config=config,
+                workspace=workspace,
+                plan_extraction=extraction_text,
+                data_inventory=data_inventory,
+                archetype_id=archetype_id,
+                code_model=effective_code_model,
+            )
+        except Exception as exc:  # noqa: BLE001
             results = {
                 "schema_version": "1.0",
                 "run_id": run_id,
@@ -185,27 +124,39 @@ def run(config_path: str, n_runs: int, workers: int, code_model: str | None, rev
                 "primary_results": [],
                 "conclusion_classification": "null",
                 "execution_time_seconds": 0.0,
+                "llm_calls": 0,
+                "llm_tokens": 0,
+                "llm_cost": 0.0,
                 "error": str(exc),
             }
 
-        (workspace / "output" / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
-        audit = {
-            "schema_version": "1.0",
-            "run_id": run_id,
-            "archetype": archetype_id,
-            "model": config.llm.model,
-            "temperature": config.llm.temperature,
-            "prompt_version": "v1.0",
-            "plan_contract_hash": "",
-            "raw_data_manifest_hash": "",
-            "files_accessed": spec.get("files_to_use", []) if isinstance(spec, dict) else [],
-            "files_written": ["output/results.json"],
-            "validation_status": results.get("validation_status", "unknown"),
-            "validation_warnings": validation.warnings if isinstance(validation, ValidationResult) else [],
-            "timestamp": "2026-10-23T00:00:00",
-            "llm_usage": llm_usage,
-        }
-        (workspace / "output" / "audit_log.json").write_text(json.dumps(audit, indent=2), encoding="utf-8")
+        # Write results and DECISIONS.md
+        output_dir = workspace / "output"
+        output_dir.mkdir(parents=True, exist_ok=True)
+        (output_dir / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+
+        # Write audit log if not already written by executor
+        audit_path = output_dir / "audit_log.json"
+        if not audit_path.exists():
+            audit = {
+                "schema_version": "1.0",
+                "run_id": run_id,
+                "archetype": archetype_id,
+                "model": effective_code_model,
+                "temperature": config.llm.temperature,
+                "prompt_version": "v1.0",
+                "plan_hash": "",
+                "raw_data_manifest_hash": "",
+                "files_accessed": [],
+                "files_written": ["work/plan_extraction.md", "work/data_profile.md", "work/analysis.py", "work/DECISIONS.md", "output/results.json"],
+                "validation_status": results.get("validation_status", "unknown"),
+                "validation_warnings": [],
+                "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S") if "time" in dir() else "2026-01-01T00:00:00",
+                "llm_usage": {},
+                "debug_retries": 0,
+                "llm_calls": results.get("llm_calls", 0),
+            }
+            (output_dir / "audit_log.json").write_text(json.dumps(audit, indent=2), encoding="utf-8")
 
     with ThreadPoolExecutor(max_workers=workers) as executor:
         futures = {
@@ -217,7 +168,7 @@ def run(config_path: str, n_runs: int, workers: int, code_model: str | None, rev
             try:
                 future.result()
                 click.echo(f"Completed run_{run_idx:04d}")
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 click.echo(f"Run run_{run_idx:04d} failed: {exc}")
 
     click.echo(f"Completed {len(archetype_ids)} runs.")
@@ -227,7 +178,7 @@ def run(config_path: str, n_runs: int, workers: int, code_model: str | None, rev
 @main.command()
 @click.argument("config_path", type=click.Path(exists=True, dir_okay=False))
 def synthesize(config_path: str) -> None:
-    """Stage 4: aggregate run outputs into final report."""
+    """Stage 3: aggregate run outputs into final report."""
     config = load_config(config_path)
     access = AccessControl(config)
     access.ensure_state(State.RUNS_COMPLETE)
@@ -243,19 +194,15 @@ def synthesize(config_path: str) -> None:
 
 @main.command()
 @click.argument("config_path", type=click.Path(exists=True, dir_okay=False))
-@click.option("--n-runs", default=60, show_default=True, type=int)
+@click.option("--n-runs", default=None, type=int, help="Override number of runs")
 @click.option("--workers", default=4, show_default=True, type=int)
-@click.option("--code-model", default=None, help="Model for code generation (default: qwen/qwen3-coder-flash)")
-@click.option("--review-model", default=None, help="Model for LLM code review (default: openai/gpt-4o-mini)")
-@click.option("--dry-run/--no-dry-run", default=True, help="Enable dry-run validation before execution")
-@click.option("--llm-review/--no-llm-review", default=True, help="Enable LLM code review")
-@click.option("--retry-failures", default=0, show_default=True, type=int, help="Number of retries for failed code execution")
-def run_all(config_path: str, n_runs: int, workers: int, code_model: str | None, review_model: str | None, dry_run: bool, llm_review: bool, retry_failures: int) -> None:
+@click.option("--code-model", default=None, help="Model for code generation (default: from config)")
+@click.option("--dry-run/--no-dry-run", default=False, help="Dry-run mode (not used in agentic flow)")
+def run_all(config_path: str, n_runs: int | None, workers: int, code_model: str | None, dry_run: bool) -> None:
     """Execute all stages in order."""
     ctx = click.get_current_context()
-    ctx.invoke(parse_plan, config_path=config_path)
     ctx.invoke(inventory, config_path=config_path)
-    ctx.invoke(run, config_path=config_path, workers=workers, code_model=code_model, review_model=review_model, dry_run=dry_run, llm_review=llm_review, retry_failures=retry_failures)
+    ctx.invoke(run, config_path=config_path, workers=workers, code_model=code_model, dry_run=dry_run, n_runs=n_runs)
     ctx.invoke(synthesize, config_path=config_path)
 
 

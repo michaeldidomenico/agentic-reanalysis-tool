@@ -20,12 +20,17 @@ researcher_simulation:
 
 llm:
   provider: "openrouter"
-  model: "nvidia/nemotron-3-ultra-550b-a55b:free"
-  spec_model: "nvidia/nemotron-3-ultra-550b-a55b:free"
+  plan_model: "openai/gpt-4o-mini"
+  code_model: "qwen/qwen3-coder-flash"
   temperature: 0.7
   max_tokens: 4096
   log_prompts: true
   log_dir: "./ai_work/logs"
+
+execution:
+  timeout_seconds: 30
+  debug_retries: 2
+  security_scan: true
 
 validation:
   reject_plan_contradictions: true

@@ -1,15 +1,14 @@
-"""Tests for plan_parser JSON extraction, fallback behavior, and multi-format support."""
+"""Tests for plan_parser markdown extraction, fallback behavior, and multi-format support."""
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
-import yaml
 
 from reanalysis_tool.config import (
     Config,
+    ExecutionConfig,
     InputConfig,
     LLMConfig,
     OutputConfig,
@@ -21,7 +20,7 @@ from reanalysis_tool.plan_parser import (
     _SUPPORTED_PLAN_EXTENSIONS,
     _extract_json,
     _extract_text,
-    _fallback_evidence,
+    _fallback_extraction,
     _structure_with_llm,
     parse_plan,
 )
@@ -39,7 +38,8 @@ def config() -> Config:
         ),
         output=OutputConfig(ai_work_dir="/tmp/ai_work_test"),
         researcher_simulation=ResearcherSimulationConfig(),
-        llm=LLMConfig(provider="openrouter", model="mock-model"),
+        llm=LLMConfig(provider="openrouter", plan_model="mock-model", code_model="mock-model"),
+        execution=ExecutionConfig(),
         validation=ValidationConfig(),
     )
 
@@ -116,28 +116,12 @@ class TestExtractJson:
         assert _extract_json(raw) == "No JSON here, just prose."
 
 
-class TestFallbackEvidence:
-    def test_uses_pdf_stem_as_plan_id(self):
-        result = _fallback_evidence("text", "/path/to/my_plan.pdf", "sha256:abc")
-        assert result["plan_id"] == "my_plan"
-
-    def test_uses_docx_stem_as_plan_id(self):
-        result = _fallback_evidence("text", "/path/to/my_plan.docx", "sha256:abc")
-        assert result["plan_id"] == "my_plan"
-
-    def test_has_expected_defaults(self):
-        result = _fallback_evidence("some text", "test.pdf", "sha256:123")
-        assert result["planned_analyses"][0]["id"] == "analysis-fallback"
-        assert result["planned_analyses"][0]["estimand"] == "unspecified"
-        assert result["unbundled_elements"] == []
-
-    def test_fallback_analysis_has_other_notes(self):
-        result = _fallback_evidence("some text", "test.pdf", "sha256:123")
-        assert "Full plan parsing requires LLM configuration" in result["planned_analyses"][0]["other_notes"]
-
-    def test_fallback_outcome_has_no_mapped_variable(self):
-        result = _fallback_evidence("some text", "test.pdf", "sha256:123")
-        assert "mapped_variable" not in result["planned_analyses"][0]["outcome"]
+class TestFallbackExtraction:
+    def test_fallback_returns_markdown(self):
+        extraction, usage = _fallback_extraction("plan text", "/path/to/my_plan.pdf", "sha256:abc")
+        assert "# Plan Extraction (fallback)" in extraction
+        assert "plan text" in extraction
+        assert usage["error"] == "LLM parsing failed or not attempted"
 
 
 class TestStructureWithLlm:
@@ -149,47 +133,33 @@ class TestStructureWithLlm:
         response.usage = usage
         return response
 
-    def test_successful_json_extraction(self, config):
+    def test_successful_markdown_extraction(self, config):
         client = MagicMock()
         client.chat.completions.create.return_value = self._make_response(
-            '{"plan_id": "p1", "planned_analyses": [{"id": "a1", "name": "Primary", "section": "", "source_text": "", "is_primary": true, "outcome": {"exact_text": "x", "plan_label": "y", "rationale": "z"}, "estimand": "intent_to_treat", "hypothesis_test": "two-sided", "exclusion_criteria": [], "statistical_method": "linear regression", "other_notes": [], "assumptions": []}], "unbundled_elements": []}'
+            '{"extraction_markdown": "# Plan Extraction\\n## Primary Outcome\\nTest outcome"}'
         )
         with patch("openai.OpenAI", return_value=client):
-            result, usage, contract = _structure_with_llm("plan text", config)
-        assert result["plan_id"] == "p1"
-        assert result["planned_analyses"][0]["id"] == "a1"
-        assert "mapped_variable" not in result["planned_analyses"][0]["outcome"]
-        assert usage["total_tokens"] == 30
-        assert contract["planned_analyses"][0]["id"] == "a1"
-
-    def test_trailing_text_after_fence(self, config):
-        client = MagicMock()
-        client.chat.completions.create.return_value = self._make_response(
-            '{"plan_id": "p1", "planned_analyses": [{"id": "a1", "name": "Primary", "section": "", "source_text": "", "is_primary": true, "outcome": {"exact_text": "x", "plan_label": "y", "rationale": "z"}, "estimand": "intent_to_treat", "hypothesis_test": "two-sided", "exclusion_criteria": [], "statistical_method": "linear regression", "other_notes": [], "assumptions": []}], "unbundled_elements": []}\n```\n\nLet me know if you need anything else.'
-        )
-        with patch("openai.OpenAI", return_value=client):
-            result, usage, contract = _structure_with_llm("plan text", config)
-        assert result["plan_id"] == "p1"
-        assert result["planned_analyses"][0]["id"] == "a1"
-        assert "mapped_variable" not in result["planned_analyses"][0]["outcome"]
+            extraction, usage = _structure_with_llm("plan text", config)
+        assert "# Plan Extraction" in extraction
+        assert "Test outcome" in extraction
         assert usage["total_tokens"] == 30
 
     def test_retry_on_first_malformed_response(self, config):
         client = MagicMock()
         client.chat.completions.create.side_effect = [
             self._make_response("This is not JSON."),
-            self._make_response('{"plan_id": "p1", "planned_analyses": [{"id": "a1", "name": "Primary", "section": "", "source_text": "", "is_primary": true, "outcome": {"exact_text": "x", "plan_label": "y", "rationale": "z"}, "estimand": "intent_to_treat", "hypothesis_test": "two-sided", "exclusion_criteria": [], "statistical_method": "linear regression", "other_notes": [], "assumptions": []}], "unbundled_elements": []}'),
+            self._make_response('{"extraction_markdown": "# Plan Extraction\\n## Primary Outcome\\nTest"}'),
         ]
         with patch("openai.OpenAI", return_value=client):
-            result, usage, contract = _structure_with_llm("plan text", config)
-        assert result["plan_id"] == "p1"
+            extraction, usage = _structure_with_llm("plan text", config)
+        assert "# Plan Extraction" in extraction
         assert client.chat.completions.create.call_count == 2
         assert usage["total_tokens"] == 30
 
     def test_raises_after_two_failures(self, config):
         client = MagicMock()
         client.chat.completions.create.return_value = self._make_response("not json")
-        with patch("openai.OpenAI", return_value=client), pytest.raises(Exception):  # noqa: B017
+        with patch("openai.OpenAI", return_value=client), pytest.raises(OSError):
             _structure_with_llm("plan text", config)
 
     def test_raises_when_api_key_missing(self, config):
@@ -207,54 +177,20 @@ class TestParsePlan:
 
         config.input.analysis_plan_dir = str(tmp_path)
         with patch("reanalysis_tool.plan_parser._structure_with_llm", side_effect=OSError("boom")):
-            evidence, contract = parse_plan(config)
-        assert evidence.plan_id == "1808-energy-use-feedback"
-        assert contract.plan_id == "1808-energy-use-feedback"
-        assert evidence.planned_analyses[0]["estimand"] == "unspecified"
-        assert evidence.source_file.endswith("1808-energy-use-feedback.docx")
+            extraction, text, _usage = parse_plan(config)
+        assert extraction.plan_id == "1808-energy-use-feedback"
+        assert extraction.parse_status == "fallback"
+        assert "# Plan Extraction (fallback)" in text
+        assert extraction.source_file.endswith(".docx")
 
-    def test_validates_malformed_llm_output_to_fallback(self, tmp_path, config):
-        docx_src = Path("examples/demo_project/input/analysis_plan/1808-energy-use-feedback.docx")
-        docx_dst = tmp_path / "1808-energy-use-feedback.docx"
-        docx_dst.write_bytes(docx_src.read_bytes())
-
-        config.input.analysis_plan_dir = str(tmp_path)
-        bad_data = {"plan_id": "p1", "planned_analyses": [], "unbundled_elements": []}
-        with patch("reanalysis_tool.plan_parser._structure_with_llm", return_value=(bad_data, {"total_tokens": 5}, bad_data)):
-            evidence, contract = parse_plan(config)
-        # Empty planned_analyses is now structurally valid; system accepts LLM output as-is
-        assert evidence.plan_id == "p1"
-        assert contract.plan_id == "p1"
-        assert evidence.planned_analyses == []
-
-    def test_parses_docx_without_fallback(self, tmp_path, config):
+    def test_parses_docx_successfully(self, tmp_path, config):
         docx_src = Path("examples/demo_project/input/analysis_plan/1808-energy-use-feedback.docx")
         docx_dst = tmp_path / "1808-energy-use-feedback.docx"
         docx_dst.write_bytes(docx_src.read_bytes())
 
         config.input.analysis_plan_dir = str(tmp_path)
 
-        fake_data = {
-            "plan_id": "1808",
-            "planned_analyses": [
-                {
-                    "id": "a1",
-                    "name": "Primary one-week",
-                    "section": "Primary",
-                    "source_text": "exact text",
-                    "is_primary": True,
-                    "outcome": {"exact_text": "one-week outcome", "plan_label": "Primary one-week", "rationale": "matched"},
-                    "estimand": "intent_to_treat",
-                    "hypothesis_test": "two-sided",
-                    "exclusion_criteria": [],
-                    "statistical_method": "linear regression",
-                    "other_notes": [],
-                    "assumptions": [],
-                }
-            ],
-            "unbundled_elements": [],
-        }
-        fake_contract = {"plan_id": "1808", "planned_analyses": fake_data["planned_analyses"], "unbundled_elements": []}
+        fake_extraction = "# Plan Extraction\n## Primary Outcome\nTest outcome"
         fake_usage = {
             "prompt_tokens": 100,
             "completion_tokens": 50,
@@ -263,70 +199,10 @@ class TestParsePlan:
             "cost_currency": "USD",
             "model": "mock-model",
         }
-        with patch("reanalysis_tool.plan_parser._structure_with_llm", return_value=(fake_data, fake_usage, fake_contract)):
-            evidence, contract = parse_plan(config)
-        assert evidence.plan_id == "1808"
-        assert contract.plan_id == "1808"
-        assert evidence.planned_analyses[0]["id"] == "a1"
-        assert contract.planned_analyses[0]["id"] == "a1"
-        assert "mapped_variable" not in evidence.planned_analyses[0]["outcome"]
-        assert evidence.source_file.endswith(".docx")
-
-        usage_path = tmp_path / "plan_parse_usage.json"
-        if not usage_path.exists():
-            usage_path = Path(config.output.ai_work_dir) / "plan_parse_usage.json"
-        usage = json.loads(usage_path.read_text(encoding="utf-8"))
-        assert usage["total_tokens"] == 150
-        assert usage["prompt_tokens"] == 100
-
-    def test_parses_pdf_without_fallback(self, tmp_path, config):
-        pdf_src = Path("examples/demo_project/input/analysis_plan/1808-energy-use-feedback.pdf")
-        pdf_dst = tmp_path / "1808-energy-use-feedback.pdf"
-        pdf_dst.write_bytes(pdf_src.read_bytes())
-
-        config.input.analysis_plan_dir = str(tmp_path)
-
-        fake_data = {
-            "plan_id": "1808",
-            "planned_analyses": [
-                {
-                    "id": "a1",
-                    "name": "Primary one-week",
-                    "section": "Primary",
-                    "source_text": "exact text",
-                    "is_primary": True,
-                    "outcome": {"exact_text": "one-week outcome", "plan_label": "Primary one-week", "rationale": "matched"},
-                    "estimand": "intent_to_treat",
-                    "hypothesis_test": "two-sided",
-                    "exclusion_criteria": [],
-                    "statistical_method": "linear regression",
-                    "other_notes": [],
-                    "assumptions": [],
-                }
-            ],
-            "unbundled_elements": [],
-        }
-        fake_contract = {"plan_id": "1808", "planned_analyses": fake_data["planned_analyses"], "unbundled_elements": []}
-        fake_usage = {
-            "prompt_tokens": 200,
-            "completion_tokens": 80,
-            "total_tokens": 280,
-            "cost": 0.0,
-            "cost_currency": "USD",
-            "model": "mock-model",
-        }
-        with patch("reanalysis_tool.plan_parser._structure_with_llm", return_value=(fake_data, fake_usage, fake_contract)):
-            evidence, contract = parse_plan(config)
-        assert evidence.plan_id == "1808"
-        assert contract.plan_id == "1808"
-        assert evidence.planned_analyses[0]["id"] == "a1"
-        assert "mapped_variable" not in evidence.planned_analyses[0]["outcome"]
-        assert evidence.source_file.endswith(".pdf")
-
-        usage_path = Path(config.output.ai_work_dir) / "plan_parse_usage.json"
-        usage = json.loads(usage_path.read_text(encoding="utf-8"))
-        assert usage["total_tokens"] == 280
-        assert usage["prompt_tokens"] == 200
+        with patch("reanalysis_tool.plan_parser._structure_with_llm", return_value=(fake_extraction, fake_usage)):
+            extraction, text, _usage = parse_plan(config)
+        assert extraction.plan_id == "1808-energy-use-feedback"
+        assert text == fake_extraction
 
     def test_raises_when_multiple_plan_files_present(self, tmp_path, config):
         pdf_src = Path("examples/demo_project/input/analysis_plan/1808-energy-use-feedback.pdf")

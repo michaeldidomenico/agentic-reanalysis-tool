@@ -110,7 +110,7 @@ def inspect_data(config: Config, output_path: Path | None = None) -> DataInvento
 
         try:
             df, fmt, sheets = _read_file(path)
-        except Exception as exc: # BLE001 allowed for file read errors
+        except Exception as exc:  # noqa: BLE001 allowed for file read errors
             files.append(
                 FileInventory(
                     path=str(path),
@@ -153,7 +153,7 @@ def inspect_data(config: Config, output_path: Path | None = None) -> DataInvento
 
         files.append(
             FileInventory(
-                path=str(path.relative_to(Path.cwd())),
+                path=str(path.relative_to(raw_dir)),
                 format=fmt,
                 n_rows=len(df),
                 n_columns=len(df.columns),

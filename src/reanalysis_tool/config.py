@@ -20,12 +20,18 @@ class OutputConfig(pydantic.BaseModel):
 
 class LLMConfig(pydantic.BaseModel):
     provider: str
-    model: str
-    spec_model: str | None = None
+    plan_model: str
+    code_model: str
     temperature: float = 0.7
     max_tokens: int = 4096
     log_prompts: bool = True
     log_dir: str = "./ai_work/logs"
+
+
+class ExecutionConfig(pydantic.BaseModel):
+    timeout_seconds: int = 30
+    debug_retries: int = 2
+    security_scan: bool = True
 
 
 class ValidationConfig(pydantic.BaseModel):
@@ -51,7 +57,8 @@ class Config(pydantic.BaseModel):
     output: OutputConfig
     researcher_simulation: ResearcherSimulationConfig
     llm: LLMConfig
-    validation: ValidationConfig
+    execution: ExecutionConfig
+    validation: ValidationConfig = pydantic.Field(default_factory=ValidationConfig)
 
     model_config = {"extra": "forbid"}
 
