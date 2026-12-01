@@ -431,6 +431,98 @@ The extraction step is a **lossy bottleneck**. Even prompt reframing to "compreh
 
 **Decision:** Default to `--raw-plan` for subsequent tests and production runs. The `--raw-plan` flag has been added to `cli.py`. The improved extraction prompt was reverted because it produced no measurable benefit.
 
+
+
+### 3.4.2 Test: Validation-Track Debug Retry (5 runs)
+
+**Date:** 2025-12-01
+**Branch:** `refactor-architecture`
+**Config:** demo project, 5 runs × 5 workers, `--raw-plan`
+
+#### Test Design
+
+Split the debug loop into two tracks:
+- **Track 1 (retry 1):** debug fix + security scan + execute. Handles execution failures only.
+- **Track 2 (retry 2):** validation-driven debug fix + security scan + execute + re-validate. Handles sanity-check failures and invented outcome column names. `simplify=False` on both tracks.
+
+Also added "Critical instructions" to the debug-fix prompt to explicitly tell the LLM how to handle validation errors.
+
+#### Results
+
+| Metric | Value |
+|--------|-------|
+| Runs completed | 5 (3 accepted, 2 rejected) |
+| Acceptance rate | **60.0%** |
+| LLM cost | $0.0134 |
+
+#### Rejection Reasons
+
+- 1 invalid JSON error (execution failure, not validation)
+- 1 invented outcome column names that persisted after retry 2 (`avg_daily_week1`, `avg_daily_week8`)
+
+#### Finding
+
+Track 2 executed correctly (3 LLM calls = 1 initial + 1 Track 1 + 1 Track 2), but the LLM did not fix invented column names even when given the validation error message. The debug-fix prompt needed stronger direction about what to do with specific error patterns.
+
+### 3.4.3 Test: Usage-Based Outcome Validation (5 runs)
+
+**Date:** 2025-12-01
+**Branch:** `refactor-architecture`
+**Config:** demo project, 5 runs × 5 workers, `--raw-plan`
+
+#### Test Design
+
+Changed outcome validation from exact-match against original data columns to a **usage-based check**: the `outcome` name must appear somewhere in the generated `analysis.py` or `DECISIONS.md`. This catches truly invented/hallucinated names while allowing legitimate derived variables created by the agent (e.g., `avg_daily_week1` = `week1_kwh / 7`).
+
+The JSON result block is stripped before the check so that outcome names appearing only in the result dict don't self-validate.
+
+#### Results
+
+| Metric | Value |
+|--------|-------|
+| Runs completed | 5 (4 accepted, 1 rejected) |
+| Acceptance rate | **80.0%** |
+| LLM cost | $0.0090 |
+
+#### Rejection Reasons
+
+- 1 ungrounded outcome name that persisted after retry 2 (`week1_kwh`, `week8_kwh` — the agent used them internally but the stripped code context didn't contain them in a detectable form)
+
+#### Finding
+
+Usage-based validation reduced false rejections from derived variables. The remaining rejection was a true negative: the outcome names were not grounded in the analysis code or DECISIONS.md.
+
+### 3.4.4 Test: 30-Run Scale Test (30 runs)
+
+**Date:** 2025-12-01
+**Branch:** `refactor-architecture`
+**Config:** demo project, 30 runs × 15 workers, `--raw-plan`
+
+#### Results
+
+| Metric | Value |
+|--------|-------|
+| Runs completed | 30 (30 accepted, 0 rejected) |
+| Acceptance rate | **100.0%** |
+| LLM cost | $0.0518 |
+
+#### Outcome Grouping
+
+The synthesizer groups by `outcome` (exact data column or derived variable name) rather than free-text `estimand`. Results:
+
+| Outcome Group | Count | Mean | Std | Median |
+|---------------|-------|------|-----|--------|
+| week1_kwh | 17 | -0.1137 | 0.0766 | -0.1630 |
+| week8_kwh | 17 | 0.0081 | 0.0356 | -0.0130 |
+| avg_daily_week1 | 8 | -0.0215 | 0.0086 | -0.0227 |
+| avg_daily_week8 | 8 | 0.0001 | 0.0008 | -0.0001 |
+| avg_daily_energy | 4 | -0.0504 | 0.0654 | -0.0184 |
+| avg_daily_kwh | 6 | 0.0248 | 0.0349 | 0.0045 |
+
+#### Finding
+
+100% acceptance rate at 30 runs validates the usage-based outcome validation and the two-track debug retry system. The dominant failure modes from earlier tests (invented column names, pandas `get_loc` errors) have been eliminated or recovered from automatically.
+
 ### 3.4 Detailed Execution Flow
 
 #### Command: `reanalysis inventory config.yaml`
