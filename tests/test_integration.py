@@ -13,7 +13,7 @@ class TestIntegration:
         config = load_config("examples/demo_project/config.yaml")
         assert config.project_name == "demo_project"
         assert config.llm.plan_model == "openai/gpt-4o-mini"
-        assert config.llm.code_model == "qwen/qwen3-coder-flash"
+        assert config.llm.code_model == "qwen/qwen3-coder-30b-a3b-instruct"
         assert config.execution.debug_retries == 2
 
     def test_demo_project_inventory(self):

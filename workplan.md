@@ -291,7 +291,7 @@ researcher_simulation:
 llm:
   provider: "openrouter"
   plan_model: "openai/gpt-4o-mini"
-  code_model: "qwen/qwen3-coder-flash"
+  code_model: "qwen/qwen3-coder-30b-a3b-instruct"
   temperature: 0.7
   max_tokens: 4096
   log_prompts: true
