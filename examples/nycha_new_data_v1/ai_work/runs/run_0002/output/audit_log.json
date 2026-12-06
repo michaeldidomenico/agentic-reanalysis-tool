@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0002",
+  "archetype": "mixed_methods_evaluator",
+  "model": "qwen/qwen3-coder-flash",
+  "temperature": 0.7,
+  "prompt_version": "v1.0",
+  "plan_hash": "",
+  "raw_data_manifest_hash": "",
+  "files_accessed": [],
+  "files_written": [
+    "work/plan_extraction.md",
+    "work/data_profile.md",
+    "work/analysis.py",
+    "work/DECISIONS.md",
+    "output/results.json"
+  ],
+  "validation_status": "failed_execution",
+  "validation_warnings": [],
+  "timestamp": "2026-01-01T00:00:00",
+  "llm_usage": {},
+  "debug_retries": 0,
+  "llm_calls": 0
+}

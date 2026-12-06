@@ -87,3 +87,5 @@ opencode.json
 
 # Agentic Reanalysis Tool generated outputs (top-level project runs only)
 /ai_work/
+examples/nycha_attempt2/raw_data/nycha_energy.csv
+examples/nycha_attempt2/raw_data/nycha_energy.csv

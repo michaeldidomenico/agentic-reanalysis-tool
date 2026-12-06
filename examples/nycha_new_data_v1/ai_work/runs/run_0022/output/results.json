@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0022",
+  "validation_status": "failed_execution",
+  "primary_results": [],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 0.0,
+  "llm_calls": 0,
+  "llm_tokens": 0,
+  "llm_cost": 0.0,
+  "error": "Multiple plan files found: [PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.docx'), PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.pdf')]. Expected exactly one."
+}

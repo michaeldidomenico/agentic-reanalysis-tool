@@ -6,15 +6,17 @@
   "acceptance_rate": 1.0,
   "rejection_reasons": [],
   "estimates_by_outcome": {
-    "week1_kwh": {
-      "count": 17,
-      "mean_estimate": -0.11368258823529412,
-      "std_estimate": 0.07656122661063214,
+    "week1_kwh|none": {
+      "display_name": "week1_kwh",
+      "count": 19,
+      "mean_estimate": -0.10787231578947368,
+      "std_estimate": 0.08174140001186839,
       "median_estimate": -0.163012,
       "raw_estimates": [
         0.046042,
         -0.100245,
         -0.178417,
+        -0.163012,
         -0.163012,
         -0.163012,
         -0.16316,
@@ -28,18 +30,30 @@
         -0.003412,
         0.046042,
         -0.163012,
+        0.046042,
         -0.153094
-      ]
+      ],
+      "outcome_metadata": {
+        "source_column": "week1_kwh",
+        "transformation": "none",
+        "raw_outcome_names": [
+          "week1_kwh",
+          "avg_daily_energy",
+          "avg_daily_kwh"
+        ]
+      }
     },
-    "week8_kwh": {
-      "count": 17,
-      "mean_estimate": 0.008097882352941177,
-      "std_estimate": 0.035639999917281236,
+    "week8_kwh|none": {
+      "display_name": "week8_kwh",
+      "count": 19,
+      "mean_estimate": 0.01148178947368421,
+      "std_estimate": 0.03920427038847325,
       "median_estimate": -0.012969,
       "raw_estimates": [
         0.093909,
         0.041042,
         -0.009169,
+        -0.013419,
         -0.013419,
         -0.013419,
         -0.012969,
@@ -53,14 +67,25 @@
         0.001254,
         0.093909,
         -0.013419,
+        0.093909,
         -0.004374
-      ]
+      ],
+      "outcome_metadata": {
+        "source_column": "week8_kwh",
+        "transformation": "none",
+        "raw_outcome_names": [
+          "week8_kwh",
+          "avg_daily_energy",
+          "avg_daily_kwh"
+        ]
+      }
     },
-    "avg_daily_week1": {
-      "count": 8,
-      "mean_estimate": -0.021544875,
-      "std_estimate": 0.008556146130669755,
-      "median_estimate": -0.022703,
+    "week1_kwh|divide_by_7": {
+      "display_name": "avg_daily_week1",
+      "count": 11,
+      "mean_estimate": -0.017328272727272727,
+      "std_estimate": 0.012000279815608158,
+      "median_estimate": -0.022119,
       "raw_estimates": [
         -0.021871,
         -0.023735,
@@ -68,51 +93,66 @@
         -0.022119,
         -0.021775,
         -0.023287,
+        -0.023287,
         -0.034743,
-        -0.023287
-      ]
+        -0.001542,
+        -0.023287,
+        0.006577
+      ],
+      "outcome_metadata": {
+        "source_column": "week1_kwh",
+        "transformation": "divide_by_7",
+        "raw_outcome_names": [
+          "avg_daily_week1",
+          "avg_daily_energy",
+          "avg_daily_kwh"
+        ]
+      }
     },
-    "avg_daily_week8": {
-      "count": 8,
-      "mean_estimate": 0.00014624999999999998,
-      "std_estimate": 0.0008294639458710667,
-      "median_estimate": -0.0001435,
+    "week8_kwh|divide_by_56": {
+      "display_name": "avg_daily_week8",
+      "count": 9,
+      "mean_estimate": 0.0006003333333333334,
+      "std_estimate": 0.0010876737664493991,
+      "median_estimate": -9.9e-05,
       "raw_estimates": [
         -7.8e-05,
-        -0.000221,
         0.002335,
         -9.9e-05,
         -0.000113,
         -0.00024,
         -0.000174,
-        -0.00024
-      ]
-    },
-    "avg_daily_energy": {
-      "count": 4,
-      "mean_estimate": -0.050408749999999995,
-      "std_estimate": 0.06544992867977398,
-      "median_estimate": -0.018353,
-      "raw_estimates": [
-        -0.163012,
-        -0.013419,
-        -0.023287,
-        -0.001917
-      ]
-    },
-    "avg_daily_kwh": {
-      "count": 6,
-      "mean_estimate": 0.024833000000000004,
-      "std_estimate": 0.034863060579931875,
-      "median_estimate": 0.004456,
-      "raw_estimates": [
-        0.046042,
-        0.093909,
-        -0.001542,
         0.002335,
-        0.006577,
+        -0.00024,
         0.001677
-      ]
+      ],
+      "outcome_metadata": {
+        "source_column": "week8_kwh",
+        "transformation": "divide_by_56",
+        "raw_outcome_names": [
+          "avg_daily_week8",
+          "avg_daily_kwh"
+        ]
+      }
+    },
+    "week8_kwh|divide_by_7": {
+      "display_name": "avg_daily_week8",
+      "count": 2,
+      "mean_estimate": -0.001069,
+      "std_estimate": 0.000848,
+      "median_estimate": -0.001069,
+      "raw_estimates": [
+        -0.000221,
+        -0.001917
+      ],
+      "outcome_metadata": {
+        "source_column": "week8_kwh",
+        "transformation": "divide_by_7",
+        "raw_outcome_names": [
+          "avg_daily_week8",
+          "avg_daily_energy"
+        ]
+      }
     }
   },
   "total_llm_usage": {
