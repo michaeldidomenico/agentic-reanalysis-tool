@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0",
+  "total_runs": 10,
+  "accepted_runs": 8,
+  "rejected_runs": 2,
+  "acceptance_rate": 0.8,
+  "rejection_reasons": [
+    "Code execution failed: Traceback (most recent call last):\n  File \"/home/vscode/.local/lib/python3.14/site-packages/pandas/core/indexes/base.py\", line 3816, in get_loc\n    return self._engine.get_loc(casted_key)\n           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"pandas/_libs/index.pyx\", line 172, in pandas._libs.index.IndexEngine.get_loc\n  File \"pandas/_libs/index.pyx\", line 201, in pandas._libs.index.IndexEngine.get_loc\n  File \"pandas/_libs/hashtable_class_helper.pxi\", line 7726, in pandas._libs.hashtable.PyObjectHas",
+    "Code execution failed: Traceback (most recent call last):\n  File \"/home/vscode/.local/lib/python3.14/site-packages/pandas/core/indexes/base.py\", line 3816, in get_loc\n    return self._engine.get_loc(casted_key)\n           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"pandas/_libs/index.pyx\", line 172, in pandas._libs.index.IndexEngine.get_loc\n  File \"pandas/_libs/index.pyx\", line 201, in pandas._libs.index.IndexEngine.get_loc\n  File \"pandas/_libs/hashtable_class_helper.pxi\", line 7726, in pandas._libs.hashtable.PyObjectHas"
+  ],
+  "estimates_by_outcome": {
+    "week1_kwh|none": {
+      "display_name": "week1_kwh",
+      "count": 7,
+      "mean_estimate": 14.633906571428572,
+      "std_estimate": 6.873323359022389,
+      "median_estimate": 17.852539,
+      "raw_estimates": [
+        17.250189,
+        17.852539,
+        8.92627,
+        19.471691,
+        0.087273,
+        19.471691,
+        19.377693
+      ],
+      "outcome_metadata": {
+        "source_column": "week1_kwh",
+        "transformation": "none",
+        "raw_outcome_names": [
+          "week1_kwh"
+        ]
+      }
+    },
+    "week8_kwh|none": {
+      "display_name": "week8_kwh",
+      "count": 7,
+      "mean_estimate": 9.978651999999999,
+      "std_estimate": 7.083790350943403,
+      "median_estimate": 14.200232,
+      "raw_estimates": [
+        14.200232,
+        -0.206292,
+        7.100116,
+        16.290702,
+        -0.115598,
+        16.290702,
+        16.290702
+      ],
+      "outcome_metadata": {
+        "source_column": "week8_kwh",
+        "transformation": "none",
+        "raw_outcome_names": [
+          "week8_kwh"
+        ]
+      }
+    },
+    "Unknown": {
+      "display_name": "Unknown",
+      "count": 2,
+      "mean_estimate": -0.1125595,
+      "std_estimate": 0.0937325,
+      "median_estimate": -0.1125595,
+      "raw_estimates": [
+        -0.018827,
+        -0.206292
+      ],
+      "outcome_metadata": {
+        "source_column": "Unknown",
+        "transformation": "none",
+        "raw_outcome_names": [
+          "Unknown"
+        ]
+      }
+    }
+  },
+  "total_llm_usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 103316,
+    "estimated_cost": 0.033475,
+    "currency": "USD"
+  },
+  "decision_audit_summary": {
+    "total_decisions": 30,
+    "decision_points": [
+      {
+        "decision_point": "Agent choice",
+        "unique_choices": 24,
+        "choice_counts": {
+          "Used week1_kwh as outcome variable": 1,
+          "Excluded 3452 observations due to missing data": 1,
+          "Used week8_kwh as outcome variable": 1,
+          "Excluded 3484 observations due to missing data": 1,
+          "Using OLS regression with HC0 robust standard errors": 2,
+          "Outcome variable: week1_kwh": 1,
+          "Treatment variable: treatment": 2,
+          "Outcome variable: week8_kwh": 1,
+          "Used HC0 robust standard errors.": 2,
+          "Excluded control units (treatment=0) as per hard constraint.": 2,
+          "Only included units with valid_week1=1.": 1,
+          "Only included units with valid_week8=1.": 1,
+          "Used OLS with HC0 robust standard errors": 2,
+          "Excluded control units (treatment=0) and invalid week1 records": 1,
+          "Model includes intercept and treatment indicator": 2,
+          "Excluded control units (treatment=0) and invalid week8 records": 1,
+          "Excluded control units and units with missing data for one-week analysis": 1,
+          "Included all units for eight-week analysis": 1,
+          "Only units with personalized letters (treatment=1) and valid week1 data were included.": 1,
+          "Units with more than 75% missing data for week1_kwh were excluded.": 1,
+          "Only units with personalized letters (treatment=1) and valid week8 data were included.": 1,
+          "Units with more than 75% missing data for week8_kwh were excluded.": 1,
+          "Excluded control units and non-personalized letters": 1,
+          "Included all units for 8-week analysis": 1
+        },
+        "runs": 30
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": 17.250189,
+      "standard_error": 1.779381,
+      "confidence_interval": [
+        13.762602,
+        20.737777
+      ],
+      "p_value": 0.0,
+      "n": 1271,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 1271,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used week1_kwh as outcome variable",
+        "Excluded 3452 observations due to missing data"
+      ],
+      "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:              week1_kwh   R-squared:                       0.033\nModel:                            OLS   Adj. R-squared:                  0.029\nMethod:                 Least Squares   F-statistic:                     1.850\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):              0.100\nTime:                        00:38:37   Log-Likelihood:                -4247.6\nNo. Observations:                1271   AIC:                             8507.\nDf Residuals:                    1265   BIC:                             8538.\nDf Model:                           5                                         \nCovariance Type:                  HC0                                         \n================================================================================\n                   coef    std err          z      P>|z|      [0.025      0.975]\n--------------------------------------------------------------------------------\ntreatment       17.2502      1.779      9.694      0.000      13.763      20.738\ndevelopment     -0.0656      0.106     -0.618      0.536      -0.274       0.142\nbedrooms        -0.3569      0.755     -0.473      0.636      -1.837       1.123\nsqft          9.943e-05      0.002      0.041      0.967      -0.005       0.005\noccupants        0.1317      0.173      0.760      0.447      -0.208       0.471\nbaseline_kwh     0.1533      0.086      1.792      0.073      -0.014       0.321\n==============================================================================\nOmnibus:                     1387.040   Durbin-Watson:                   2.116\nProb(Omnibus):                  0.000   Jarque-Bera (JB):          3432233.614\nSkew:                           4.086   Prob(JB):                         0.00\nKurtosis:                     257.447   Cond. No.                     5.92e+03\n==============================================================================\n\nNotes:\n[1] Standard Errors are heteroscedasticity robust (HC0)\n[2] The condition number is large, 5.92e+03. This might indicate that there are\nstrong multicollinearity or other numerical problems.",
+      "estimand": "one_week"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": 14.200232,
+      "standard_error": 1.259879,
+      "confidence_interval": [
+        11.73087,
+        16.669594
+      ],
+      "p_value": 0.0,
+      "n": 1239,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 1239,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used week8_kwh as outcome variable",
+        "Excluded 3484 observations due to missing data"
+      ],
+      "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:              week8_kwh   R-squared:                       0.020\nModel:                            OLS   Adj. R-squared:                  0.016\nMethod:                 Least Squares   F-statistic:                     2.304\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):             0.0427\nTime:                        00:38:37   Log-Likelihood:                -4017.5\nNo. Observations:                1239   AIC:                             8047.\nDf Residuals:                    1233   BIC:                             8078.\nDf Model:                           5                                         \nCovariance Type:                  HC0                                         \n================================================================================\n                   coef    std err          z      P>|z|      [0.025      0.975]\n--------------------------------------------------------------------------------\ntreatment       14.2002      1.260     11.271      0.000      11.731      16.670\ndevelopment      0.1888      0.108      1.756      0.079      -0.022       0.400\nbedrooms         0.5747      0.334      1.723      0.085      -0.079       1.228\nsqft            -0.0012      0.001     -0.970      0.332      -0.004       0.001\noccupants       -0.1245      0.165     -0.753      0.451      -0.448       0.199\nbaseline_kwh     0.0856      0.051      1.676      0.094      -0.015       0.186\n==============================================================================\nOmnibus:                     2211.699   Durbin-Watson:                   2.030\nProb(Omnibus):                  0.000   Jarque-Bera (JB):          2996261.345\nSkew:                          12.035   Prob(JB):                         0.00\nKurtosis:                     242.707   Cond. No.                     6.01e+03\n==============================================================================\n\nNotes:\n[1] Standard Errors are heteroscedasticity robust (HC0)\n[2] The condition number is large, 6.01e+03. This might indicate that there are\nstrong multicollinearity or other numerical problems.",
+      "estimand": "eight_week"
+    }
+  ],
+  "conclusion_classification": "positive_statistically_significant",
+  "execution_time_seconds": 42.72,
+  "llm_calls": 2,
+  "llm_tokens": 11034,
+  "llm_cost": 0.003513,
+  "error": null
+}
