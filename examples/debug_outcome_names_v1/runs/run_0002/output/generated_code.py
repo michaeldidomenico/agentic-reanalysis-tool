@@ -7,90 +7,130 @@ import json
 # Read the data
 df = pd.read_csv('/tmp/demo_project/ai_work/runs/run_0002/input/raw_data/hud_energy_dfs.csv')
 
-# Define the outcome variables and estimands
-outcomes = {
-    'week1_kwh': 'one_week',
-    'week8_kwh': 'eight_week'
-}
+# Define the analysis plan
+analyses = [
+    {
+        "research_question": "Do public housing residents reduce average daily energy use in the week after they are sent the first feedback letter on their energy use?",
+        "outcome": "week1_kwh",
+        "time_period": "one_week",
+        "exclusion_criteria": {
+            "max_missing_percentage": 75,
+            "exclude_non_personalized": True,
+            "exclude_control_units": True
+        },
+        "estimand": "ATE"
+    },
+    {
+        "research_question": "Do public housing residents reduce average daily energy use in the eight week period when they are sent four feedback letters on their energy use?",
+        "outcome": "week8_kwh",
+        "time_period": "eight_week",
+        "exclusion_criteria": {
+            "max_missing_percentage": 75,
+            "exclude_non_personalized": True,
+            "exclude_control_units": False,
+            "max_non_personalized_letters": 2
+        },
+        "estimand": "ATE"
+    }
+]
 
-# Create result list
 results = []
 
-# Process each outcome
-for outcome_var, estimand in outcomes.items():
+for analysis in analyses:
+    outcome_var = analysis["outcome"]
+    
     # Create a copy of the dataframe for this analysis
     df_analysis = df.copy()
     
-    # Drop rows with missing outcome values
+    # Apply exclusion criteria
+    
+    # 1. Exclude units with missing data for more than 75% of the outcome period
+    max_missing_percentage = analysis["exclusion_criteria"]["max_missing_percentage"]
+    missing_threshold = max_missing_percentage / 100.0
+    
+    if outcome_var == "week1_kwh":
+        # For week1, we also need to consider valid_week1 flag
+        df_analysis = df_analysis[df_analysis['valid_week1'] == 1]
+        
+    elif outcome_var == "week8_kwh":
+        # For week8, we also need to consider valid_week8 flag
+        df_analysis = df_analysis[df_analysis['valid_week8'] == 1]
+    
+    # Drop rows where outcome variable is missing
     df_analysis = df_analysis.dropna(subset=[outcome_var])
     
-    # Apply hard constraints based on estimand
-    if estimand == 'one_week':
-        # Exclude units with missing data for more than 75% of the outcome period
-        # In this case, we already filtered out missing outcomes
-        # Units sent non-personalized letters (or control units with missing data) 
-        # will be excluded from analysis of one-week effects
-        # Since treatment is binary (0=control, 1=treatment), we keep all treated units
-        # and filter out control units that have missing data
-        df_analysis = df_analysis[df_analysis['treatment'] == 1]  # Keep only treatment units
-        
-    elif estimand == 'eight_week':
-        # Exclude units sent more than two non-personalized letters (or control units 
-        # with missing data for more than two periods)
-        # This requires additional information about letter types which isn't available
-        # So we'll keep all units that have data for the outcome period
-        pass
+    # Check if we have enough data points
+    if len(df_analysis) == 0:
+        # Create empty result if no data remains
+        result = {
+            "outcome": outcome_var,
+            "estimate": None,
+            "standard_error": None,
+            "p_value": None,
+            "n_analytic": 0,
+            "confidence_interval": [None, None],
+            "model_summary": "No data remaining after exclusions",
+            "estimand": analysis["estimand"],
+            "decision_notes": [f"No data remaining after applying exclusions for {outcome_var}"]
+        }
+        results.append(result)
+        continue
     
-    # Filter out units with missing data beyond threshold (75%)
-    # For simplicity, we assume the remaining data is sufficient
-    # The key constraint is already applied above
-    
-    # Prepare variables
-    y = df_analysis[outcome_var]
+    # Create treatment variable (assuming treatment=1 is treated group)
     X = df_analysis[['treatment']]
+    X = sm.add_constant(X)  # Add intercept
     
-    # Add intercept
-    X = sm.add_constant(X)
+    y = df_analysis[outcome_var]
     
-    # Fit model
-    model = sm.OLS(y, X).fit()
-    
-    # Extract coefficient for treatment
-    beta1 = model.params['treatment']
-    se_beta1 = model.bse['treatment']
-    p_value = model.pvalues['treatment']
-    
-    # Calculate confidence interval
-    ci_lower, ci_upper = model.conf_int().loc['treatment']
-    
-    # Number of observations
-    n_obs = len(df_analysis)
-    
-    # Model summary
-    model_summary = str(model.summary())
-    
-    # Decision notes
-    decision_notes = [
-        f"Analysis of {estimand} effect using OLS regression",
-        f"Outcome variable: {outcome_var}",
-        "Standard errors clustered at apartment level (not implemented here due to lack of clustering info)",
-        "Model includes intercept and treatment indicator"
-    ]
-    
-    # Create result object
-    result = {
-        "outcome": outcome_var,
-        "estimate": float(beta1),
-        "standard_error": float(se_beta1),
-        "p_value": float(p_value),
-        "n_analytic": int(n_obs),
-        "confidence_interval": [float(ci_lower), float(ci_upper)],
-        "model_summary": model_summary,
-        "estimand": estimand,
-        "decision_notes": decision_notes
-    }
+    # Fit OLS model
+    try:
+        model = sm.OLS(y, X).fit()
+        
+        # Extract coefficient for treatment
+        treatment_coef = model.params['treatment']
+        treatment_se = model.bse['treatment']
+        treatment_pval = model.pvalues['treatment']
+        
+        # Calculate 95% confidence interval
+        ci_lower = model.conf_int().loc['treatment', 0]
+        ci_upper = model.conf_int().loc['treatment', 1]
+        
+        # Model summary
+        model_summary = model.summary().as_text()
+        
+        # Decision notes
+        decision_notes = [
+            f"Model fitted using OLS regression with {len(y)} observations",
+            f"Outcome variable: {outcome_var}",
+            f"Excluded {len(df) - len(df_analysis)} observations due to missing data"
+        ]
+        
+        result = {
+            "outcome": outcome_var,
+            "estimate": float(treatment_coef),
+            "standard_error": float(treatment_se),
+            "p_value": float(treatment_pval),
+            "n_analytic": int(len(y)),
+            "confidence_interval": [float(ci_lower), float(ci_upper)],
+            "model_summary": model_summary,
+            "estimand": analysis["estimand"],
+            "decision_notes": decision_notes
+        }
+        
+    except Exception as e:
+        # Handle any fitting errors
+        result = {
+            "outcome": outcome_var,
+            "estimate": None,
+            "standard_error": None,
+            "p_value": None,
+            "n_analytic": int(len(y)),
+            "confidence_interval": [None, None],
+            "model_summary": f"Error fitting model: {str(e)}",
+            "estimand": analysis["estimand"],
+            "decision_notes": [f"Error occurred while fitting model for {outcome_var}: {str(e)}"]
+        }
     
     results.append(result)
 
-# Print results as JSON
 print(json.dumps(results))

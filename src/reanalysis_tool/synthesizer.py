@@ -541,6 +541,8 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
     estimates_by_outcome: dict[str, list[float]] = defaultdict(list)
     outcome_display_names: dict[str, str] = {}
     outcome_metadata: dict[str, dict[str, Any]] = {}
+    # run_contributions[canonical][run_id] = [estimates...]
+    run_contributions: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
 
     for r in accepted:
         run_dir_name = r.get("_run_dir", "unknown")
@@ -564,6 +566,7 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
                 canonical = raw_outcome
 
             estimates_by_outcome[canonical].append(est)
+            run_contributions[canonical][run_dir_name].append(est)
             outcome_display_names.setdefault(canonical, raw_outcome)
             meta = outcome_metadata.setdefault(canonical, {
                 "source_column": canonical.split("|")[0],
@@ -581,6 +584,7 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
         ) ** 0.5 if estimates else None
         display = outcome_display_names.get(canonical, canonical)
         meta = outcome_metadata.get(canonical, {})
+        rc = run_contributions.get(canonical, {})
         outcome_summaries[canonical] = {
             "display_name": display,
             "count": len(estimates),
@@ -589,7 +593,16 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
             "median_estimate": _median(estimates),
             "raw_estimates": estimates,
             "outcome_metadata": meta,
+            "run_contributions": dict(rc),
         }
+
+    # Organize decisions by run_id for cross-reference with estimates
+    run_decisions: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for item in decision_audits:
+        run_decisions[item["run_id"]].append({
+            "decision_point": item["decision_point"],
+            "choice": item["choice"],
+        })
 
     summary = {
         "schema_version": "1.0",
@@ -607,6 +620,7 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
             "currency": "USD",
         },
         "decision_audit_summary": _summarize_decisions(decision_audits),
+        "run_decisions": dict(run_decisions),
     }
 
     report = _build_report(summary, config, accepted)

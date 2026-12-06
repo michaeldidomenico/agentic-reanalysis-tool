@@ -1,1 +1,38 @@
-[{"outcome": "week1_kwh", "estimate": 17.250189161118747, "standard_error": 1.0661807346399204, "p_value": 1.1664477921763568e-53, "n_analytic": 1271, "confidence_interval": [15.158512015490675, 19.34186630674682], "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:              week1_kwh   R-squared:                       0.033\nModel:                            OLS   Adj. R-squared:                  0.029\nMethod:                 Least Squares   F-statistic:                     8.602\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):           5.01e-08\nTime:                        00:43:30   Log-Likelihood:                -4247.6\nNo. Observations:                1271   AIC:                             8507.\nDf Residuals:                    1265   BIC:                             8538.\nDf Model:                           5                                         \nCovariance Type:            nonrobust                                         \n================================================================================\n                   coef    std err          t      P>|t|      [0.025      0.975]\n--------------------------------------------------------------------------------\ntreatment       17.2502      1.066     16.179      0.000      15.159      19.342\ndevelopment     -0.0656      0.097     -0.673      0.501      -0.257       0.126\nbedrooms        -0.3569      0.535     -0.667      0.505      -1.406       0.692\nsqft          9.943e-05      0.002      0.052      0.958      -0.004       0.004\noccupants        0.1317      0.205      0.641      0.522      -0.271       0.535\nbaseline_kwh     0.1533      0.024      6.392      0.000       0.106       0.200\n==============================================================================\nOmnibus:                     1387.040   Durbin-Watson:                   2.116\nProb(Omnibus):                  0.000   Jarque-Bera (JB):          3432233.614\nSkew:                           4.086   Prob(JB):                         0.00\nKurtosis:                     257.447   Cond. No.                     5.92e+03\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.\n[2] The condition number is large, 5.92e+03. This might indicate that there are\nstrong multicollinearity or other numerical problems.", "estimand": "one_week", "decision_notes": ["Used week1_kwh as outcome variable", "Applied hard constraint: exclude control units for one-week analysis", "Applied hard constraint: exclude units with >75.0% missing data"]}, {"outcome": "week8_kwh", "estimate": -0.2062918868275942, "standard_error": 0.26434785471540845, "p_value": 0.43523945552920645, "n_analytic": 2556, "confidence_interval": [-0.7246502962683736, 0.3120665226131853], "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:              week8_kwh   R-squared:                       0.027\nModel:                            OLS   Adj. R-squared:                  0.025\nMethod:                 Least Squares   F-statistic:                     11.70\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):           5.60e-13\nTime:                        00:43:30   Log-Likelihood:                -8474.2\nNo. Observations:                2556   AIC:                         1.696e+04\nDf Residuals:                    2549   BIC:                         1.700e+04\nDf Model:                           6                                         \nCovariance Type:            nonrobust                                         \n================================================================================\n                   coef    std err          t      P>|t|      [0.025      0.975]\n--------------------------------------------------------------------------------\nconst           13.8467      0.764     18.135      0.000      12.349      15.344\ntreatment       -0.2063      0.264     -0.780      0.435      -0.725       0.312\ndevelopment      0.1115      0.067      1.653      0.099      -0.021       0.244\nbedrooms         0.2873      0.360      0.797      0.425      -0.419       0.994\nsqft            -0.0012      0.001     -0.918      0.359      -0.004       0.001\noccupants       -0.0804      0.133     -0.603      0.546      -0.342       0.181\nbaseline_kwh     0.1604      0.020      8.101      0.000       0.122       0.199\n==============================================================================\nOmnibus:                     4265.436   Durbin-Watson:                   2.016\nProb(Omnibus):                  0.000   Jarque-Bera (JB):          3722297.099\nSkew:                          10.997   Prob(JB):                         0.00\nKurtosis:                     188.654   Cond. No.                     6.22e+03\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.\n[2] The condition number is large, 6.22e+03. This might indicate that there are\nstrong multicollinearity or other numerical problems.", "estimand": "eight_week", "decision_notes": ["Used week8_kwh as outcome variable", "Applied hard constraint: include all units for eight-week analysis", "Applied hard constraint: exclude units with >75.0% missing data"]}]
+[
+  {
+    "outcome": "week1_kwh",
+    "estimate": -0.018720769355274565,
+    "standard_error": 0.2987171884934505,
+    "p_value": 0.9500288520189992,
+    "n_analytic": 2554,
+    "confidence_interval": [
+      -0.6041957003655002,
+      0.5667541616549511
+    ],
+    "model_summary": "OLS with HC0 robust SEs, 5 covariates",
+    "estimand": "Average treatment effect on one-week energy use",
+    "decision_notes": [
+      "Used valid_week1 indicator to filter for one-week analysis",
+      "Excluded units with missing data >75%",
+      "Included development, bedrooms, sqft, occupants, baseline_kwh as controls"
+    ]
+  },
+  {
+    "outcome": "week8_kwh",
+    "estimate": -0.2062918868275942,
+    "standard_error": 0.26072047464123876,
+    "p_value": 0.4288052550542184,
+    "n_analytic": 2556,
+    "confidence_interval": [
+      -0.7172946271566107,
+      0.3047108535014223
+    ],
+    "model_summary": "OLS with HC0 robust SEs, 5 covariates",
+    "estimand": "Average treatment effect on eight-week energy use",
+    "decision_notes": [
+      "Used valid_week8 indicator to filter for eight-week analysis",
+      "Excluded units with missing data >75%",
+      "Included development, bedrooms, sqft, occupants, baseline_kwh as controls"
+    ]
+  }
+]

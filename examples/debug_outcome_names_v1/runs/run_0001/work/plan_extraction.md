@@ -1,4 +1,4 @@
-# Analysis Plan Evidence Contract
+# Analysis Plan
 
 ## Primary Outcome
 The two primary outcomes are energy use during two outcome periods:
@@ -22,7 +22,7 @@ where $Y_{ib}$ is average daily energy use during the one-week or eight-week out
 
 ## Ambiguities
 - A primary limitation to this study is uncertainty about the size of the analytic sample, since WEMs sometimes do not operate properly, which results in missing data.
-- The effectiveness of the letters at reducing energy use may be attenuated due to the timing of the mailings in relation to weather conditions.
+- Residents may not open the energy feedback letters, which could affect the effectiveness of the intervention.
 
 ## Study Design
-This study uses a randomized controlled trial design where public housing residents are mailed four energy-feedback letters. The analysis will utilize data from Wireless Energy Modules (WEMs) that record energy use over time, with the primary focus on average daily energy use during specified outcome periods.
+This study uses a randomized controlled trial design where public housing residents are mailed four energy-feedback letters. The analysis will utilize data from Wireless Energy Modules (WEMs) that record energy use over time at 15-minute intervals.

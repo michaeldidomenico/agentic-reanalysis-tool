@@ -1,28 +1,22 @@
 {
   "schema_version": "1.0",
-  "total_runs": 10,
-  "accepted_runs": 9,
+  "total_runs": 3,
+  "accepted_runs": 2,
   "rejected_runs": 1,
-  "acceptance_rate": 0.9,
+  "acceptance_rate": 0.6666666666666666,
   "rejection_reasons": [
-    "Code execution failed: Traceback (most recent call last):\n  File \"/home/vscode/.local/lib/python3.14/site-packages/pandas/core/indexes/base.py\", line 3816, in get_loc\n    return self._engine.get_loc(casted_key)\n           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"pandas/_libs/index.pyx\", line 172, in pandas._libs.index.IndexEngine.get_loc\n  File \"pandas/_libs/index.pyx\", line 180, in pandas._libs.index.IndexEngine.get_loc\n  File \"pandas/_libs/index.pyx\", line 671, in pandas._libs.index.StringObjectEngine._check_type\nKe"
+    "Code execution failed: Traceback (most recent call last):\n  File \"/home/vscode/.local/lib/python3.14/site-packages/pandas/core/indexes/base.py\", line 3816, in get_loc\n    return self._engine.get_loc(casted_key)\n           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"pandas/_libs/index.pyx\", line 172, in pandas._libs.index.IndexEngine.get_loc\n  File \"pandas/_libs/index.pyx\", line 201, in pandas._libs.index.IndexEngine.get_loc\n  File \"pandas/_libs/hashtable_class_helper.pxi\", line 7726, in pandas._libs.hashtable.PyObjectHas"
   ],
   "estimates_by_outcome": {
     "week1_kwh|none": {
       "display_name": "week1_kwh",
-      "count": 8,
-      "mean_estimate": 10.03744275,
-      "std_estimate": 8.349681396096345,
-      "median_estimate": 12.937642,
+      "count": 2,
+      "mean_estimate": 0.041857,
+      "std_estimate": 0.060578,
+      "median_estimate": 0.041857,
       "raw_estimates": [
-        17.250189,
-        19.377693,
-        17.852539,
         -0.018721,
-        -0.018721,
-        8.625095,
-        -0.018721,
-        17.250189
+        0.102435
       ],
       "outcome_metadata": {
         "source_column": "week1_kwh",
@@ -30,23 +24,25 @@
         "raw_outcome_names": [
           "week1_kwh"
         ]
+      },
+      "run_contributions": {
+        "run_0001": [
+          -0.018721
+        ],
+        "run_0002": [
+          0.102435
+        ]
       }
     },
     "week8_kwh|none": {
       "display_name": "week8_kwh",
-      "count": 8,
-      "mean_estimate": 2.51934025,
-      "std_estimate": 5.018807745956647,
-      "median_estimate": -0.206292,
+      "count": 2,
+      "mean_estimate": -0.160229,
+      "std_estimate": 0.046063,
+      "median_estimate": -0.160229,
       "raw_estimates": [
         -0.206292,
-        -0.114166,
-        14.200232,
-        -0.206292,
-        -0.206292,
-        7.100116,
-        -0.206292,
-        -0.206292
+        -0.114166
       ],
       "outcome_metadata": {
         "source_column": "week8_kwh",
@@ -54,23 +50,13 @@
         "raw_outcome_names": [
           "week8_kwh"
         ]
-      }
-    },
-    "Unknown": {
-      "display_name": "Unknown",
-      "count": 2,
-      "mean_estimate": -0.014162500000000001,
-      "std_estimate": 0.10143550000000001,
-      "median_estimate": -0.014162500000000001,
-      "raw_estimates": [
-        0.087273,
-        -0.115598
-      ],
-      "outcome_metadata": {
-        "source_column": "Unknown",
-        "transformation": "none",
-        "raw_outcome_names": [
-          "Unknown"
+      },
+      "run_contributions": {
+        "run_0001": [
+          -0.206292
+        ],
+        "run_0002": [
+          -0.114166
         ]
       }
     }
@@ -78,48 +64,83 @@
   "total_llm_usage": {
     "prompt_tokens": 0,
     "completion_tokens": 0,
-    "total_tokens": 77752,
-    "estimated_cost": 0.025889,
+    "total_tokens": 28500,
+    "estimated_cost": 0.00833,
     "currency": "USD"
   },
   "decision_audit_summary": {
-    "total_decisions": 44,
+    "total_decisions": 12,
     "decision_points": [
       {
         "decision_point": "Agent choice",
-        "unique_choices": 29,
+        "unique_choices": 10,
         "choice_counts": {
-          "Used week1_kwh as outcome variable": 1,
-          "Applied hard constraint: exclude control units for one-week analysis": 1,
-          "Applied hard constraint: exclude units with >75.0% missing data": 2,
-          "Used week8_kwh as outcome variable": 1,
-          "Applied hard constraint: include all units for eight-week analysis": 1,
-          "Analysis of one_week effect using OLS regression": 1,
+          "Used valid_week1 indicator to filter for one-week analysis": 1,
+          "Excluded units with missing data >75%": 2,
+          "Included development, bedrooms, sqft, occupants, baseline_kwh as controls": 2,
+          "Used valid_week8 indicator to filter for eight-week analysis": 1,
+          "Model fitted using OLS regression with 2554 observations": 1,
           "Outcome variable: week1_kwh": 1,
-          "Standard errors clustered at apartment level (not implemented here due to lack of clustering info)": 2,
-          "Model includes intercept and treatment indicator": 2,
-          "Analysis of eight_week effect using OLS regression": 1,
+          "Excluded 2169 observations due to missing data": 1,
+          "Model fitted using OLS regression with 2556 observations": 1,
           "Outcome variable: week8_kwh": 1,
-          "Model includes controls: development, bedrooms, sqft, occupants": 2,
-          "Sample size: 2554 observations": 2,
-          "Sample size: 2556 observations": 2,
-          "Sample size: 2554": 1,
-          "Covariates included: development, bedrooms, sqft, occupants, baseline_kwh": 4,
-          "Model uses robust standard errors (HC0)": 2,
-          "Sample size: 2556": 1,
-          "Excluded 3452 units due to missing data.": 1,
-          "Only treatment units analyzed (treatment=1).": 2,
-          "Model includes development, bedrooms, sqft, occupants, and baseline_kwh as controls.": 2,
-          "Units with missing data for week8_kwh were excluded.": 1,
-          "Used OLS regression with robust standard errors (HC0) to estimate treatment effect.": 2,
-          "Excluded observations with missing week1_kwh data.": 1,
-          "Included covariates: development, bedrooms, sqft, occupants, baseline_kwh.": 2,
-          "Model includes an intercept term.": 2,
-          "Excluded observations with missing week8_kwh data.": 1,
-          "Excluded non-personalized letters (control units)": 1,
-          "Excluded control units with missing data": 1
+          "Excluded 2167 observations due to missing data": 1
         },
-        "runs": 44
+        "runs": 12
+      }
+    ]
+  },
+  "run_decisions": {
+    "run_0001": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Used valid_week1 indicator to filter for one-week analysis"
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Excluded units with missing data >75%"
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Included development, bedrooms, sqft, occupants, baseline_kwh as controls"
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Used valid_week8 indicator to filter for eight-week analysis"
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Excluded units with missing data >75%"
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Included development, bedrooms, sqft, occupants, baseline_kwh as controls"
+      }
+    ],
+    "run_0002": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Model fitted using OLS regression with 2554 observations"
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Outcome variable: week1_kwh"
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Excluded 2169 observations due to missing data"
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Model fitted using OLS regression with 2556 observations"
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Outcome variable: week8_kwh"
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Excluded 2167 observations due to missing data"
       }
     ]
   }

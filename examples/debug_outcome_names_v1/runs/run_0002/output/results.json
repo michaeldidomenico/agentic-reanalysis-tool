@@ -5,26 +5,25 @@
   "primary_results": [
     {
       "outcome": "week1_kwh",
-      "estimate": 19.377693,
-      "standard_error": 0.195215,
+      "estimate": 0.102435,
+      "standard_error": 0.311595,
       "confidence_interval": [
-        18.994714,
-        19.760671
+        -0.508569,
+        0.713439
       ],
-      "p_value": 0.0,
-      "n": 1271,
+      "p_value": 0.742375,
+      "n": 2554,
       "n_excluded": 0,
       "n_missing_dropped": 0,
-      "n_analytic": 1271,
+      "n_analytic": 2554,
       "applied_exclusions": [],
       "decision_notes": [
-        "Analysis of one_week effect using OLS regression",
+        "Model fitted using OLS regression with 2554 observations",
         "Outcome variable: week1_kwh",
-        "Standard errors clustered at apartment level (not implemented here due to lack of clustering info)",
-        "Model includes intercept and treatment indicator"
+        "Excluded 2169 observations due to missing data"
       ],
-      "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:              week1_kwh   R-squared:                       0.000\nModel:                            OLS   Adj. R-squared:                  0.000\nMethod:                 Least Squares   F-statistic:                       nan\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):                nan\nTime:                        00:43:20   Log-Likelihood:                -4268.9\nNo. Observations:                1271   AIC:                             8540.\nDf Residuals:                    1270   BIC:                             8545.\nDf Model:                           0                                         \nCovariance Type:            nonrobust                                         \n==============================================================================\n                 coef    std err          t      P>|t|      [0.025      0.975]\n------------------------------------------------------------------------------\ntreatment     19.3777      0.195     99.264      0.000      18.995      19.761\n==============================================================================\nOmnibus:                     1357.013   Durbin-Watson:                   2.132\nProb(Omnibus):                  0.000   Jarque-Bera (JB):          2956871.438\nSkew:                           3.941   Prob(JB):                         0.00\nKurtosis:                     239.161   Cond. No.                         1.00\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.",
-      "estimand": "one_week"
+      "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:              week1_kwh   R-squared:                       0.000\nModel:                            OLS   Adj. R-squared:                 -0.000\nMethod:                 Least Squares   F-statistic:                    0.1081\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):              0.742\nTime:                        00:54:49   Log-Likelihood:                -8893.1\nNo. Observations:                2554   AIC:                         1.779e+04\nDf Residuals:                    2552   BIC:                         1.780e+04\nDf Model:                           1                                         \nCovariance Type:            nonrobust                                         \n==============================================================================\n                 coef    std err          t      P>|t|      [0.025      0.975]\n------------------------------------------------------------------------------\nconst         19.3693      0.220     88.152      0.000      18.938      19.800\ntreatment      0.1024      0.312      0.329      0.742      -0.509       0.713\n==============================================================================\nOmnibus:                     2209.866   Durbin-Watson:                   2.027\nProb(Omnibus):                  0.000   Jarque-Bera (JB):          3311698.200\nSkew:                           2.772   Prob(JB):                         0.00\nKurtosis:                     179.322   Cond. No.                         2.61\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.",
+      "estimand": "ATE"
     },
     {
       "outcome": "week8_kwh",
@@ -41,19 +40,18 @@
       "n_analytic": 2556,
       "applied_exclusions": [],
       "decision_notes": [
-        "Analysis of eight_week effect using OLS regression",
+        "Model fitted using OLS regression with 2556 observations",
         "Outcome variable: week8_kwh",
-        "Standard errors clustered at apartment level (not implemented here due to lack of clustering info)",
-        "Model includes intercept and treatment indicator"
+        "Excluded 2167 observations due to missing data"
       ],
-      "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:              week8_kwh   R-squared:                       0.000\nModel:                            OLS   Adj. R-squared:                 -0.000\nMethod:                 Least Squares   F-statistic:                    0.1823\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):              0.669\nTime:                        00:43:20   Log-Likelihood:                -8508.9\nNo. Observations:                2556   AIC:                         1.702e+04\nDf Residuals:                    2554   BIC:                         1.703e+04\nDf Model:                           1                                         \nCovariance Type:            nonrobust                                         \n==============================================================================\n                 coef    std err          t      P>|t|      [0.025      0.975]\n------------------------------------------------------------------------------\nconst         16.4049      0.186     88.120      0.000      16.040      16.770\ntreatment     -0.1142      0.267     -0.427      0.669      -0.638       0.410\n==============================================================================\nOmnibus:                     4189.647   Durbin-Watson:                   2.016\nProb(Omnibus):                  0.000   Jarque-Bera (JB):          3309803.969\nSkew:                          10.624   Prob(JB):                         0.00\nKurtosis:                     178.004   Cond. No.                         2.58\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.",
-      "estimand": "eight_week"
+      "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:              week8_kwh   R-squared:                       0.000\nModel:                            OLS   Adj. R-squared:                 -0.000\nMethod:                 Least Squares   F-statistic:                    0.1823\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):              0.669\nTime:                        00:54:49   Log-Likelihood:                -8508.9\nNo. Observations:                2556   AIC:                         1.702e+04\nDf Residuals:                    2554   BIC:                         1.703e+04\nDf Model:                           1                                         \nCovariance Type:            nonrobust                                         \n==============================================================================\n                 coef    std err          t      P>|t|      [0.025      0.975]\n------------------------------------------------------------------------------\nconst         16.4049      0.186     88.120      0.000      16.040      16.770\ntreatment     -0.1142      0.267     -0.427      0.669      -0.638       0.410\n==============================================================================\nOmnibus:                     4189.647   Durbin-Watson:                   2.016\nProb(Omnibus):                  0.000   Jarque-Bera (JB):          3309803.969\nSkew:                          10.624   Prob(JB):                         0.00\nKurtosis:                     178.004   Cond. No.                         2.58\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.",
+      "estimand": "ATE"
     }
   ],
-  "conclusion_classification": "positive_statistically_significant",
-  "execution_time_seconds": 23.609,
+  "conclusion_classification": "null",
+  "execution_time_seconds": 13.941,
   "llm_calls": 1,
-  "llm_tokens": 5042,
-  "llm_cost": 0.001563,
+  "llm_tokens": 5384,
+  "llm_cost": 0.001257,
   "error": null
 }

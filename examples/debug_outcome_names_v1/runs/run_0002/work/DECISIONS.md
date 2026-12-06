@@ -1,8 +1,6 @@
-Analysis of one_week effect using OLS regression
+Model fitted using OLS regression with 2554 observations
 Outcome variable: week1_kwh
-Standard errors clustered at apartment level (not implemented here due to lack of clustering info)
-Model includes intercept and treatment indicator
-Analysis of eight_week effect using OLS regression
+Excluded 2169 observations due to missing data
+Model fitted using OLS regression with 2556 observations
 Outcome variable: week8_kwh
-Standard errors clustered at apartment level (not implemented here due to lack of clustering info)
-Model includes intercept and treatment indicator
+Excluded 2167 observations due to missing data

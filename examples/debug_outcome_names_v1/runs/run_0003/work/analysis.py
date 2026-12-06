@@ -1,87 +1,70 @@
 import pandas as pd
 import numpy as np
-import statsmodels.api as sm
 from statsmodels.regression.linear_model import OLS
 from statsmodels.stats.sandwich_covariance import cov_hc0
 import json
 from scipy import stats
 
 # Read the data
-data_path = "/tmp/demo_project/ai_work/runs/run_0003/input/raw_data/hud_energy_dfs.csv"
-df = pd.read_csv(data_path)
+df = pd.read_csv('/tmp/demo_project/ai_work/runs/run_0003/input/raw_data/hud_energy_dfs.csv')
 
 # Define the model formula components
 covariates = ['development', 'bedrooms', 'sqft', 'occupants', 'baseline_kwh']
 
 # Function to compute regression results
-def run_regression(df_subset, outcome_var, treatment_var='treatment'):
+def run_regression(data, outcome_var, treatment_var='treatment'):
     # Prepare data
-    vars_to_use = [treatment_var, outcome_var] + covariates
-    clean_df = df_subset[vars_to_use].dropna()
+    vars_to_use = [outcome_var, treatment_var] + covariates
+    clean_data = data[vars_to_use].dropna()
     
-    # Define model matrix
-    X = clean_df[covariates + [treatment_var]]
-    X = sm.add_constant(X)  # Add intercept
-    y = clean_df[outcome_var]
+    # Create design matrix
+    X = clean_data[covariates + [treatment_var]]
+    X = pd.get_dummies(X, columns=[treatment_var], drop_first=True)
+    y = clean_data[outcome_var]
     
     # Fit model
     model = OLS(y, X)
     results = model.fit(cov_type='HC0')
     
     # Extract coefficient of interest
-    coef_name = treatment_var
-    estimate = results.params[coef_name]
-    std_err = results.bse[coef_name]
-    p_value = results.pvalues[coef_name]
+    treatment_coef = results.params[treatment_var]
+    treatment_se = results.bse[treatment_var]
+    treatment_pval = results.pvalues[treatment_var]
     
-    # Confidence interval (95%)
-    ci_lower = results.conf_int().loc[coef_name, 0]
-    ci_upper = results.conf_int().loc[coef_name, 1]
-    
-    # Model summary
-    model_summary = f"OLS with HC0 robust standard errors. N={len(clean_df)}"
+    # Confidence interval
+    ci_lower = treatment_coef - 1.96 * treatment_se
+    ci_upper = treatment_coef + 1.96 * treatment_se
     
     return {
-        "outcome": outcome_var,
-        "estimate": float(estimate),
-        "standard_error": float(std_err),
-        "p_value": float(p_value),
-        "n_analytic": int(len(clean_df)),
-        "confidence_interval": [float(ci_lower), float(ci_upper)],
-        "model_summary": model_summary,
-        "estimand": f"Effect of {treatment_var} on {outcome_var}",
-        "decision_notes": []
+        'estimate': treatment_coef,
+        'standard_error': treatment_se,
+        'p_value': treatment_pval,
+        'n_analytic': len(clean_data),
+        'confidence_interval': [ci_lower, ci_upper],
+        'model_summary': str(results.summary()),
+        'outcome': outcome_var,
+        'estimand': f'Difference in {outcome_var} between treatment and control'
     }
 
-# Research Question 1: One-week effect
-# Exclude units with missing data for more than 75% of the outcome period
-# For week1_kwh, we need to check valid_week1 flag
-df_week1 = df[df['valid_week1'] == 1]
-df_week1 = df_week1.dropna(subset=['week1_kwh'])
+# Run analyses for one-week outcome
+one_week_results = run_regression(df, 'week1_kwh')
 
-# Apply hard constraint: exclude units sent non-personalized letters (control units)
-# Assume treatment=1 is personalized letters, treatment=0 is control
-df_week1_filtered = df_week1[df_week1['treatment'] == 1]
+# Run analyses for eight-week outcome
+eight_week_results = run_regression(df, 'week8_kwh')
 
-# Run regression for one-week outcome
-result_week1 = run_regression(df_week1_filtered, 'week1_kwh')
+# Add decision notes
+one_week_results['decision_notes'] = [
+    "Used OLS with HC0 robust standard errors",
+    "Included covariates: development, bedrooms, sqft, occupants, baseline_kwh",
+    "Excluded observations with missing data in any model variable"
+]
 
-# Research Question 2: Eight-week effect
-# Exclude units with missing data for more than 75% of the outcome period
-# For week8_kwh, we need to check valid_week8 flag
-df_week8 = df[df['valid_week8'] == 1]
-df_week8 = df_week8.dropna(subset=['week8_kwh'])
+eight_week_results['decision_notes'] = [
+    "Used OLS with HC0 robust standard errors",
+    "Included covariates: development, bedrooms, sqft, occupants, baseline_kwh",
+    "Excluded observations with missing data in any model variable"
+]
 
-# Apply hard constraint: exclude units sent more than two non-personalized letters
-# This means excluding control units (treatment=0) that have missing data for more than 2 periods
-# Since we're only analyzing those who received personalized letters (treatment=1),
-# we don't need to filter further based on letter count
-
-df_week8_filtered = df_week8[df_week8['treatment'] == 1]
-
-# Run regression for eight-week outcome
-result_week8 = run_regression(df_week8_filtered, 'week8_kwh')
-
-# Output results as JSON array
-results = [result_week1, result_week8]
-print(json.dumps(results))
+# Output JSON array
+results = [one_week_results, eight_week_results]
+print(json.dumps(results, indent=2))
