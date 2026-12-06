@@ -1,0 +1,38 @@
+[
+  {
+    "outcome": "week1_kwh",
+    "estimate": -0.018720769355274565,
+    "standard_error": 0.2987171884934505,
+    "p_value": 0.9500288520189992,
+    "n_analytic": 2554,
+    "confidence_interval": [
+      -0.6041957003655002,
+      0.5667541616549511
+    ],
+    "model_summary": "OLS Regression Results: One-week energy use reduction",
+    "estimand": "One-week energy use reduction",
+    "decision_notes": [
+      "Sample size: 2554",
+      "Covariates included: development, bedrooms, sqft, occupants, baseline_kwh",
+      "Model uses robust standard errors (HC0)"
+    ]
+  },
+  {
+    "outcome": "week8_kwh",
+    "estimate": -0.2062918868275942,
+    "standard_error": 0.26072047464123876,
+    "p_value": 0.4288052550542184,
+    "n_analytic": 2556,
+    "confidence_interval": [
+      -0.7172946271566107,
+      0.3047108535014223
+    ],
+    "model_summary": "OLS Regression Results: Eight-week energy use reduction",
+    "estimand": "Eight-week energy use reduction",
+    "decision_notes": [
+      "Sample size: 2556",
+      "Covariates included: development, bedrooms, sqft, occupants, baseline_kwh",
+      "Model uses robust standard errors (HC0)"
+    ]
+  }
+]

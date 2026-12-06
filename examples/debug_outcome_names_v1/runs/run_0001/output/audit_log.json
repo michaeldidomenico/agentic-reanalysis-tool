@@ -15,13 +15,13 @@
   ],
   "validation_status": "accepted",
   "validation_warnings": [],
-  "timestamp": "2026-12-06T00:38:38",
+  "timestamp": "2026-12-06T00:43:30",
   "llm_usage": {
-    "total_tokens": 11034,
-    "cost": 0.003513,
+    "total_tokens": 5283,
+    "cost": 0.00178,
     "cost_currency": "USD",
     "model": "qwen/qwen3-coder-flash"
   },
   "debug_retries": 2,
-  "llm_calls": 2
+  "llm_calls": 1
 }

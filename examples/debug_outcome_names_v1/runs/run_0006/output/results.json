@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": -0.018721,
+      "standard_error": 0.298717,
+      "confidence_interval": [
+        -0.604196,
+        0.566754
+      ],
+      "p_value": 0.950029,
+      "n": 2554,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2554,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Sample size: 2554 observations",
+        "Covariates included: development, bedrooms, sqft, occupants, baseline_kwh"
+      ],
+      "model_summary": "OLS regression with 5 covariates",
+      "estimand": "Average treatment effect"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": -0.206292,
+      "standard_error": 0.26072,
+      "confidence_interval": [
+        -0.717295,
+        0.304711
+      ],
+      "p_value": 0.428805,
+      "n": 2556,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2556,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Sample size: 2556 observations",
+        "Covariates included: development, bedrooms, sqft, occupants, baseline_kwh"
+      ],
+      "model_summary": "OLS regression with 5 covariates",
+      "estimand": "Average treatment effect"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 28.692,
+  "llm_calls": 1,
+  "llm_tokens": 5116,
+  "llm_cost": 0.001621,
+  "error": null
+}

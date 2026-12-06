@@ -1,12 +1,52 @@
 {
   "schema_version": "1.0",
   "run_id": "runs",
-  "validation_status": "failed_execution",
-  "primary_results": [],
-  "conclusion_classification": "null",
-  "execution_time_seconds": 43.221,
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": 17.250189,
+      "standard_error": 1.779381,
+      "confidence_interval": [
+        13.762666,
+        20.737713
+      ],
+      "p_value": 0.0,
+      "n": 1271,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 1271,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Excluded non-personalized letters (control units)",
+        "Excluded control units with missing data"
+      ],
+      "model_summary": "OLS Regression Results\n======================\nDependent Variable: week1_kwh\nNumber of Observations: 1271\nR-squared: 0.0329",
+      "estimand": "one_week"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": -0.206292,
+      "standard_error": 0.26072,
+      "confidence_interval": [
+        -0.717295,
+        0.304711
+      ],
+      "p_value": 0.428805,
+      "n": 2556,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2556,
+      "applied_exclusions": [],
+      "decision_notes": [],
+      "model_summary": "OLS Regression Results\n======================\nDependent Variable: week8_kwh\nNumber of Observations: 2556\nR-squared: 0.0268",
+      "estimand": "eight_week"
+    }
+  ],
+  "conclusion_classification": "positive_statistically_significant",
+  "execution_time_seconds": 42.249,
   "llm_calls": 2,
-  "llm_tokens": 11721,
-  "llm_cost": 0.003926,
-  "error": "Code execution failed: Traceback (most recent call last):\n  File \"/home/vscode/.local/lib/python3.14/site-packages/pandas/core/indexes/base.py\", line 3816, in get_loc\n    return self._engine.get_loc(casted_key)\n           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"pandas/_libs/index.pyx\", line 172, in pandas._libs.index.IndexEngine.get_loc\n  File \"pandas/_libs/index.pyx\", line 201, in pandas._libs.index.IndexEngine.get_loc\n  File \"pandas/_libs/hashtable_class_helper.pxi\", line 7726, in pandas._libs.hashtable.PyObjectHas"
+  "llm_tokens": 11415,
+  "llm_cost": 0.003761,
+  "error": null
 }

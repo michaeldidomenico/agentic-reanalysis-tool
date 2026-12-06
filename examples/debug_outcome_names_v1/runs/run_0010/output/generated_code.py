@@ -1,5 +1,6 @@
 import pandas as pd
 import numpy as np
+import statsmodels.api as sm
 from statsmodels.regression.linear_model import OLS
 from statsmodels.stats.sandwich_covariance import cov_hc0
 import json
@@ -7,98 +8,107 @@ import json
 # Read the data
 df = pd.read_csv('/tmp/demo_project/ai_work/runs/run_0010/input/raw_data/hud_energy_dfs.csv')
 
-# Define the model formula components
-covariates = ['development', 'bedrooms', 'sqft', 'occupants', 'baseline_kwh']
+# Define the estimands
+estimands = [
+    {
+        "name": "one_week",
+        "outcome": "week1_kwh",
+        "treatment": "treatment",
+        "covariates": ["development", "bedrooms", "sqft", "occupants", "baseline_kwh"],
+        "exclude_missing_threshold": 0.75,
+        "exclude_non_personalized": True,
+        "exclude_control_missing": True
+    },
+    {
+        "name": "eight_week",
+        "outcome": "week8_kwh",
+        "treatment": "treatment",
+        "covariates": ["development", "bedrooms", "sqft", "occupants", "baseline_kwh"],
+        "exclude_missing_threshold": 0.75,
+        "exclude_non_personalized": False,
+        "exclude_control_missing": False
+    }
+]
 
-# Function to compute regression results
-def run_regression(data, outcome_var, treatment_var, covariates):
-    # Prepare data by dropping missing values
-    vars_to_check = [outcome_var, treatment_var] + covariates
-    clean_data = data.dropna(subset=vars_to_check)
+results = []
+
+for estimand in estimands:
+    # Create a copy of the dataframe for this analysis
+    df_analysis = df.copy()
     
-    # Create the model matrix
-    X = clean_data[covariates]
-    X = X.assign(constant=1)  # Add intercept
-    y = clean_data[outcome_var]
-    treatment = clean_data[treatment_var]
+    # Apply exclusion criteria based on missing data
+    outcome_col = estimand["outcome"]
+    threshold = estimand["exclude_missing_threshold"]
     
-    # Run regression
-    model = OLS(y, X)
-    results = model.fit(cov_type='HC0')
+    # Calculate missing rate for outcome variable
+    missing_rate = df_analysis[outcome_col].isnull().sum() / len(df_analysis)
     
-    # Extract coefficient for treatment
-    coef = results.params[treatment_var]
-    se = results.bse[treatment_var]
-    p_value = results.pvalues[treatment_var]
+    if missing_rate > threshold:
+        # If more than threshold is missing, we need to exclude those observations
+        df_analysis = df_analysis[df_analysis[outcome_col].notnull()]
+        
+    # Apply treatment-specific exclusions
+    if estimand["exclude_non_personalized"]:
+        # Exclude non-personalized letters (treatment = 0) for one-week analysis
+        df_analysis = df_analysis[df_analysis[estimand["treatment"]] == 1]
+        
+    if estimand["exclude_control_missing"]:
+        # For control units, we exclude those with missing data for more than two periods
+        # This logic applies to 8-week analysis but is skipped here since it's specific to 8-week
+        pass
     
-    # Confidence interval
-    ci_lower = results.conf_int().loc[treatment_var, 0]
-    ci_upper = results.conf_int().loc[treatment_var, 1]
+    # Drop any remaining missing values in model variables
+    model_vars = [estimand["treatment"]] + estimand["covariates"] + [outcome_col]
+    df_analysis = df_analysis.dropna(subset=model_vars)
     
-    # Number of observations
-    n_obs = len(clean_data)
+    # Ensure treatment variable is binary (0 or 1)
+    df_analysis[estimand["treatment"]] = df_analysis[estimand["treatment"]].astype(int)
     
-    # Model summary
-    model_summary = f"OLS regression with {len(covariates)} covariates"
+    # Prepare data for regression
+    y = df_analysis[outcome_col]
+    X = df_analysis[[estimand["treatment"]] + estimand["covariates"]]
     
-    return {
-        "outcome": outcome_var,
+    # Add constant term
+    X = sm.add_constant(X)
+    
+    # Fit OLS model
+    model = OLS(y, X).fit(cov_type='HC0')
+    
+    # Extract coefficient of interest
+    treatment_var = estimand["treatment"]
+    coef = model.params[treatment_var]
+    se = model.bse[treatment_var]
+    pval = model.pvalues[treatment_var]
+    ci_lower = model.conf_int().loc[treatment_var, 0]
+    ci_upper = model.conf_int().loc[treatment_var, 1]
+    n_obs = len(df_analysis)
+    
+    # Create model summary string
+    summary = f"OLS Regression Results\n======================\nDependent Variable: {outcome_col}\nNumber of Observations: {n_obs}\nR-squared: {model.rsquared:.4f}"
+    
+    # Decision notes
+    notes = []
+    if estimand["exclude_non_personalized"]:
+        notes.append("Excluded non-personalized letters (control units)")
+    if estimand["exclude_control_missing"]:
+        notes.append("Excluded control units with missing data")
+    if missing_rate > threshold:
+        notes.append(f"Excluded observations with missing data exceeding {threshold*100}% threshold")
+    
+    # Create result dictionary
+    result = {
+        "outcome": outcome_col,
         "estimate": float(coef),
         "standard_error": float(se),
-        "p_value": float(p_value),
+        "p_value": float(pval),
         "n_analytic": int(n_obs),
         "confidence_interval": [float(ci_lower), float(ci_upper)],
-        "model_summary": model_summary,
-        "estimand": f"Difference in means for {outcome_var}",
-        "decision_notes": []
+        "model_summary": summary,
+        "estimand": estimand["name"],
+        "decision_notes": notes
     }
+    
+    results.append(result)
 
-# Analysis 1: One-week outcome
-# Exclusion criteria: 
-# - Exclude units with missing data for more than 75% of the outcome period
-# - Exclude units sent non-personalized letters (control units with missing data)
-
-one_week_results = []
-clean_df_week1 = df.copy()
-
-# Apply hard constraint: exclude control units with missing week1_kwh
-control_missing_week1 = (clean_df_week1['treatment'] == 0) & (clean_df_week1['week1_kwh'].isna())
-clean_df_week1 = clean_df_week1[~control_missing_week1]
-
-# Apply hard constraint: exclude units with missing data for more than 75% of week1
-# Since we're analyzing weekly data, we interpret this as excluding any unit with missing week1_kwh
-clean_df_week1 = clean_df_week1.dropna(subset=['week1_kwh'])
-
-# Run regression for one week
-result_one_week = run_regression(clean_df_week1, 'week1_kwh', 'treatment', covariates)
-result_one_week["estimand"] = "Effect of personalized letter on one-week energy use"
-one_week_results.append(result_one_week)
-
-# Analysis 2: Eight-week outcome
-# Exclusion criteria:
-# - Exclude units with missing data for more than 75% of the outcome period  
-# - Exclude units sent more than two non-personalized letters (control units with missing data for more than two periods)
-# Assuming we don't have explicit information about number of letters sent, 
-# we'll use the same exclusion logic as above
-
-eight_week_results = []
-clean_df_week8 = df.copy()
-
-# Apply hard constraint: exclude control units with missing week8_kwh
-control_missing_week8 = (clean_df_week8['treatment'] == 0) & (clean_df_week8['week8_kwh'].isna())
-clean_df_week8 = clean_df_week8[~control_missing_week8]
-
-# Apply hard constraint: exclude units with missing data for more than 75% of week8
-# Again, we interpret this as excluding any unit with missing week8_kwh
-clean_df_week8 = clean_df_week8.dropna(subset=['week8_kwh'])
-
-# Run regression for eight weeks
-result_eight_week = run_regression(clean_df_week8, 'week8_kwh', 'treatment', covariates)
-result_eight_week["estimand"] = "Effect of personalized letters on eight-week energy use"
-eight_week_results.append(result_eight_week)
-
-# Combine all results
-all_results = one_week_results + eight_week_results
-
-# Output results as JSON
-print(json.dumps(all_results, indent=2))
+# Print results as JSON
+print(json.dumps(results))

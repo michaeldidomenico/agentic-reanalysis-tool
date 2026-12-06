@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": 17.852539,
+      "standard_error": 1.722964,
+      "confidence_interval": [
+        14.475593,
+        21.229486
+      ],
+      "p_value": 0.0,
+      "n": 1270,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 1270,
+      "applied_exclusions": [],
+      "decision_notes": [],
+      "model_summary": "OLS with HC0 robust standard errors. N=1270",
+      "estimand": "Effect of treatment on week1_kwh"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": 14.200232,
+      "standard_error": 1.259879,
+      "confidence_interval": [
+        11.730916,
+        16.669549
+      ],
+      "p_value": 0.0,
+      "n": 1239,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 1239,
+      "applied_exclusions": [],
+      "decision_notes": [],
+      "model_summary": "OLS with HC0 robust standard errors. N=1239",
+      "estimand": "Effect of treatment on week8_kwh"
+    }
+  ],
+  "conclusion_classification": "positive_statistically_significant",
+  "execution_time_seconds": 34.424,
+  "llm_calls": 2,
+  "llm_tokens": 10912,
+  "llm_cost": 0.003425,
+  "error": null
+}

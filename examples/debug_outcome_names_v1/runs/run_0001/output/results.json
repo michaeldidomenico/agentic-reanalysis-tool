@@ -6,10 +6,10 @@
     {
       "outcome": "week1_kwh",
       "estimate": 17.250189,
-      "standard_error": 1.779381,
+      "standard_error": 1.066181,
       "confidence_interval": [
-        13.762602,
-        20.737777
+        15.158512,
+        19.341866
       ],
       "p_value": 0.0,
       "n": 1271,
@@ -19,37 +19,39 @@
       "applied_exclusions": [],
       "decision_notes": [
         "Used week1_kwh as outcome variable",
-        "Excluded 3452 observations due to missing data"
+        "Applied hard constraint: exclude control units for one-week analysis",
+        "Applied hard constraint: exclude units with >75.0% missing data"
       ],
-      "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:              week1_kwh   R-squared:                       0.033\nModel:                            OLS   Adj. R-squared:                  0.029\nMethod:                 Least Squares   F-statistic:                     1.850\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):              0.100\nTime:                        00:38:37   Log-Likelihood:                -4247.6\nNo. Observations:                1271   AIC:                             8507.\nDf Residuals:                    1265   BIC:                             8538.\nDf Model:                           5                                         \nCovariance Type:                  HC0                                         \n================================================================================\n                   coef    std err          z      P>|z|      [0.025      0.975]\n--------------------------------------------------------------------------------\ntreatment       17.2502      1.779      9.694      0.000      13.763      20.738\ndevelopment     -0.0656      0.106     -0.618      0.536      -0.274       0.142\nbedrooms        -0.3569      0.755     -0.473      0.636      -1.837       1.123\nsqft          9.943e-05      0.002      0.041      0.967      -0.005       0.005\noccupants        0.1317      0.173      0.760      0.447      -0.208       0.471\nbaseline_kwh     0.1533      0.086      1.792      0.073      -0.014       0.321\n==============================================================================\nOmnibus:                     1387.040   Durbin-Watson:                   2.116\nProb(Omnibus):                  0.000   Jarque-Bera (JB):          3432233.614\nSkew:                           4.086   Prob(JB):                         0.00\nKurtosis:                     257.447   Cond. No.                     5.92e+03\n==============================================================================\n\nNotes:\n[1] Standard Errors are heteroscedasticity robust (HC0)\n[2] The condition number is large, 5.92e+03. This might indicate that there are\nstrong multicollinearity or other numerical problems.",
+      "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:              week1_kwh   R-squared:                       0.033\nModel:                            OLS   Adj. R-squared:                  0.029\nMethod:                 Least Squares   F-statistic:                     8.602\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):           5.01e-08\nTime:                        00:43:30   Log-Likelihood:                -4247.6\nNo. Observations:                1271   AIC:                             8507.\nDf Residuals:                    1265   BIC:                             8538.\nDf Model:                           5                                         \nCovariance Type:            nonrobust                                         \n================================================================================\n                   coef    std err          t      P>|t|      [0.025      0.975]\n--------------------------------------------------------------------------------\ntreatment       17.2502      1.066     16.179      0.000      15.159      19.342\ndevelopment     -0.0656      0.097     -0.673      0.501      -0.257       0.126\nbedrooms        -0.3569      0.535     -0.667      0.505      -1.406       0.692\nsqft          9.943e-05      0.002      0.052      0.958      -0.004       0.004\noccupants        0.1317      0.205      0.641      0.522      -0.271       0.535\nbaseline_kwh     0.1533      0.024      6.392      0.000       0.106       0.200\n==============================================================================\nOmnibus:                     1387.040   Durbin-Watson:                   2.116\nProb(Omnibus):                  0.000   Jarque-Bera (JB):          3432233.614\nSkew:                           4.086   Prob(JB):                         0.00\nKurtosis:                     257.447   Cond. No.                     5.92e+03\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.\n[2] The condition number is large, 5.92e+03. This might indicate that there are\nstrong multicollinearity or other numerical problems.",
       "estimand": "one_week"
     },
     {
       "outcome": "week8_kwh",
-      "estimate": 14.200232,
-      "standard_error": 1.259879,
+      "estimate": -0.206292,
+      "standard_error": 0.264348,
       "confidence_interval": [
-        11.73087,
-        16.669594
+        -0.72465,
+        0.312067
       ],
-      "p_value": 0.0,
-      "n": 1239,
+      "p_value": 0.435239,
+      "n": 2556,
       "n_excluded": 0,
       "n_missing_dropped": 0,
-      "n_analytic": 1239,
+      "n_analytic": 2556,
       "applied_exclusions": [],
       "decision_notes": [
         "Used week8_kwh as outcome variable",
-        "Excluded 3484 observations due to missing data"
+        "Applied hard constraint: include all units for eight-week analysis",
+        "Applied hard constraint: exclude units with >75.0% missing data"
       ],
-      "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:              week8_kwh   R-squared:                       0.020\nModel:                            OLS   Adj. R-squared:                  0.016\nMethod:                 Least Squares   F-statistic:                     2.304\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):             0.0427\nTime:                        00:38:37   Log-Likelihood:                -4017.5\nNo. Observations:                1239   AIC:                             8047.\nDf Residuals:                    1233   BIC:                             8078.\nDf Model:                           5                                         \nCovariance Type:                  HC0                                         \n================================================================================\n                   coef    std err          z      P>|z|      [0.025      0.975]\n--------------------------------------------------------------------------------\ntreatment       14.2002      1.260     11.271      0.000      11.731      16.670\ndevelopment      0.1888      0.108      1.756      0.079      -0.022       0.400\nbedrooms         0.5747      0.334      1.723      0.085      -0.079       1.228\nsqft            -0.0012      0.001     -0.970      0.332      -0.004       0.001\noccupants       -0.1245      0.165     -0.753      0.451      -0.448       0.199\nbaseline_kwh     0.0856      0.051      1.676      0.094      -0.015       0.186\n==============================================================================\nOmnibus:                     2211.699   Durbin-Watson:                   2.030\nProb(Omnibus):                  0.000   Jarque-Bera (JB):          2996261.345\nSkew:                          12.035   Prob(JB):                         0.00\nKurtosis:                     242.707   Cond. No.                     6.01e+03\n==============================================================================\n\nNotes:\n[1] Standard Errors are heteroscedasticity robust (HC0)\n[2] The condition number is large, 6.01e+03. This might indicate that there are\nstrong multicollinearity or other numerical problems.",
+      "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:              week8_kwh   R-squared:                       0.027\nModel:                            OLS   Adj. R-squared:                  0.025\nMethod:                 Least Squares   F-statistic:                     11.70\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):           5.60e-13\nTime:                        00:43:30   Log-Likelihood:                -8474.2\nNo. Observations:                2556   AIC:                         1.696e+04\nDf Residuals:                    2549   BIC:                         1.700e+04\nDf Model:                           6                                         \nCovariance Type:            nonrobust                                         \n================================================================================\n                   coef    std err          t      P>|t|      [0.025      0.975]\n--------------------------------------------------------------------------------\nconst           13.8467      0.764     18.135      0.000      12.349      15.344\ntreatment       -0.2063      0.264     -0.780      0.435      -0.725       0.312\ndevelopment      0.1115      0.067      1.653      0.099      -0.021       0.244\nbedrooms         0.2873      0.360      0.797      0.425      -0.419       0.994\nsqft            -0.0012      0.001     -0.918      0.359      -0.004       0.001\noccupants       -0.0804      0.133     -0.603      0.546      -0.342       0.181\nbaseline_kwh     0.1604      0.020      8.101      0.000       0.122       0.199\n==============================================================================\nOmnibus:                     4265.436   Durbin-Watson:                   2.016\nProb(Omnibus):                  0.000   Jarque-Bera (JB):          3722297.099\nSkew:                          10.997   Prob(JB):                         0.00\nKurtosis:                     188.654   Cond. No.                     6.22e+03\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.\n[2] The condition number is large, 6.22e+03. This might indicate that there are\nstrong multicollinearity or other numerical problems.",
       "estimand": "eight_week"
     }
   ],
   "conclusion_classification": "positive_statistically_significant",
-  "execution_time_seconds": 42.72,
-  "llm_calls": 2,
-  "llm_tokens": 11034,
-  "llm_cost": 0.003513,
+  "execution_time_seconds": 30.315,
+  "llm_calls": 1,
+  "llm_tokens": 5283,
+  "llm_cost": 0.00178,
   "error": null
 }

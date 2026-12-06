@@ -1,53 +1,12 @@
 {
   "schema_version": "1.0",
   "run_id": "runs",
-  "validation_status": "accepted",
-  "primary_results": [
-    {
-      "outcome": "week1_kwh",
-      "estimate": 0.087273,
-      "standard_error": 0.31014,
-      "confidence_interval": [
-        -0.520591,
-        0.695136
-      ],
-      "p_value": 0.778406,
-      "n": 2554,
-      "n_excluded": 0,
-      "n_missing_dropped": 0,
-      "n_analytic": 2554,
-      "applied_exclusions": [],
-      "decision_notes": [
-        "Excluded control units and units with missing data for one-week analysis"
-      ],
-      "model_summary": "OLS regression with HC0 robust standard errors",
-      "estimand": "one_week"
-    },
-    {
-      "outcome": "week8_kwh",
-      "estimate": -0.115598,
-      "standard_error": 0.267288,
-      "confidence_interval": [
-        -0.639473,
-        0.408277
-      ],
-      "p_value": 0.665388,
-      "n": 2556,
-      "n_excluded": 0,
-      "n_missing_dropped": 0,
-      "n_analytic": 2556,
-      "applied_exclusions": [],
-      "decision_notes": [
-        "Included all units for eight-week analysis"
-      ],
-      "model_summary": "OLS regression with HC0 robust standard errors",
-      "estimand": "eight_week"
-    }
-  ],
+  "validation_status": "failed_execution",
+  "primary_results": [],
   "conclusion_classification": "null",
-  "execution_time_seconds": 41.162,
+  "execution_time_seconds": 42.691,
   "llm_calls": 2,
-  "llm_tokens": 11413,
-  "llm_cost": 0.003775,
-  "error": null
+  "llm_tokens": 11442,
+  "llm_cost": 0.003808,
+  "error": "Code execution failed: Traceback (most recent call last):\n  File \"/home/vscode/.local/lib/python3.14/site-packages/pandas/core/indexes/base.py\", line 3816, in get_loc\n    return self._engine.get_loc(casted_key)\n           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"pandas/_libs/index.pyx\", line 172, in pandas._libs.index.IndexEngine.get_loc\n  File \"pandas/_libs/index.pyx\", line 180, in pandas._libs.index.IndexEngine.get_loc\n  File \"pandas/_libs/index.pyx\", line 671, in pandas._libs.index.StringObjectEngine._check_type\nKe"
 }

@@ -5,53 +5,53 @@
   "primary_results": [
     {
       "outcome": "week1_kwh",
-      "estimate": 8.92627,
-      "standard_error": 0.861482,
+      "estimate": -0.018721,
+      "standard_error": 0.298717,
       "confidence_interval": [
-        7.237765,
-        10.614774
+        -0.604196,
+        0.566754
       ],
-      "p_value": 0.0,
-      "n": 1270,
+      "p_value": 0.950029,
+      "n": 2554,
       "n_excluded": 0,
       "n_missing_dropped": 0,
-      "n_analytic": 1270,
+      "n_analytic": 2554,
       "applied_exclusions": [],
       "decision_notes": [
-        "Used HC0 robust standard errors.",
-        "Excluded control units (treatment=0) as per hard constraint.",
-        "Only included units with valid_week1=1."
+        "Sample size: 2554",
+        "Covariates included: development, bedrooms, sqft, occupants, baseline_kwh",
+        "Model uses robust standard errors (HC0)"
       ],
-      "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:              week1_kwh   R-squared:                       0.044\nModel:                            OLS   Adj. R-squared:                  0.041\nMethod:                 Least Squares   F-statistic:                     4212.\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):               0.00\nTime:                        00:38:19   Log-Likelihood:                -4069.6\nNo. Observations:                1270   AIC:                             8151.\nDf Residuals:                    1264   BIC:                             8182.\nDf Model:                           5                                         \nCovariance Type:                  HC0                                         \n================================================================================\n                   coef    std err          z      P>|z|      [0.025      0.975]\n--------------------------------------------------------------------------------\ndevelopment     -0.0717      0.106     -0.680      0.497      -0.279       0.135\nbedrooms         0.1607      0.554      0.290      0.772      -0.924       1.246\nsqft            -0.0014      0.002     -0.734      0.463      -0.005       0.002\noccupants        0.0170      0.130      0.131      0.896      -0.238       0.272\nbaseline_kwh     0.1575      0.088      1.786      0.074      -0.015       0.330\ntreatment        8.9263      0.861     10.362      0.000       7.238      10.615\nconstant         8.9263      0.861     10.362      0.000       7.238      10.615\n==============================================================================\nOmnibus:                     2316.587   Durbin-Watson:                   2.080\nProb(Omnibus):                  0.000   Jarque-Bera (JB):          5243624.129\nSkew:                          12.393   Prob(JB):                         0.00\nKurtosis:                     316.812   Cond. No.                     1.80e+19\n==============================================================================\n\nNotes:\n[1] Standard Errors are heteroscedasticity robust (HC0)\n[2] The smallest eigenvalue is 4.02e-30. This might indicate that there are\nstrong multicollinearity problems or that the design matrix is singular.",
-      "estimand": "Average treatment effect on one-week energy use"
+      "model_summary": "OLS Regression Results: One-week energy use reduction",
+      "estimand": "One-week energy use reduction"
     },
     {
       "outcome": "week8_kwh",
-      "estimate": 7.100116,
-      "standard_error": 0.629939,
+      "estimate": -0.206292,
+      "standard_error": 0.26072,
       "confidence_interval": [
-        5.865435,
-        8.334797
+        -0.717295,
+        0.304711
       ],
-      "p_value": 0.0,
-      "n": 1239,
+      "p_value": 0.428805,
+      "n": 2556,
       "n_excluded": 0,
       "n_missing_dropped": 0,
-      "n_analytic": 1239,
+      "n_analytic": 2556,
       "applied_exclusions": [],
       "decision_notes": [
-        "Used HC0 robust standard errors.",
-        "Excluded control units (treatment=0) as per hard constraint.",
-        "Only included units with valid_week8=1."
+        "Sample size: 2556",
+        "Covariates included: development, bedrooms, sqft, occupants, baseline_kwh",
+        "Model uses robust standard errors (HC0)"
       ],
-      "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:              week8_kwh   R-squared:                       0.020\nModel:                            OLS   Adj. R-squared:                  0.016\nMethod:                 Least Squares   F-statistic:                     2361.\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):               0.00\nTime:                        00:38:19   Log-Likelihood:                -4017.5\nNo. Observations:                1239   AIC:                             8047.\nDf Residuals:                    1233   BIC:                             8078.\nDf Model:                           5                                         \nCovariance Type:                  HC0                                         \n================================================================================\n                   coef    std err          z      P>|z|      [0.025      0.975]\n--------------------------------------------------------------------------------\ndevelopment      0.1888      0.108      1.756      0.079      -0.022       0.400\nbedrooms         0.5747      0.334      1.723      0.085      -0.079       1.228\nsqft            -0.0012      0.001     -0.970      0.332      -0.004       0.001\noccupants       -0.1245      0.165     -0.753      0.451      -0.448       0.199\nbaseline_kwh     0.0856      0.051      1.676      0.094      -0.015       0.186\ntreatment        7.1001      0.630     11.271      0.000       5.865       8.335\nconstant         7.1001      0.630     11.271      0.000       5.865       8.335\n==============================================================================\nOmnibus:                     2211.699   Durbin-Watson:                   2.030\nProb(Omnibus):                  0.000   Jarque-Bera (JB):          2996261.345\nSkew:                          12.035   Prob(JB):                         0.00\nKurtosis:                     242.707   Cond. No.                     2.24e+19\n==============================================================================\n\nNotes:\n[1] Standard Errors are heteroscedasticity robust (HC0)\n[2] The smallest eigenvalue is 2.59e-30. This might indicate that there are\nstrong multicollinearity problems or that the design matrix is singular.",
-      "estimand": "Average treatment effect on eight-week energy use"
+      "model_summary": "OLS Regression Results: Eight-week energy use reduction",
+      "estimand": "Eight-week energy use reduction"
     }
   ],
-  "conclusion_classification": "positive_statistically_significant",
-  "execution_time_seconds": 25.983,
+  "conclusion_classification": "null",
+  "execution_time_seconds": 29.608,
   "llm_calls": 1,
-  "llm_tokens": 5373,
-  "llm_cost": 0.001872,
+  "llm_tokens": 5104,
+  "llm_cost": 0.001614,
   "error": null
 }

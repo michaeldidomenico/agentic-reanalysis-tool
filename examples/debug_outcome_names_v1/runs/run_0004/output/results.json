@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "Unknown",
+      "estimate": 0.087273,
+      "standard_error": 0.312099,
+      "confidence_interval": [
+        -0.52472,
+        0.699265
+      ],
+      "p_value": 0.779783,
+      "n": 2554,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2554,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Model includes controls: development, bedrooms, sqft, occupants",
+        "Sample size: 2554 observations"
+      ],
+      "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:              week1_kwh   R-squared:                       0.001\nModel:                            OLS   Adj. R-squared:                 -0.001\nMethod:                 Least Squares   F-statistic:                    0.3652\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):              0.873\nTime:                        00:43:25   Log-Likelihood:                -8892.3\nNo. Observations:                2554   AIC:                         1.780e+04\nDf Residuals:                    2548   BIC:                         1.783e+04\nDf Model:                           5                                         \nCovariance Type:            nonrobust                                         \n===============================================================================\n                  coef    std err          t      P>|t|      [0.025      0.975]\n-------------------------------------------------------------------------------\nconst          20.2607      0.812     24.967      0.000      18.669      21.852\ndevelopment    -0.0196      0.079     -0.248      0.804      -0.174       0.135\nbedrooms        0.1781      0.434      0.410      0.682      -0.673       1.029\nsqft           -0.0012      0.002     -0.762      0.446      -0.004       0.002\noccupants      -0.0281      0.165     -0.170      0.865      -0.351       0.295\ntreatment       0.0873      0.312      0.280      0.780      -0.525       0.699\n==============================================================================\nOmnibus:                     2213.691   Durbin-Watson:                   2.026\nProb(Omnibus):                  0.000   Jarque-Bera (JB):          3313481.178\nSkew:                           2.781   Prob(JB):                         0.00\nKurtosis:                     179.369   Cond. No.                     5.70e+03\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.\n[2] The condition number is large, 5.7e+03. This might indicate that there are\nstrong multicollinearity or other numerical problems.",
+      "estimand": "Difference in week1_kwh between treatment and control"
+    },
+    {
+      "outcome": "Unknown",
+      "estimate": -0.115598,
+      "standard_error": 0.267436,
+      "confidence_interval": [
+        -0.640013,
+        0.408816
+      ],
+      "p_value": 0.665599,
+      "n": 2556,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2556,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Model includes controls: development, bedrooms, sqft, occupants",
+        "Sample size: 2556 observations"
+      ],
+      "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:              week8_kwh   R-squared:                       0.002\nModel:                            OLS   Adj. R-squared:                 -0.000\nMethod:                 Least Squares   F-statistic:                    0.8988\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):              0.481\nTime:                        00:43:25   Log-Likelihood:                -8506.7\nNo. Observations:                2556   AIC:                         1.703e+04\nDf Residuals:                    2550   BIC:                         1.706e+04\nDf Model:                           5                                         \nCovariance Type:            nonrobust                                         \n===============================================================================\n                  coef    std err          t      P>|t|      [0.025      0.975]\n-------------------------------------------------------------------------------\nconst          16.5690      0.694     23.866      0.000      15.208      17.930\ndevelopment     0.1133      0.068      1.657      0.098      -0.021       0.247\nbedrooms        0.2672      0.365      0.732      0.464      -0.448       0.983\nsqft           -0.0010      0.001     -0.778      0.437      -0.004       0.002\noccupants      -0.0858      0.135     -0.635      0.525      -0.350       0.179\ntreatment      -0.1156      0.267     -0.432      0.666      -0.640       0.409\n==============================================================================\nOmnibus:                     4186.440   Durbin-Watson:                   2.017\nProb(Omnibus):                  0.000   Jarque-Bera (JB):          3295304.953\nSkew:                          10.608   Prob(JB):                         0.00\nKurtosis:                     177.619   Cond. No.                     5.71e+03\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.\n[2] The condition number is large, 5.71e+03. This might indicate that there are\nstrong multicollinearity or other numerical problems.",
+      "estimand": "Difference in week8_kwh between treatment and control"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 27.695,
+  "llm_calls": 1,
+  "llm_tokens": 5058,
+  "llm_cost": 0.001484,
+  "error": null
+}
