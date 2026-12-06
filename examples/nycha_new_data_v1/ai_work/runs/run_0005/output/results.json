@@ -1,12 +1,57 @@
 {
   "schema_version": "1.0",
-  "run_id": "run_0005",
-  "validation_status": "failed_execution",
-  "primary_results": [],
-  "conclusion_classification": "null",
-  "execution_time_seconds": 0.0,
-  "llm_calls": 0,
-  "llm_tokens": 0,
-  "llm_cost": 0.0,
-  "error": "Multiple plan files found: [PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.docx'), PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.pdf')]. Expected exactly one."
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "daily_avg_kwh",
+      "estimate": -2.81908,
+      "standard_error": 1.352324,
+      "confidence_interval": [
+        -5.469586,
+        -0.168574
+      ],
+      "p_value": 0.037104,
+      "n": 90,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 90,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Model includes 90 observations",
+        "Covariates: baseline_avg_kwh, baseline_missing",
+        "Treatment effect estimated using OLS with HC0 robust SE"
+      ],
+      "model_summary": "OLS regression for one_week period",
+      "estimand": "one_week_treatment_effect"
+    },
+    {
+      "outcome": "daily_avg_kwh",
+      "estimate": -4.100614,
+      "standard_error": 4.895303,
+      "confidence_interval": [
+        -13.695231,
+        5.494003
+      ],
+      "p_value": 0.40222,
+      "n": 90,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 90,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Model includes 90 observations",
+        "Covariates: baseline_avg_kwh, baseline_missing",
+        "Treatment effect estimated using OLS with HC0 robust SE"
+      ],
+      "model_summary": "OLS regression for eight_week period",
+      "estimand": "eight_week_treatment_effect"
+    }
+  ],
+  "conclusion_classification": "negative_statistically_significant",
+  "execution_time_seconds": 37.337,
+  "llm_calls": 2,
+  "llm_tokens": 7728,
+  "llm_cost": 0.003795,
+  "error": null
 }

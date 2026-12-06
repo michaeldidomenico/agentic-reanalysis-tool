@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
-  "run_id": "run_0009",
+  "run_id": "runs",
   "validation_status": "failed_execution",
   "primary_results": [],
   "conclusion_classification": "null",
-  "execution_time_seconds": 0.0,
-  "llm_calls": 0,
-  "llm_tokens": 0,
-  "llm_cost": 0.0,
-  "error": "Multiple plan files found: [PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.docx'), PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.pdf')]. Expected exactly one."
+  "execution_time_seconds": 47.647,
+  "llm_calls": 2,
+  "llm_tokens": 7954,
+  "llm_cost": 0.004039,
+  "error": "Code execution produced invalid JSON: Starting one-week analysis...\nStarting eight-week analysis...\n[{\"outcome\": \"avg_daily_kwh\", \"estimate\": -4.8631236093640995, \"standard_error\": 0.6997797783915977, \"p_value\": 5.425695618177495e-11, \"n_"
 }

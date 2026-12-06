@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
-  "run_id": "run_0002",
+  "run_id": "runs",
   "validation_status": "failed_execution",
   "primary_results": [],
   "conclusion_classification": "null",
-  "execution_time_seconds": 0.0,
-  "llm_calls": 0,
-  "llm_tokens": 0,
-  "llm_cost": 0.0,
-  "error": "Multiple plan files found: [PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.docx'), PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.pdf')]. Expected exactly one."
+  "execution_time_seconds": 30.791,
+  "llm_calls": 2,
+  "llm_tokens": 6910,
+  "llm_cost": 0.003312,
+  "error": "Code execution failed: Traceback (most recent call last):\n  File \"<string>\", line 142, in <module>\n    results_one_week = run_regression(one_week_clean, 'avg_energy_use')\n  File \"<string>\", line 91, in run_regression\n    raise ValueError(\"Not enough data points for regression\")\nValueError: Not enough data points for regression\n"
 }

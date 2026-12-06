@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
-  "run_id": "run_0008",
+  "run_id": "runs",
   "validation_status": "failed_execution",
   "primary_results": [],
   "conclusion_classification": "null",
-  "execution_time_seconds": 0.0,
-  "llm_calls": 0,
-  "llm_tokens": 0,
-  "llm_cost": 0.0,
-  "error": "Multiple plan files found: [PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.docx'), PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.pdf')]. Expected exactly one."
+  "execution_time_seconds": 39.196,
+  "llm_calls": 2,
+  "llm_tokens": 8519,
+  "llm_cost": 0.004401,
+  "error": "Code execution failed: Traceback (most recent call last):\n  File \"<string>\", line 38, in <module>\n    daily_energy_with_first = daily_energy.merge(first_reading_after_letter.to_frame('first_reading'), left_on='apartment_id', right_index=True, how='left')\n                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/vscode/.local/lib/python3.14/site-packages/pandas/core/generic.py\", line 6434, in __getattr__\n    return object.__getattribute__(self, name)\n           ~~~~~~~~~~~~~~~~~"
 }

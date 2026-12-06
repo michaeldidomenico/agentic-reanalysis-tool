@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "<string>", line 38, in <module>
+    daily_energy_with_first = daily_energy.merge(first_reading_after_letter.to_frame('first_reading'), left_on='apartment_id', right_index=True, how='left')
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/.local/lib/python3.14/site-packages/pandas/core/generic.py", line 6434, in __getattr__
+    return object.__getattribute__(self, name)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AttributeError: 'DataFrame' object has no attribute 'to_frame'

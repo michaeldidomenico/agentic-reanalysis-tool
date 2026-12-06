@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "<string>", line 139, in <module>
+    block_vars = pd.get_dummies(one_week_clean[['development', 'bedroom_block']], prefix=['dev', 'bed'])
+  File "/home/vscode/.local/lib/python3.14/site-packages/pandas/core/reshape/encoding.py", line 213, in get_dummies
+    check_len(prefix, "prefix")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/.local/lib/python3.14/site-packages/pandas/core/reshape/encoding.py", line 211, in check_len
+    raise ValueError(len_msg)
+ValueError: Length of 'prefix' (2) did not match the length of the columns being encoded (0).

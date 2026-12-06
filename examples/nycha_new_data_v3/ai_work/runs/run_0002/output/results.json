@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "failed_execution",
+  "primary_results": [],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 60.133,
+  "llm_calls": 2,
+  "llm_tokens": 15897,
+  "llm_cost": 0.006309,
+  "error": "Code execution failed: Traceback (most recent call last):\n  File \"<string>\", line 139, in <module>\n    block_vars = pd.get_dummies(one_week_clean[['development', 'bedroom_block']], prefix=['dev', 'bed'])\n  File \"/home/vscode/.local/lib/python3.14/site-packages/pandas/core/reshape/encoding.py\", line 213, in get_dummies\n    check_len(prefix, \"prefix\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"/home/vscode/.local/lib/python3.14/site-packages/pandas/core/reshape/encoding.py\", line 211, in check_len\n    raise ValueError(len_"
+}

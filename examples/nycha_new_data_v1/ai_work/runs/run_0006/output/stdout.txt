@@ -1,0 +1,38 @@
+[
+  {
+    "estimate": 5.387195127314814,
+    "standard_error": 0.1394321297604236,
+    "p_value": 2.1086659557930213e-57,
+    "n_analytic": 90,
+    "confidence_interval": [
+      5.110146455454056,
+      5.664243799175572
+    ],
+    "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:          avg_daily_kwh   R-squared:                       0.000\nModel:                            OLS   Adj. R-squared:                  0.000\nMethod:                 Least Squares   F-statistic:                       nan\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):                nan\nTime:                        03:05:40   Log-Likelihood:                -152.38\nNo. Observations:                  90   AIC:                             306.8\nDf Residuals:                      89   BIC:                             309.3\nDf Model:                           0                                         \nCovariance Type:            nonrobust                                         \n===================================================================================\n                      coef    std err          t      P>|t|      [0.025      0.975]\n-----------------------------------------------------------------------------------\ntreatment_dummy     5.3872      0.139     38.637      0.000       5.110       5.664\n==============================================================================\nOmnibus:                        5.467   Durbin-Watson:                   2.196\nProb(Omnibus):                  0.065   Jarque-Bera (JB):                5.501\nSkew:                           0.572   Prob(JB):                       0.0639\nKurtosis:                       2.601   Cond. No.                         1.00\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.",
+    "estimand": "Average daily energy use difference in one_week",
+    "decision_notes": [
+      "Analyzing 90 apartments",
+      "Using OLS regression with treatment effect as predictor",
+      "Period: one_week"
+    ],
+    "outcome": "avg_daily_kwh"
+  },
+  {
+    "estimate": 13.49196798611111,
+    "standard_error": 0.3498832393139402,
+    "p_value": 2.484536933941298e-57,
+    "n_analytic": 90,
+    "confidence_interval": [
+      12.796757442280052,
+      14.187178529942168
+    ],
+    "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:          avg_daily_kwh   R-squared:                       0.000\nModel:                            OLS   Adj. R-squared:                  0.000\nMethod:                 Least Squares   F-statistic:                       nan\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):                nan\nTime:                        03:05:40   Log-Likelihood:                -235.18\nNo. Observations:                  90   AIC:                             472.4\nDf Residuals:                      89   BIC:                             474.9\nDf Model:                           0                                         \nCovariance Type:            nonrobust                                         \n===================================================================================\n                      coef    std err          t      P>|t|      [0.025      0.975]\n-----------------------------------------------------------------------------------\ntreatment_dummy    13.4920      0.350     38.561      0.000      12.797      14.187\n==============================================================================\nOmnibus:                        5.666   Durbin-Watson:                   2.187\nProb(Omnibus):                  0.059   Jarque-Bera (JB):                5.408\nSkew:                           0.542   Prob(JB):                       0.0669\nKurtosis:                       2.485   Cond. No.                         1.00\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.",
+    "estimand": "Average daily energy use difference in eight_week",
+    "decision_notes": [
+      "Analyzing 90 apartments",
+      "Using OLS regression with treatment effect as predictor",
+      "Period: eight_week"
+    ],
+    "outcome": "avg_daily_kwh"
+  }
+]

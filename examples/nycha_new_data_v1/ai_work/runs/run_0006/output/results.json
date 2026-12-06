@@ -1,12 +1,57 @@
 {
   "schema_version": "1.0",
-  "run_id": "run_0006",
-  "validation_status": "failed_execution",
-  "primary_results": [],
-  "conclusion_classification": "null",
-  "execution_time_seconds": 0.0,
-  "llm_calls": 0,
-  "llm_tokens": 0,
-  "llm_cost": 0.0,
-  "error": "Multiple plan files found: [PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.docx'), PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.pdf')]. Expected exactly one."
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "avg_daily_kwh",
+      "estimate": 5.387195,
+      "standard_error": 0.139432,
+      "confidence_interval": [
+        5.110146,
+        5.664244
+      ],
+      "p_value": 0.0,
+      "n": 90,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 90,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Analyzing 90 apartments",
+        "Using OLS regression with treatment effect as predictor",
+        "Period: one_week"
+      ],
+      "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:          avg_daily_kwh   R-squared:                       0.000\nModel:                            OLS   Adj. R-squared:                  0.000\nMethod:                 Least Squares   F-statistic:                       nan\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):                nan\nTime:                        03:05:40   Log-Likelihood:                -152.38\nNo. Observations:                  90   AIC:                             306.8\nDf Residuals:                      89   BIC:                             309.3\nDf Model:                           0                                         \nCovariance Type:            nonrobust                                         \n===================================================================================\n                      coef    std err          t      P>|t|      [0.025      0.975]\n-----------------------------------------------------------------------------------\ntreatment_dummy     5.3872      0.139     38.637      0.000       5.110       5.664\n==============================================================================\nOmnibus:                        5.467   Durbin-Watson:                   2.196\nProb(Omnibus):                  0.065   Jarque-Bera (JB):                5.501\nSkew:                           0.572   Prob(JB):                       0.0639\nKurtosis:                       2.601   Cond. No.                         1.00\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.",
+      "estimand": "Average daily energy use difference in one_week"
+    },
+    {
+      "outcome": "avg_daily_kwh",
+      "estimate": 13.491968,
+      "standard_error": 0.349883,
+      "confidence_interval": [
+        12.796757,
+        14.187179
+      ],
+      "p_value": 0.0,
+      "n": 90,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 90,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Analyzing 90 apartments",
+        "Using OLS regression with treatment effect as predictor",
+        "Period: eight_week"
+      ],
+      "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:          avg_daily_kwh   R-squared:                       0.000\nModel:                            OLS   Adj. R-squared:                  0.000\nMethod:                 Least Squares   F-statistic:                       nan\nDate:                Sun, 06 Dec 2026   Prob (F-statistic):                nan\nTime:                        03:05:40   Log-Likelihood:                -235.18\nNo. Observations:                  90   AIC:                             472.4\nDf Residuals:                      89   BIC:                             474.9\nDf Model:                           0                                         \nCovariance Type:            nonrobust                                         \n===================================================================================\n                      coef    std err          t      P>|t|      [0.025      0.975]\n-----------------------------------------------------------------------------------\ntreatment_dummy    13.4920      0.350     38.561      0.000      12.797      14.187\n==============================================================================\nOmnibus:                        5.666   Durbin-Watson:                   2.187\nProb(Omnibus):                  0.059   Jarque-Bera (JB):                5.408\nSkew:                           0.542   Prob(JB):                       0.0669\nKurtosis:                       2.485   Cond. No.                         1.00\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.",
+      "estimand": "Average daily energy use difference in eight_week"
+    }
+  ],
+  "conclusion_classification": "positive_statistically_significant",
+  "execution_time_seconds": 24.154,
+  "llm_calls": 1,
+  "llm_tokens": 2726,
+  "llm_cost": 0.001364,
+  "error": null
 }

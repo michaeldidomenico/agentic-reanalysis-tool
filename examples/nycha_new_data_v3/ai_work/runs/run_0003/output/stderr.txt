@@ -1,0 +1,1 @@
+<string>:9: DtypeWarning: Columns (2: bedrooms) have mixed types. Specify dtype option on import or set low_memory=False.

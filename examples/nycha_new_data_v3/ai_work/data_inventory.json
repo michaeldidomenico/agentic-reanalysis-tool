@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0",
+  "inventory_id": "raw_data",
+  "source_dirs": {
+    "raw_data": "/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/raw_data",
+    "metadata": "/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/metadata"
+  },
+  "files": [
+    {
+      "path": "nycha_energy.csv",
+      "format": "csv",
+      "n_rows": 3673824,
+      "n_columns": 7,
+      "columns": [
+        {
+          "name": "apartment_id",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 497,
+          "role_candidates": [
+            "id"
+          ]
+        },
+        {
+          "name": "development",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 7,
+          "role_candidates": [
+            "covariate"
+          ]
+        },
+        {
+          "name": "bedrooms",
+          "type": "string",
+          "missing_rate": 0.0,
+          "unique_values": 8,
+          "role_candidates": [
+            "covariate"
+          ]
+        },
+        {
+          "name": "treatment",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 2,
+          "role_candidates": [
+            "treatment"
+          ]
+        },
+        {
+          "name": "reading_datetime",
+          "type": "string",
+          "missing_rate": 0.0,
+          "unique_values": 7392,
+          "role_candidates": [
+            "time"
+          ]
+        },
+        {
+          "name": "cumulative_kwh",
+          "type": "float",
+          "missing_rate": 0.0,
+          "unique_values": 3188772,
+          "role_candidates": [
+            "outcome"
+          ]
+        },
+        {
+          "name": "is_valid",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 2,
+          "role_candidates": [
+            "id"
+          ]
+        }
+      ],
+      "sheets": [],
+      "duplicate_records": 0,
+      "warnings": []
+    }
+  ],
+  "derived_insights": {
+    "candidate_id_variables": [
+      "apartment_id",
+      "is_valid"
+    ],
+    "candidate_treatment_variables": [
+      "treatment"
+    ],
+    "candidate_outcome_variables": [
+      "cumulative_kwh"
+    ],
+    "candidate_cluster_variables": [],
+    "date_like_variables": [
+      "reading_datetime"
+    ]
+  }
+}

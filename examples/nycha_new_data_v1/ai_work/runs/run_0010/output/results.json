@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
-  "run_id": "run_0010",
+  "run_id": "runs",
   "validation_status": "failed_execution",
   "primary_results": [],
   "conclusion_classification": "null",
-  "execution_time_seconds": 0.0,
-  "llm_calls": 0,
-  "llm_tokens": 0,
-  "llm_cost": 0.0,
-  "error": "Multiple plan files found: [PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.docx'), PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.pdf')]. Expected exactly one."
+  "execution_time_seconds": 35.682,
+  "llm_calls": 2,
+  "llm_tokens": 7341,
+  "llm_cost": 0.003589,
+  "error": "Code execution failed: Traceback (most recent call last):\n  File \"<string>\", line 129, in <module>\n    one_week_results = run_regression(\n        avg_daily_energy,\n    ...<3 lines>...\n        ['development', 'bedrooms']\n    )\n  File \"<string>\", line 88, in run_regression\n    model = OLS(y, X).fit(cov_type='HC1')\n            ~~~^^^^^^\n  File \"/home/vscode/.local/lib/python3.14/site-packages/statsmodels/regression/linear_model.py\", line 1040, in __init__\n    super().__init__(endog, exog, missing=missing, hasconst=hascon"
 }

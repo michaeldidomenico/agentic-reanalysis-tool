@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "failed_execution",
+  "primary_results": [],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 55.043,
+  "llm_calls": 2,
+  "llm_tokens": 15554,
+  "llm_cost": 0.006051,
+  "error": "Code execution failed: <string>:9: DtypeWarning: Columns (2: bedrooms) have mixed types. Specify dtype option on import or set low_memory=False.\nTraceback (most recent call last):\n  File \"<string>\", line 103, in <module>\n    merged_df = pd.merge(merged_df,\n                         df[['apartment_id', 'development']].drop_duplicates(),\n                         left_index=True, right_on='apartment_id', how='left')\n  File \"/home/vscode/.local/lib/python3.14/site-packages/pandas/core/reshape/merge.py\", line 405, in merge\n"
+}

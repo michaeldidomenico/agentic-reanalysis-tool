@@ -132,6 +132,10 @@ The data is available at: {data_path}
 ## Task
 Fix the code. Keep the analysis faithful to the plan extraction.
 {simplify_instruction}
+## Critical instructions
+- If the error message contains "Invalid outcome column(s)", rename the invented column names to exactly match the valid columns listed in the error message. Do not invent alternative names.
+- If the error message contains "Post-execution sanity check failed", fix the specific missing or invalid field mentioned.
+- Do NOT change the analysis design, drop covariates, or simplify the model unless the simplify flag is set.
 ## Constraints
 - Do NOT use these operations: exec, eval, __import__, subprocess, os.system, socket, compile, open() (file I/O), network calls
 - Import every module you use

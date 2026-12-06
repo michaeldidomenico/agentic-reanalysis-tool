@@ -1,12 +1,59 @@
 {
   "schema_version": "1.0",
-  "run_id": "run_0007",
-  "validation_status": "failed_execution",
-  "primary_results": [],
-  "conclusion_classification": "null",
-  "execution_time_seconds": 0.0,
-  "llm_calls": 0,
-  "llm_tokens": 0,
-  "llm_cost": 0.0,
-  "error": "Multiple plan files found: [PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.docx'), PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.pdf')]. Expected exactly one."
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "daily_kwh",
+      "estimate": 7.953798,
+      "standard_error": 0.206589,
+      "confidence_interval": [
+        7.548891,
+        8.358705
+      ],
+      "p_value": 0.0,
+      "n": 90,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 90,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used HC1 robust standard errors",
+        "Excluded units with missing treatment info",
+        "Excluded control units for one-week analysis",
+        "Excluded units with >75% missing data in first week"
+      ],
+      "model_summary": "OLS Regression: y ~ treatment",
+      "estimand": "One-week energy reduction"
+    },
+    {
+      "outcome": "daily_kwh",
+      "estimate": 7.94108,
+      "standard_error": 0.20636,
+      "confidence_interval": [
+        7.536621,
+        8.345539
+      ],
+      "p_value": 0.0,
+      "n": 90,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 90,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used HC1 robust standard errors",
+        "Excluded units with missing treatment info",
+        "Excluded control units for eight-week analysis",
+        "Excluded units with >2 missing weeks out of 8"
+      ],
+      "model_summary": "OLS Regression: y ~ treatment",
+      "estimand": "Eight-week energy reduction"
+    }
+  ],
+  "conclusion_classification": "positive_statistically_significant",
+  "execution_time_seconds": 44.14,
+  "llm_calls": 2,
+  "llm_tokens": 9014,
+  "llm_cost": 0.0047,
+  "error": null
 }

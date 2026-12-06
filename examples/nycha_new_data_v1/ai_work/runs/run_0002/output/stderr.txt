@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "<string>", line 142, in <module>
+    results_one_week = run_regression(one_week_clean, 'avg_energy_use')
+  File "<string>", line 91, in run_regression
+    raise ValueError("Not enough data points for regression")
+ValueError: Not enough data points for regression

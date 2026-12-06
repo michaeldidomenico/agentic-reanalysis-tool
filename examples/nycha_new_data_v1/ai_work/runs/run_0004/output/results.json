@@ -1,12 +1,57 @@
 {
   "schema_version": "1.0",
-  "run_id": "run_0004",
-  "validation_status": "failed_execution",
-  "primary_results": [],
-  "conclusion_classification": "null",
-  "execution_time_seconds": 0.0,
-  "llm_calls": 0,
-  "llm_tokens": 0,
-  "llm_cost": 0.0,
-  "error": "Multiple plan files found: [PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.docx'), PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.pdf')]. Expected exactly one."
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "avg_daily_kwh_one_week",
+      "estimate": 16.213555,
+      "standard_error": 0.420206,
+      "confidence_interval": [
+        15.389966,
+        17.037144
+      ],
+      "p_value": 0.0,
+      "n": 90,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 90,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Analysis based on 90 observations",
+        "Used HC0 robust standard errors",
+        "Model includes intercept term"
+      ],
+      "model_summary": "OLS Regression Results\nDependent Variable: avg_daily_kwh_one_week\nTreatment Variable: treatment\nN: 90",
+      "estimand": "One-week energy reduction effect"
+    },
+    {
+      "outcome": "avg_daily_kwh_eight_week",
+      "estimate": 15.926359,
+      "standard_error": 0.411741,
+      "confidence_interval": [
+        15.119362,
+        16.733356
+      ],
+      "p_value": 0.0,
+      "n": 90,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 90,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Analysis based on 90 observations",
+        "Used HC0 robust standard errors",
+        "Model includes intercept term"
+      ],
+      "model_summary": "OLS Regression Results\nDependent Variable: avg_daily_kwh_eight_week\nTreatment Variable: treatment\nN: 90",
+      "estimand": "Eight-week energy reduction effect"
+    }
+  ],
+  "conclusion_classification": "positive_statistically_significant",
+  "execution_time_seconds": 32.221,
+  "llm_calls": 2,
+  "llm_tokens": 7295,
+  "llm_cost": 0.003305,
+  "error": null
 }

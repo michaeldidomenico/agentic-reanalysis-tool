@@ -1,0 +1,23 @@
+<string>:9: DtypeWarning: Columns (2: bedrooms) have mixed types. Specify dtype option on import or set low_memory=False.
+Traceback (most recent call last):
+  File "<string>", line 103, in <module>
+    merged_df = pd.merge(merged_df,
+                         df[['apartment_id', 'development']].drop_duplicates(),
+                         left_index=True, right_on='apartment_id', how='left')
+  File "/home/vscode/.local/lib/python3.14/site-packages/pandas/core/reshape/merge.py", line 405, in merge
+    return op.get_result()
+           ~~~~~~~~~~~~~^^
+  File "/home/vscode/.local/lib/python3.14/site-packages/pandas/core/reshape/merge.py", line 1139, in get_result
+    result = self._reindex_and_concat(join_index, left_indexer, right_indexer)
+  File "/home/vscode/.local/lib/python3.14/site-packages/pandas/core/reshape/merge.py", line 1090, in _reindex_and_concat
+    llabels, rlabels = _items_overlap_with_suffix(
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.left._info_axis, self.right._info_axis, self.suffixes
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/vscode/.local/lib/python3.14/site-packages/pandas/core/reshape/merge.py", line 3386, in _items_overlap_with_suffix
+    raise MergeError(
+    ...<2 lines>...
+    )
+pandas.errors.MergeError: Passing 'suffixes' which cause duplicate columns {'apartment_id_y', 'apartment_id_x'} is not allowed.

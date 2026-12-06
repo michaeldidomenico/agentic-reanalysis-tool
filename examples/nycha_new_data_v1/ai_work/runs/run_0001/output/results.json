@@ -1,12 +1,57 @@
 {
   "schema_version": "1.0",
-  "run_id": "run_0001",
-  "validation_status": "failed_execution",
-  "primary_results": [],
-  "conclusion_classification": "null",
-  "execution_time_seconds": 0.0,
-  "llm_calls": 0,
-  "llm_tokens": 0,
-  "llm_cost": 0.0,
-  "error": "Multiple plan files found: [PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.docx'), PosixPath('/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/nycha_attempt2/analysis_plan/1808-energy-use-feedback.pdf')]. Expected exactly one."
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "one_week_avg",
+      "estimate": 684.690313,
+      "standard_error": 17.594461,
+      "confidence_interval": [
+        650.205803,
+        719.174822
+      ],
+      "p_value": 0.0,
+      "n": 90,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 90,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Using OLS with HC0 robust standard errors for inference",
+        "Treatment variable coded as 1 for personalized letters, 0 for controls",
+        "Sample restricted to units with complete data for the relevant period"
+      ],
+      "model_summary": "OLS regression with HC0 robust standard errors\nR-squared: 0.0000\nN: 90",
+      "estimand": "Effect of one personalized letter on weekly energy use"
+    },
+    {
+      "outcome": "eight_week_avg",
+      "estimate": 684.690313,
+      "standard_error": 17.594461,
+      "confidence_interval": [
+        650.205803,
+        719.174822
+      ],
+      "p_value": 0.0,
+      "n": 90,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 90,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Using OLS with HC0 robust standard errors for inference",
+        "Treatment variable coded as 1 for personalized letters, 0 for controls",
+        "Sample restricted to units with complete data for the relevant period"
+      ],
+      "model_summary": "OLS regression with HC0 robust standard errors\nR-squared: 0.0000\nN: 90",
+      "estimand": "Effect of four personalized letters on eight-week energy use"
+    }
+  ],
+  "conclusion_classification": "positive_statistically_significant",
+  "execution_time_seconds": 36.064,
+  "llm_calls": 2,
+  "llm_tokens": 6817,
+  "llm_cost": 0.002659,
+  "error": null
 }

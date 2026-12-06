@@ -1,8 +1,10 @@
-"""Execute per-run agent loop: generate code, security scan, execute, debug, validate."""
+"""Execute per-run agent loop: generate code, security scan, sample, conformance, full run."""
 from __future__ import annotations
 
+import ast
 import json
 import math
+import re
 import subprocess
 import sys
 import time
@@ -12,9 +14,100 @@ from typing import Any
 from openai import OpenAI
 
 from reanalysis_tool.config import Config
+from reanalysis_tool.conformance import check_conformance
+from reanalysis_tool.data_inventory import inspect_data
 from reanalysis_tool.data_profiler import profile_data
+from reanalysis_tool.parquet_converter import convert_raw_dir
 from reanalysis_tool.prompts import code_generation_prompt, debug_fix_prompt
+from reanalysis_tool.sample_data import create_sample_data
 from reanalysis_tool.security_scanner import scan as security_scan
+
+
+def _extract_defined_names(code: str) -> set[str]:
+    """Extract variable and DataFrame column names defined in the generated code."""
+    defined: set[str] = set()
+
+    for m in re.finditer(r"\['([^']+)'\]\s*=", code):
+        defined.add(m.group(1))
+    for m in re.finditer(r'\["([^"]+)"\]\s*=', code):
+        defined.add(m.group(1))
+    for m in re.finditer(r"rename\(\s*columns\s*=\s*\{[^}]*['\"]([^'\"]+)['\"]", code):
+        defined.add(m.group(1))
+    for m in re.finditer(r"\.assign\(\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*=", code):
+        defined.add(m.group(1))
+    for m in re.finditer(r"\.columns\s*=\s*\[[^\]]*'([^']+)'", code):
+        defined.add(m.group(1))
+    for m in re.finditer(r'\.columns\s*=\s*\[[^\]]*"([^"]+)"', code):
+        defined.add(m.group(1))
+
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return defined
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    defined.add(target.id)
+                elif isinstance(target, ast.Subscript):
+                    if isinstance(target.slice, ast.Constant) and isinstance(target.slice.value, str):
+                        defined.add(target.slice.value)
+                    elif isinstance(target.slice, ast.Index) and isinstance(getattr(target.slice, 'value', None), ast.Constant):
+                        defined.add(target.slice.value.value)
+        elif isinstance(node, ast.AnnAssign):
+            if isinstance(node.target, ast.Name):
+                defined.add(node.target.id)
+        elif isinstance(node, ast.FunctionDef):
+            defined.add(node.name)
+        elif isinstance(node, ast.ClassDef):
+            defined.add(node.name)
+        elif isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                defined.add(alias.asname or alias.name.split(".")[0])
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                defined.add(alias.asname or alias.name.split(".")[0])
+        elif isinstance(node, ast.Call):
+            func = node.func
+            if isinstance(func, ast.Attribute) and func.attr == "rename":
+                for kw in node.keywords:
+                    if kw.arg == "columns" and isinstance(kw.value, ast.Dict):
+                        for val in kw.value.values:
+                            if isinstance(val, ast.Constant) and isinstance(val.value, str):
+                                defined.add(val.value)
+            elif isinstance(func, ast.Attribute) and func.attr == "assign":
+                for kw in node.keywords:
+                    if kw.arg:
+                        defined.add(kw.arg)
+
+    return defined
+
+
+def _strip_json_output(code_text: str) -> str:
+    """Remove the JSON result block from generated code so outcome names
+    appearing only in the result dict don't self-validate."""
+    lines = code_text.splitlines()
+    stripped = []
+    skip_json_literal = False
+    for line in lines:
+        stripped_line = line.strip()
+        if stripped_line.startswith("results = [") or stripped_line.startswith("result = {"):
+            next_idx = None
+            for i, l in enumerate(lines):
+                if l.strip():
+                    next_idx = i
+                    break
+            if next_idx is not None and lines[next_idx].strip().startswith("{"):
+                skip_json_literal = True
+        if skip_json_literal:
+            if stripped_line == "]":
+                skip_json_literal = False
+            continue
+        if stripped_line.startswith("print(json.dumps("):
+            continue
+        stripped.append(line)
+    return "\n".join(stripped)
 
 
 def execute_run(
@@ -25,49 +118,88 @@ def execute_run(
     archetype_id: str,
     code_model: str | None = None,
 ) -> dict[str, Any]:
-    """Run the per-run agent loop.
-
-    Returns a results dict compatible with results.json schema.
-    """
+    """Run the per-run agent loop with sample-then-full execution and plan conformance."""
     start = time.time()
     effective_model = code_model or config.llm.code_model
     debug_retries = config.execution.debug_retries
     timeout = config.execution.timeout_seconds
+    MAX_ATTEMPTS = 5
 
-    # Generate data profile
-    data_profile = profile_data(config, data_inventory)
+    # Convert raw data to Parquet for efficient run-time access
+    raw_dir = Path(config.input.raw_data_dir)
+    cache_dir = raw_dir / ".parquet_cache"
+    parquet_map = convert_raw_dir(raw_dir, cache_dir, force=False)
 
     # Find data file path
-    data_files = [f for f in (workspace / "input").rglob("*") if f.is_file() and f.suffix.lower() in {".csv", ".xlsx", ".xls", ".parquet"}]
+    data_files = [f for f in (workspace / "input").rglob("*") if f.is_file() and f.suffix.lower() in {".csv", ".tsv", ".tab", ".txt", ".xlsx", ".xls", ".parquet"}]
     if not data_files:
         return _error_result(workspace, "No data file found in workspace input.", start)
 
-    data_path = data_files[0]
+    preferred = None
+    for f in data_files:
+        if f.suffix.lower() in {".parquet", ".pq"}:
+            preferred = f
+            break
+    if preferred is None:
+        f = data_files[0]
+        if f.name in parquet_map:
+            preferred = Path(parquet_map[f.name])
+        else:
+            preferred = f
+    data_path = preferred
 
-    # Write data profile to workspace
+    # Create sample data for smoke testing
+    sample_path = data_path.parent / f"{data_path.stem}_sample{data_path.suffix}"
+    create_sample_data(data_path, sample_path, n_rows=1000)
+
+    # Generate data profile from the preferred data path
+    try:
+        if data_path.suffix.lower() in {".parquet", ".pq"}:
+            profile_df = pd.read_parquet(data_path)
+        else:
+            profile_df = pd.read_csv(data_path, low_memory=False)
+        file_format = data_path.suffix.lower().lstrip(".")
+    except Exception:
+        profile_df = None
+        file_format = "csv"
+
+    temp_inventory = dict(data_inventory)
+    if profile_df is not None:
+        cols = []
+        for col in profile_df.columns:
+            series = profile_df[col]
+            missing_rate = float(series.isna().mean())
+            cols.append({
+                "name": str(col),
+                "type": "float" if pd.api.types.is_numeric_dtype(series) else "string",
+                "missing_rate": round(missing_rate, 4),
+                "unique_values": int(series.nunique()),
+                "role_candidates": [],
+            })
+        if temp_inventory.get("files"):
+            temp_inventory["files"][0]["columns"] = cols
+            temp_inventory["files"][0]["format"] = file_format
+            temp_inventory["files"][0]["n_rows"] = len(profile_df)
+            temp_inventory["files"][0]["n_columns"] = len(profile_df.columns)
+
+    data_profile = profile_data(config, temp_inventory)
+
     profile_path = workspace / "work" / "data_profile.md"
     profile_path.write_text(data_profile, encoding="utf-8")
 
-    # Agent loop
-    llm_calls = 0
-    total_tokens = 0
-    total_cost = 0.0
-    last_error = "No attempt made."
-
-    # Step 1: Code generation
+    # Step 1: Initial code generation
     code_str, usage = _generate_code(
         config, workspace, plan_extraction, data_inventory, data_profile,
         data_path, archetype_id, effective_model,
     )
-    llm_calls += 1
-    total_tokens += usage.get("total_tokens", 0)
-    total_cost += usage.get("cost", 0.0)
+    llm_calls = 1
+    total_tokens = usage.get("total_tokens", 0)
+    total_cost = usage.get("cost", 0.0)
 
-    # Write generated code
     code_path = workspace / "work" / "analysis.py"
     code_path.write_text(code_str, encoding="utf-8")
 
-    # Step 2: Security scan
+    # Security scan after generation
     if config.execution.security_scan:
         sec_issues = security_scan(code_str)
         if sec_issues:
@@ -75,158 +207,205 @@ def execute_run(
             _write_artifacts(workspace, code_str, "", error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "rejected")
             return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "rejected")
 
-    # Step 3: Execute
-    results, error = _execute_code(code_str, data_path, workspace, timeout)
-    if error:
-        last_error = error
-
-    # Track 1: Debug retry for execution failures only (retry 1)
-    if results is None and debug_retries >= 1:
-        fix_code, fix_usage = _debug_fix(
-            config, workspace, plan_extraction, data_inventory, data_profile,
-            data_path, code_str, last_error, archetype_id, effective_model,
-            simplify=False,
-        )
-        llm_calls += 1
-        total_tokens += fix_usage.get("total_tokens", 0)
-        total_cost += fix_usage.get("cost", 0.0)
-
-        code_str = fix_code
-        code_path.write_text(code_str, encoding="utf-8")
-
-        # Security scan
-        if config.execution.security_scan:
-            sec_issues = security_scan(code_str)
-            if sec_issues:
-                last_error = f"Security scan failed after debug: {'; '.join(sec_issues)}"
-            else:
-                results, error = _execute_code(code_str, data_path, workspace, timeout)
-                if error:
-                    last_error = error
-
-    # Step 5: Validate results
+    # Main loop: up to MAX_ATTEMPTS attempts to get sample-pass + conformance + full-pass
+    last_error = "No attempt made."
+    results = None
     validation_error = None
-    if results is not None:
+    final_code = code_str
+
+    for attempt in range(MAX_ATTEMPTS):
+        # Stage A: execute on sample data
+        sample_code = code_str.replace(str(data_path), str(sample_path))
+        sample_results, sample_error = _execute_code(sample_code, sample_path, workspace, timeout)
+        if sample_error:
+            last_error = f"Sample execution failed: {sample_error}"
+            if attempt < MAX_ATTEMPTS - 1:
+                fix_code, fix_usage = _debug_fix(
+                    config, workspace, plan_extraction, data_inventory, data_profile,
+                    data_path, code_str, last_error, archetype_id, effective_model,
+                    simplify=False,
+                )
+                llm_calls += 1
+                total_tokens += fix_usage.get("total_tokens", 0)
+                total_cost += fix_usage.get("cost", 0.0)
+                code_str = fix_code
+                code_path.write_text(code_str, encoding="utf-8")
+                if config.execution.security_scan:
+                    sec_issues = security_scan(code_str)
+                    if sec_issues:
+                        last_error = f"Security scan failed after sample debug: {'; '.join(sec_issues)}"
+                        break
+                continue
+            else:
+                break
+
+        # Stage B: conformance check against analysis plan
+        conforms, conformance_feedback = check_conformance(
+            config, workspace, plan_extraction, data_inventory, data_profile,
+            str(data_path), code_str, archetype_id, effective_model,
+        )
+        if not conforms:
+            last_error = f"Plan conformance check failed: {conformance_feedback}"
+            if attempt < MAX_ATTEMPTS - 1:
+                fix_code, fix_usage = _debug_fix(
+                    config, workspace, plan_extraction, data_inventory, data_profile,
+                    data_path, code_str, last_error, archetype_id, effective_model,
+                    simplify=False,
+                )
+                llm_calls += 1
+                total_tokens += fix_usage.get("total_tokens", 0)
+                total_cost += fix_usage.get("cost", 0.0)
+                code_str = fix_code
+                code_path.write_text(code_str, encoding="utf-8")
+                if config.execution.security_scan:
+                    sec_issues = security_scan(code_str)
+                    if sec_issues:
+                        last_error = f"Security scan failed after conformance debug: {'; '.join(sec_issues)}"
+                        break
+                continue
+            else:
+                break
+
+        # Stage C: execute on full data
+        results, error = _execute_code(code_str, data_path, workspace, timeout)
+        if error:
+            last_error = error
+            if attempt < MAX_ATTEMPTS - 1:
+                fix_code, fix_usage = _debug_fix(
+                    config, workspace, plan_extraction, data_inventory, data_profile,
+                    data_path, code_str, last_error, archetype_id, effective_model,
+                    simplify=False,
+                )
+                llm_calls += 1
+                total_tokens += fix_usage.get("total_tokens", 0)
+                total_cost += fix_usage.get("cost", 0.0)
+                code_str = fix_code
+                code_path.write_text(code_str, encoding="utf-8")
+                if config.execution.security_scan:
+                    sec_issues = security_scan(code_str)
+                    if sec_issues:
+                        last_error = f"Security scan failed after full-data debug: {'; '.join(sec_issues)}"
+                        results = None
+                        break
+                continue
+            else:
+                break
+
+        # Stage D: validate results
+        validation_error = None
         sanity = _sanity_check_results(results)
         if not sanity["passed"]:
             validation_error = f"Post-execution sanity check failed: {sanity['reason']}"
         else:
-            valid_columns = _get_valid_columns(data_inventory)
-            invalid_outcomes = []
+            code_text = code_str or ""
+            analysis_code = _strip_json_output(code_text)
+            defined_names = _extract_defined_names(code_text)
+            decisions_text = ""
+            decisions_path = workspace / "work" / "DECISIONS.md"
+            if decisions_path.exists():
+                decisions_text = decisions_path.read_text(encoding="utf-8")
+            context = analysis_code + "\n" + decisions_text + "\n" + "\n".join(sorted(defined_names))
+            ungrounded_outcomes = []
             for res in results:
                 outcome = res.get("outcome")
-                if outcome and outcome not in valid_columns:
-                    invalid_outcomes.append(outcome)
-            if invalid_outcomes:
-                validation_error = f"Invalid outcome column(s): {', '.join(invalid_outcomes)}. Valid columns: {', '.join(sorted(valid_columns))}"
+                if outcome and outcome not in context:
+                    ungrounded_outcomes.append(outcome)
+            if ungrounded_outcomes:
+                validation_error = (
+                    f"Ungrounded outcome name(s): {', '.join(ungrounded_outcomes)}. "
+                    "Outcome names must appear in the analysis code or DECISIONS.md."
+                )
 
-    # Track 2: Debug retry for validation failures (retry 2)
-    if validation_error and debug_retries >= 2:
-        fix_code, fix_usage = _debug_fix(
-            config, workspace, plan_extraction, data_inventory, data_profile,
-            data_path, code_str, validation_error, archetype_id, effective_model,
-            simplify=False,
-        )
-        llm_calls += 1
-        total_tokens += fix_usage.get("total_tokens", 0)
-        total_cost += fix_usage.get("cost", 0.0)
-
-        code_str = fix_code
-        code_path.write_text(code_str, encoding="utf-8")
-
-        # Security scan
-        if config.execution.security_scan:
-            sec_issues = security_scan(code_str)
-            if sec_issues:
-                validation_error = f"Security scan failed after validation debug: {'; '.join(sec_issues)}"
-                results = None
+        if validation_error:
+            last_error = validation_error
+            if attempt < MAX_ATTEMPTS - 1:
+                fix_code, fix_usage = _debug_fix(
+                    config, workspace, plan_extraction, data_inventory, data_profile,
+                    data_path, code_str, last_error, archetype_id, effective_model,
+                    simplify=False,
+                )
+                llm_calls += 1
+                total_tokens += fix_usage.get("total_tokens", 0)
+                total_cost += fix_usage.get("cost", 0.0)
+                code_str = fix_code
+                code_path.write_text(code_str, encoding="utf-8")
+                if config.execution.security_scan:
+                    sec_issues = security_scan(code_str)
+                    if sec_issues:
+                        last_error = f"Security scan failed after validation debug: {'; '.join(sec_issues)}"
+                        results = None
+                        break
+                continue
             else:
-                results, error = _execute_code(code_str, data_path, workspace, timeout)
-                if error:
-                    validation_error = error
-                    results = None
-                else:
-                    # Re-validate
-                    sanity = _sanity_check_results(results)
-                    if not sanity["passed"]:
-                        validation_error = f"Post-execution sanity check failed after retry: {sanity['reason']}"
-                    else:
-                        valid_columns = _get_valid_columns(data_inventory)
-                        invalid_outcomes = []
-                        for res in results:
-                            outcome = res.get("outcome")
-                            if outcome and outcome not in valid_columns:
-                                invalid_outcomes.append(outcome)
-                        if invalid_outcomes:
-                            validation_error = f"Invalid outcome column(s) after retry: {', '.join(invalid_outcomes)}. Valid columns: {', '.join(sorted(valid_columns))}"
-                        else:
-                            validation_error = None
+                break
 
-    # Final rejection
-    if results is None or validation_error:
-        error_msg = validation_error or last_error or "Unknown error"
-        _write_artifacts(workspace, code_str, "", error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "failed_execution")
-        return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "failed_execution")
+        # Success: sample passed, conforms, full run passed, validation passed
+        final_code = code_str
+        break
 
-    # Extract and write DECISIONS.md
-    all_decision_notes = []
-    for res in results:
-        all_decision_notes.extend(res.get("decision_notes", []))
-    decisions_md = "\n".join(all_decision_notes) if all_decision_notes else ""
-    (workspace / "work" / "DECISIONS.md").write_text(decisions_md, encoding="utf-8")
+    # Finalize
+    if results is not None and validation_error is None:
+        all_decision_notes = []
+        for res in results:
+            all_decision_notes.extend(res.get("decision_notes", []))
+        decisions_md = "\n".join(all_decision_notes) if all_decision_notes else ""
+        (workspace / "work" / "DECISIONS.md").write_text(decisions_md, encoding="utf-8")
 
-    # Step 6: Write final artifacts
-    _write_artifacts(workspace, code_str, json.dumps(results, indent=2), "", start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "accepted")
+        _write_artifacts(workspace, final_code, json.dumps(results, indent=2), "", start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "accepted")
 
-    def _safe_float(val, default):
-        if val is None:
-            return default
-        try:
-            fval = float(val)
-            if math.isnan(fval) or math.isinf(fval):
+        def _safe_float(val, default):
+            if val is None:
                 return default
-            return round(fval, 6)
-        except (TypeError, ValueError):
-            return default
+            try:
+                fval = float(val)
+                if math.isnan(fval) or math.isfinite(fval) is False:
+                    return default
+                return round(fval, 6)
+            except (TypeError, ValueError):
+                return default
 
-    elapsed = round(time.time() - start, 3)
-    primary_results = []
-    for res in results:
-        ci = res.get("confidence_interval") or [0.0, 0.0]
-        if not isinstance(ci, (list, tuple)) or len(ci) < 2:
-            ci = [0.0, 0.0]
-        primary_results.append({
-            "outcome": str(res.get("outcome", "Unknown")),
-            "estimate": _safe_float(res.get("estimate"), 0.0),
-            "standard_error": _safe_float(res.get("standard_error"), 0.0),
-            "confidence_interval": [_safe_float(ci[0], 0.0), _safe_float(ci[1], 0.0)],
-            "p_value": _safe_float(res.get("p_value"), 1.0),
-            "n": int(res.get("n_analytic") or 0),
-            "n_excluded": 0,
-            "n_missing_dropped": 0,
-            "n_analytic": int(res.get("n_analytic") or 0),
-            "applied_exclusions": [],
-            "decision_notes": res.get("decision_notes", []),
-            "model_summary": str(res.get("model_summary", "")),
-            "estimand": str(res.get("estimand", "")),
-        })
+        elapsed = round(time.time() - start, 3)
+        primary_results = []
+        for res in results:
+            ci = res.get("confidence_interval") or [0.0, 0.0]
+            if not isinstance(ci, (list, tuple)) or len(ci) < 2:
+                ci = [0.0, 0.0]
+            primary_results.append({
+                "outcome": str(res.get("outcome", "Unknown")),
+                "estimate": _safe_float(res.get("estimate"), 0.0),
+                "standard_error": _safe_float(res.get("standard_error"), 0.0),
+                "confidence_interval": [_safe_float(ci[0], 0.0), _safe_float(ci[1], 0.0)],
+                "p_value": _safe_float(res.get("p_value"), 1.0),
+                "n": int(res.get("n_analytic") or 0),
+                "n_excluded": 0,
+                "n_missing_dropped": 0,
+                "n_analytic": int(res.get("n_analytic") or 0),
+                "applied_exclusions": [],
+                "decision_notes": res.get("decision_notes", []),
+                "model_summary": str(res.get("model_summary", "")),
+                "estimand": str(res.get("estimand", "")),
+            })
 
-    # Classify based on the first result for backward compatibility
-    first = results[0] if results else {}
-    return {
-        "schema_version": "1.0",
-        "run_id": workspace.parent.name,
-        "validation_status": "accepted",
-        "primary_results": primary_results,
-        "conclusion_classification": _classify(
-            first.get("p_value"), first.get("estimate"), first.get("standard_error")
-        ),
-        "execution_time_seconds": elapsed,
-        "llm_calls": llm_calls,
-        "llm_tokens": total_tokens,
-        "llm_cost": round(total_cost, 6),
-        "error": None,
-    }
+        first = results[0] if results else {}
+        return {
+            "schema_version": "1.0",
+            "run_id": workspace.parent.name,
+            "validation_status": "accepted",
+            "primary_results": primary_results,
+            "conclusion_classification": _classify(
+                first.get("p_value"), first.get("estimate"), first.get("standard_error")
+            ),
+            "execution_time_seconds": elapsed,
+            "llm_calls": llm_calls,
+            "llm_tokens": total_tokens,
+            "llm_cost": round(total_cost, 6),
+            "error": None,
+        }
+
+    # Failed after all attempts
+    error_msg = last_error or "Unknown error after max attempts"
+    _write_artifacts(workspace, final_code, "", error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "failed_execution")
+    return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "failed_execution")
 
 
 def _generate_code(
@@ -414,7 +593,6 @@ def _execute_code(
     except json.JSONDecodeError:
         return None, f"Code execution produced invalid JSON: {stdout[:200]}"
 
-    # Normalize single result object to list
     if isinstance(results, dict):
         results = [results]
     if not isinstance(results, list) or not results:
@@ -423,9 +601,7 @@ def _execute_code(
     return results, None
 
 
-
 def _get_valid_columns(data_inventory: dict[str, Any]) -> set[str]:
-    """Extract valid column names from data inventory."""
     columns = set()
     for file_info in data_inventory.get("files", []):
         for col in file_info.get("columns", []):
@@ -544,10 +720,8 @@ def _write_artifacts(
     output_dir = workspace / "output"
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    # Write generated code (already written during generation, but ensure it's there)
     (output_dir / "generated_code.py").write_text(code, encoding="utf-8")
 
-    # Write results or error
     if status == "accepted" and results_json:
         (output_dir / "results.json").write_text(results_json, encoding="utf-8")
     else:
@@ -562,7 +736,6 @@ def _write_artifacts(
         }
         (output_dir / "results.json").write_text(json.dumps(error_result, indent=2), encoding="utf-8")
 
-    # Write audit log
     audit = {
         "schema_version": "1.0",
         "run_id": workspace.parent.name,

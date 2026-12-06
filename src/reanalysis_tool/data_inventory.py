@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 from reanalysis_tool.config import Config
 
-_ALLOWED_EXTENSIONS = {".csv", ".xlsx", ".xls", ".parquet", ".delta"}
+_ALLOWED_EXTENSIONS = {".csv", ".xlsx", ".xls", ".parquet", ".delta", ".tsv", ".tab", ".txt"}
 
 
 class ColumnMetadata(BaseModel):
@@ -76,8 +76,15 @@ def _infer_type(series: pd.Series) -> str:
 def _read_file(path: Path) -> tuple[pd.DataFrame, str, list[str]]:
     ext = path.suffix.lower()
     if ext == ".csv":
-        df = pd.read_csv(path)
+        df = pd.read_csv(path, low_memory=False)
         return df, "csv", []
+    elif ext in {".tsv", ".tab", ".txt"}:
+        # Try tab-delimited first, fall back to comma
+        try:
+            df = pd.read_csv(path, sep="\t", low_memory=False)
+        except Exception:
+            df = pd.read_csv(path, low_memory=False)
+        return df, ext.lstrip("."), []
     elif ext in {".xlsx", ".xls"}:
         xl = pd.ExcelFile(path)
         sheet = xl.sheets[0]
