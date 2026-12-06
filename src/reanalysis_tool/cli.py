@@ -107,6 +107,7 @@ def run(config_path: str, n_runs: int | None, workers: int, code_model: str | No
     _extract_text(plan_files[0])
 
     effective_code_model = code_model or config.llm.code_model
+    effective_debug_model = config.llm.debug_model or effective_code_model
 
     def _execute_single(args: tuple[int, str]) -> None:
         i, archetype_id = args
@@ -130,6 +131,7 @@ def run(config_path: str, n_runs: int | None, workers: int, code_model: str | No
                 data_inventory=data_inventory,
                 archetype_id=archetype_id,
                 code_model=effective_code_model,
+                debug_model=effective_debug_model,
             )
         except Exception as exc:  # noqa: BLE001
             results = {

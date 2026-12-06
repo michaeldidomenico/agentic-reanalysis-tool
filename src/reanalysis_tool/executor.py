@@ -118,10 +118,12 @@ def execute_run(
     data_inventory: dict[str, Any],
     archetype_id: str,
     code_model: str | None = None,
+    debug_model: str | None = None,
 ) -> dict[str, Any]:
     """Run the per-run agent loop with sample-then-full execution and plan conformance."""
     start = time.time()
     effective_model = code_model or config.llm.code_model
+    effective_debug_model = debug_model or config.llm.debug_model or effective_model
     debug_retries = config.execution.debug_retries
     timeout = config.execution.timeout_seconds
     MAX_ATTEMPTS = 5
@@ -230,7 +232,7 @@ def execute_run(
             if attempt < MAX_ATTEMPTS - 1:
                 fix_code, fix_usage = _debug_fix(
                     config, workspace, plan_extraction, data_inventory, data_profile,
-                    data_path, code_str, last_error, archetype_id, effective_model,
+                    data_path, code_str, last_error, archetype_id, effective_debug_model,
                     simplify=False,
                 )
                 llm_calls += 1
@@ -255,7 +257,7 @@ def execute_run(
             if attempt < MAX_ATTEMPTS - 1:
                 fix_code, fix_usage = _debug_fix(
                     config, workspace, plan_extraction, data_inventory, data_profile,
-                    data_path, code_str, last_error, archetype_id, effective_model,
+                    data_path, code_str, last_error, archetype_id, effective_debug_model,
                     simplify=False,
                 )
                 llm_calls += 1
@@ -282,7 +284,7 @@ def execute_run(
             if attempt < MAX_ATTEMPTS - 1:
                 fix_code, fix_usage = _debug_fix(
                     config, workspace, plan_extraction, data_inventory, data_profile,
-                    data_path, code_str, last_error, archetype_id, effective_model,
+                    data_path, code_str, last_error, archetype_id, effective_debug_model,
                     simplify=False,
                 )
                 llm_calls += 1
@@ -306,7 +308,7 @@ def execute_run(
             if attempt < MAX_ATTEMPTS - 1:
                 fix_code, fix_usage = _debug_fix(
                     config, workspace, plan_extraction, data_inventory, data_profile,
-                    data_path, code_str, last_error, archetype_id, effective_model,
+                    data_path, code_str, last_error, archetype_id, effective_debug_model,
                     simplify=False,
                 )
                 llm_calls += 1
@@ -354,7 +356,7 @@ def execute_run(
             if attempt < MAX_ATTEMPTS - 1:
                 fix_code, fix_usage = _debug_fix(
                     config, workspace, plan_extraction, data_inventory, data_profile,
-                    data_path, code_str, last_error, archetype_id, effective_model,
+                    data_path, code_str, last_error, archetype_id, effective_debug_model,
                     simplify=False,
                 )
                 llm_calls += 1

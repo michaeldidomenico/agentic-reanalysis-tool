@@ -22,6 +22,7 @@ class LLMConfig(pydantic.BaseModel):
     provider: str
     plan_model: str
     code_model: str
+    debug_model: str | None = None
     temperature: float = 0.7
     max_tokens: int = 4096
     log_prompts: bool = True
