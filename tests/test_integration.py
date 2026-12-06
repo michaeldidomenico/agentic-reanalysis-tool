@@ -12,7 +12,7 @@ class TestIntegration:
     def test_demo_project_config_loads(self):
         config = load_config("examples/demo_project/config.yaml")
         assert config.project_name == "demo_project"
-        assert config.llm.plan_model == "openai/gpt-4o-mini"
+        assert config.llm.plan_model == "upstage/solar-mini-4-5"
         assert config.llm.code_model == "qwen/qwen3-coder-30b-a3b-instruct"
         assert config.execution.debug_retries == 2
 

@@ -290,7 +290,7 @@ researcher_simulation:
 
 llm:
   provider: "openrouter"
-  plan_model: "openai/gpt-4o-mini"
+  plan_model: "upstage/solar-mini-4-5"
   code_model: "qwen/qwen3-coder-30b-a3b-instruct"
   temperature: 0.7
   max_tokens: 4096
