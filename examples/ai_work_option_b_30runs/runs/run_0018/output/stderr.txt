@@ -1,0 +1,2 @@
+<string>:50: SingularMatrixWarning: The design matrix is rank-deficient. The model parameters are not uniquely determined.
+<string>:50: SingularMatrixWarning: The design matrix is rank-deficient. The model parameters are not uniquely determined.

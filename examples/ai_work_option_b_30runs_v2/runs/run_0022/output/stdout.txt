@@ -1,0 +1,38 @@
+[
+  {
+    "outcome": "avg_daily_energy",
+    "estimate": -0.023287358733649552,
+    "standard_error": 0.01735339483604508,
+    "p_value": 0.17961275877407157,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.05730001261229791,
+      0.010725295144998807
+    ],
+    "model_summary": "OLS with HC2 standard errors, 2981 observations",
+    "estimand": "Average daily energy use reduction in one week",
+    "decision_notes": [
+      "Estimand: Average daily energy use reduction in one week",
+      "Model includes treatment indicator, baseline kWh, and block fixed effects",
+      "Standard errors are heteroskedasticity-robust (HC2)"
+    ]
+  },
+  {
+    "outcome": "avg_daily_energy",
+    "estimate": -0.0019170204680567038,
+    "standard_error": 0.016282162103572695,
+    "p_value": 0.9062756815491062,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.033830058191059185,
+      0.02999601725494578
+    ],
+    "model_summary": "OLS with HC2 standard errors, 3029 observations",
+    "estimand": "Average daily energy use reduction in eight weeks",
+    "decision_notes": [
+      "Estimand: Average daily energy use reduction in eight weeks",
+      "Model includes treatment indicator, baseline kWh, and block fixed effects",
+      "Standard errors are heteroskedasticity-robust (HC2)"
+    ]
+  }
+]

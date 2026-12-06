@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "avg_daily_kwh",
+      "estimate": 0.046042,
+      "standard_error": 0.122443,
+      "confidence_interval": [
+        -0.193946,
+        0.286031
+      ],
+      "p_value": 0.706894,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Estimate represents average intent-to-treat effect of receiving energy feedback letter(s)",
+        "Model includes block fixed effects (development x bedroom size group)",
+        "Heteroskedasticity-robust standard errors (HC2) used"
+      ],
+      "model_summary": "OLS Regression Results: One-week energy use reduction",
+      "estimand": "One-week energy use reduction"
+    },
+    {
+      "outcome": "avg_daily_kwh",
+      "estimate": 0.093909,
+      "standard_error": 0.114649,
+      "confidence_interval": [
+        -0.130804,
+        0.318622
+      ],
+      "p_value": 0.412729,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Estimate represents average intent-to-treat effect of receiving energy feedback letter(s)",
+        "Model includes block fixed effects (development x bedroom size group)",
+        "Heteroskedasticity-robust standard errors (HC2) used"
+      ],
+      "model_summary": "OLS Regression Results: Eight-week energy use reduction",
+      "estimand": "Eight-week energy use reduction"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 53.326,
+  "llm_calls": 2,
+  "llm_tokens": 16740,
+  "llm_cost": 0.003717,
+  "error": null
+}

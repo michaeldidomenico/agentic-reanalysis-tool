@@ -1,0 +1,40 @@
+[
+  {
+    "outcome": "avg_daily_kwh_week1",
+    "estimate": -0.023287358733648608,
+    "standard_error": 0.01735339483604509,
+    "p_value": 0.17961275877408933,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.05730001261229698,
+      0.010725295144999765
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Dependent variable: avg_daily_kwh_week1. Estimand: Average daily energy use reduction in one week",
+    "estimand": "Average daily energy use reduction in one week",
+    "decision_notes": [
+      "Using HC2 robust standard errors",
+      "Sample size: 2981 observations",
+      "Estimand: Average daily energy use reduction in one week",
+      "Model includes baseline energy use and development by bedroom block fixed effects"
+    ]
+  },
+  {
+    "outcome": "avg_daily_kwh_week8",
+    "estimate": -0.00023962755850706868,
+    "standard_error": 0.0020352702629465873,
+    "p_value": 0.9062756815491136,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.00422875727388238,
+      0.0037495021568682424
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Dependent variable: avg_daily_kwh_week8. Estimand: Average daily energy use reduction in eight weeks",
+    "estimand": "Average daily energy use reduction in eight weeks",
+    "decision_notes": [
+      "Using HC2 robust standard errors",
+      "Sample size: 3029 observations",
+      "Estimand: Average daily energy use reduction in eight weeks",
+      "Model includes baseline energy use and development by bedroom block fixed effects"
+    ]
+  }
+]

@@ -1,0 +1,40 @@
+[
+  {
+    "outcome": "avg_daily_week1",
+    "estimate": 0.006577474737671574,
+    "standard_error": 0.01749188061260708,
+    "p_value": 0.7068944711987473,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.027706611263038302,
+      0.04086156073838145
+    ],
+    "model_summary": "OLS regression with 2981 observations. Treatment coefficient: 0.0066 (SE: 0.0175)",
+    "estimand": "Average Intent-to-Treat Effect",
+    "decision_notes": [
+      "Used HC2 robust standard errors",
+      "Block fixed effects included (development x bedroom group)",
+      "Baseline energy use included as covariate",
+      "Model estimated using OLS with cluster-robust standard errors"
+    ]
+  },
+  {
+    "outcome": "avg_daily_week8",
+    "estimate": 0.0016769547030966482,
+    "standard_error": 0.0020473122884495333,
+    "p_value": 0.41272902540420353,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.002335777382264437,
+      0.005689686788457733
+    ],
+    "model_summary": "OLS regression with 3029 observations. Treatment coefficient: 0.0017 (SE: 0.0020)",
+    "estimand": "Average Intent-to-Treat Effect",
+    "decision_notes": [
+      "Used HC2 robust standard errors",
+      "Block fixed effects included (development x bedroom group)",
+      "Baseline energy use included as covariate",
+      "Model estimated using OLS with cluster-robust standard errors"
+    ]
+  }
+]

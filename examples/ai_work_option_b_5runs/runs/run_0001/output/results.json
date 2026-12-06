@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": -0.152425,
+      "standard_error": 0.122502,
+      "confidence_interval": [
+        -0.392525,
+        0.087676
+      ],
+      "p_value": 0.213405,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used one-week outcome period (August 22 - August 28)",
+        "Included baseline energy use as covariate",
+        "Included block fixed effects (development x bedroom size group)",
+        "Used HC2 robust standard errors",
+        "Excluded units with missing data for week1"
+      ],
+      "model_summary": "OLS with HC2 standard errors. N=2981",
+      "estimand": "Average intent-to-treat effect of receiving energy feedback letter on average daily energy use in the week after receiving the first letter"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": -0.006338,
+      "standard_error": 0.114452,
+      "confidence_interval": [
+        -0.23066,
+        0.217984
+      ],
+      "p_value": 0.955835,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used eight-week outcome period (August 22 - October 16)",
+        "Included baseline energy use as covariate",
+        "Included block fixed effects (development x bedroom size group)",
+        "Used HC2 robust standard errors",
+        "Excluded units with missing data for week8"
+      ],
+      "model_summary": "OLS with HC2 standard errors. N=3029",
+      "estimand": "Average intent-to-treat effect of receiving energy feedback letters on average daily energy use during the eight week period"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 18.937,
+  "llm_calls": 1,
+  "llm_tokens": 8036,
+  "llm_cost": 0.001387,
+  "error": null
+}

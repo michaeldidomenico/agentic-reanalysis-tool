@@ -1,0 +1,36 @@
+[
+  {
+    "outcome": "avg_daily_week1",
+    "estimate": -0.023734639984180444,
+    "standard_error": 0.004841368454229781,
+    "p_value": 9.464142311369485e-07,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.033223547790359166,
+      -0.01424573217800172
+    ],
+    "model_summary": "OLS with HC2 standard errors. N=2981, R-squared=0.4573",
+    "estimand": "Average daily energy use (one week)",
+    "decision_notes": [
+      "Estimate represents average intent-to-treat effect on avg_daily_week1",
+      "Model includes block fixed effects and baseline energy use as covariate"
+    ]
+  },
+  {
+    "outcome": "avg_daily_week8",
+    "estimate": -0.0002207737933345697,
+    "standard_error": 0.0016102240657915779,
+    "p_value": 0.8909458256725366,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.0033767549693257165,
+      0.0029352073826565774
+    ],
+    "model_summary": "OLS with HC2 standard errors. N=3029, R-squared=0.3822",
+    "estimand": "Average daily energy use (eight weeks)",
+    "decision_notes": [
+      "Estimate represents average intent-to-treat effect on avg_daily_week8",
+      "Model includes block fixed effects and baseline energy use as covariate"
+    ]
+  }
+]

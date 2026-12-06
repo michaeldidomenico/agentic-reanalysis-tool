@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": -0.163146,
+      "standard_error": 0.043274,
+      "confidence_interval": [
+        -0.247962,
+        -0.07833
+      ],
+      "p_value": 0.000163,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Model includes 28 block fixed effects",
+        "Outcome variable: week1_kwh",
+        "Sample size: 2981"
+      ],
+      "model_summary": "OLS with HC2 standard errors, 31 parameters",
+      "estimand": "Average ITT effect on average daily energy use over 1 week(s)"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": -0.012657,
+      "standard_error": 0.031868,
+      "confidence_interval": [
+        -0.075118,
+        0.049803
+      ],
+      "p_value": 0.691234,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Model includes 28 block fixed effects",
+        "Outcome variable: week8_kwh",
+        "Sample size: 3029"
+      ],
+      "model_summary": "OLS with HC2 standard errors, 31 parameters",
+      "estimand": "Average ITT effect on average daily energy use over 8 week(s)"
+    }
+  ],
+  "conclusion_classification": "negative_statistically_significant",
+  "execution_time_seconds": 22.658,
+  "llm_calls": 1,
+  "llm_tokens": 8151,
+  "llm_cost": 0.001503,
+  "error": null
+}

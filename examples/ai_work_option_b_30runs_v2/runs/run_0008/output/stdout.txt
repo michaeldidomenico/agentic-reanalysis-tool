@@ -1,0 +1,38 @@
+[
+  {
+    "outcome": "week1_kwh",
+    "estimate": -0.1631602184766233,
+    "standard_error": 0.03678258004629949,
+    "p_value": 9.173040666738287e-06,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.23525275062583192,
+      -0.09106768632741466
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Dependent variable: week1_kwh. Treatment: treatment",
+    "estimand": "Average ITT effect of receiving energy feedback letter on week1_kwh",
+    "decision_notes": [
+      "Used HC2 robust standard errors",
+      "Regression includes block fixed effects for development and bedroom group combinations",
+      "Model includes baseline energy use as covariate"
+    ]
+  },
+  {
+    "outcome": "week8_kwh",
+    "estimate": -0.012969189239091985,
+    "standard_error": 0.03606559482799697,
+    "p_value": 0.7191462558115769,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.0836564561829801,
+      0.05771807770479612
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Dependent variable: week8_kwh. Treatment: treatment",
+    "estimand": "Average ITT effect of receiving energy feedback letter on week8_kwh",
+    "decision_notes": [
+      "Used HC2 robust standard errors",
+      "Regression includes block fixed effects for development and bedroom group combinations",
+      "Model includes baseline energy use as covariate"
+    ]
+  }
+]

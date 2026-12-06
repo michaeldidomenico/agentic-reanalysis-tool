@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0",
+  "run_id": "1808_analysis_specification",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "analysis_id": "primary_analysis_week1",
+      "analysis_name": "Average daily energy use in the week after the first feedback letter",
+      "outcome": "One week",
+      "estimand": "the average intent to treat (ITT) effect of being mailed energy-use feedback letter(s) to public housing residents on average daily energy use",
+      "hypothesis_test": "two-tailed tests with p-values at 1%, 5%, and 10%",
+      "other_notes": [],
+      "estimate": null,
+      "standard_error": null,
+      "confidence_interval": [
+        null,
+        null
+      ],
+      "p_value": null,
+      "n": 0,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 0,
+      "applied_exclusions": [],
+      "validation_warnings": [],
+      "error": "Code execution failed with return code 1: Traceback (most recent call last):\n  File \"<string>\", line 38, in <module>\n    model = sm.OLS(y, X).fit(cov_type='HC2')\n            ~~~~~~^^^^^^\n  File \"/home/vscode/.local/lib/python3.14/site-packages/statsmodels/regression/linear_model.py\", line 1040, in __init__\n    super().__init__(endog, exog, missing=missing, hasconst=hasconst, **kwargs)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/vscode/.local/lib/python3.14/site-packages/statsmodels/regre"
+    },
+    {
+      "analysis_id": "primary_analysis_week8",
+      "analysis_name": "Average daily energy use in the eight weeks after the first feedback letter",
+      "section": "Statistical Models",
+      "outcome": "Eight week",
+      "outcome_exact_text": "the average daily energy use for eight weeks after expected receipt of the first letter (August 22 - October 16, 2018)",
+      "estimand": "the average intent to treat (ITT) effect of being mailed energy-use feedback letter(s) to public housing residents on average daily energy use",
+      "hypothesis_test": "two-tailed tests with p-values at 1%, 5%, and 10%",
+      "other_notes": [],
+      "estimate": -0.956606,
+      "standard_error": 0.120463,
+      "confidence_interval": [
+        -1.192714,
+        -0.720499
+      ],
+      "p_value": 0.0,
+      "n": 2724,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2724,
+      "applied_exclusions": [],
+      "validation_warnings": [],
+      "model_summary": "Model summary unavailable due to singular matrix"
+    },
+    {
+      "analysis_id": "sensitivity_analysis",
+      "analysis_name": "Sensitivity checks for missing data",
+      "outcome": "Sensitivity analysis",
+      "estimand": "sensitivity analysis of primary analyses",
+      "hypothesis_test": "two-tailed tests with p-values at 1%, 5%, and 10%",
+      "other_notes": [],
+      "estimate": null,
+      "standard_error": null,
+      "confidence_interval": [
+        null,
+        null
+      ],
+      "p_value": null,
+      "n": 0,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 0,
+      "applied_exclusions": [],
+      "validation_warnings": [],
+      "error": "Code execution failed with return code 1: <string>:43: SingularMatrixWarning: The design matrix is rank-deficient. The model parameters are not uniquely determined.\nTraceback (most recent call last):\n  File \"/home/vscode/.local/lib/python3.14/site-packages/pandas/core/indexes/base.py\", line 3816, in get_loc\n    return self._engine.get_loc(casted_key)\n           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"pandas/_libs/index.pyx\", line 172, in pandas._libs.index.IndexEngine.get_loc\n  File \"pandas/_libs/index.pyx\", line 201, in pandas._libs.i"
+    },
+    {
+      "analysis_id": "exploratory_analysis",
+      "analysis_name": "Exploratory analysis of energy use by day or week",
+      "outcome": "Exploratory outcomes",
+      "estimand": "exploratory analysis of treatment effects",
+      "hypothesis_test": "two-tailed tests with p-values at 1%, 5%, and 10%",
+      "other_notes": [],
+      "estimate": null,
+      "standard_error": null,
+      "confidence_interval": [
+        null,
+        null
+      ],
+      "p_value": null,
+      "n": 0,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 0,
+      "applied_exclusions": [],
+      "validation_warnings": [],
+      "error": "Code execution failed with return code 1: <string>:42: SingularMatrixWarning: The design matrix is rank-deficient. The model parameters are not uniquely determined.\nTraceback (most recent call last):\n  File \"/home/vscode/.local/lib/python3.14/site-packages/pandas/core/indexes/base.py\", line 3816, in get_loc\n    return self._engine.get_loc(casted_key)\n           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"pandas/_libs/index.pyx\", line 172, in pandas._libs.index.IndexEngine.get_loc\n  File \"pandas/_libs/index.pyx\", line 201, in pandas._libs.i"
+    },
+    {
+      "analysis_id": "subgroup_analysis",
+      "analysis_name": "Subgroup analysis based on demographics",
+      "outcome": "Subgroup outcomes",
+      "estimand": "subgroup analysis of treatment effects",
+      "hypothesis_test": "two-tailed tests with p-values at 1%, 5%, and 10%",
+      "other_notes": [],
+      "estimate": null,
+      "standard_error": null,
+      "confidence_interval": [
+        null,
+        null
+      ],
+      "p_value": null,
+      "n": 0,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 0,
+      "applied_exclusions": [],
+      "validation_warnings": [],
+      "error": "Code execution failed with return code 1: <string>:41: SingularMatrixWarning: The design matrix is rank-deficient. The model parameters are not uniquely determined.\nTraceback (most recent call last):\n  File \"/home/vscode/.local/lib/python3.14/site-packages/pandas/core/indexes/base.py\", line 3816, in get_loc\n    return self._engine.get_loc(casted_key)\n           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"pandas/_libs/index.pyx\", line 172, in pandas._libs.index.IndexEngine.get_loc\n  File \"pandas/_libs/index.pyx\", line 201, in pandas._libs.i"
+    }
+  ],
+  "decision_audit": [
+    {
+      "decision_point": "Analysis execution",
+      "plan_constraint": "Yib = 0 + 1 Tib + Z'ib + b + ib",
+      "archetype_guidance": "Archetype: frequentist_econometrician",
+      "options_considered": [
+        "LLM-generated implementation"
+      ],
+      "choice": "LLM-generated code execution",
+      "rationale": "Executor generates and runs analysis code via LLM based on the analysis spec.",
+      "data_evidence": "Data file: hud_energy_calibration.csv; N=2724"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 90.002
+}

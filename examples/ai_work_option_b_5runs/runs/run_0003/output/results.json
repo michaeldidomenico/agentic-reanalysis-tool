@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": -0.153094,
+      "standard_error": 0.122563,
+      "confidence_interval": [
+        -0.393318,
+        0.087129
+      ],
+      "p_value": 0.211625,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used HC2 robust standard errors",
+        "Model includes treatment indicator and baseline energy use as covariate",
+        "Sample size: 2981 units"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Outcome: week1_kwh",
+      "estimand": "Average Intent-to-Treat Effect on One Week Energy Use"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": -0.004374,
+      "standard_error": 0.114763,
+      "confidence_interval": [
+        -0.229309,
+        0.220561
+      ],
+      "p_value": 0.969595,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used HC2 robust standard errors",
+        "Model includes treatment indicator and baseline energy use as covariate",
+        "Sample size: 3029 units"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Outcome: week8_kwh",
+      "estimand": "Average Intent-to-Treat Effect on Eight Week Energy Use"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 17.753,
+  "llm_calls": 1,
+  "llm_tokens": 7921,
+  "llm_cost": 0.001277,
+  "error": null
+}

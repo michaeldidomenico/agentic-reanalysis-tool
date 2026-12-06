@@ -1,0 +1,38 @@
+[
+  {
+    "outcome": "week1_kwh",
+    "estimate": -0.1631602184766233,
+    "standard_error": 0.03678258004629949,
+    "p_value": 9.173040666738287e-06,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.23525407536737028,
+      -0.0910663615858763
+    ],
+    "model_summary": "OLS with HC2 standard errors, 2981 observations",
+    "estimand": "Average ITT effect on weekly energy use",
+    "decision_notes": [
+      "Analytic sample includes 2981 units with valid week1_kwh data",
+      "Model includes treatment indicator, baseline kWh, and block fixed effects",
+      "Standard errors are heteroskedasticity-robust (HC2)"
+    ]
+  },
+  {
+    "outcome": "week8_kwh",
+    "estimate": -0.012969189239091985,
+    "standard_error": 0.03606559482799697,
+    "p_value": 0.7191462558115769,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.08365775510196605,
+      0.05771937662378207
+    ],
+    "model_summary": "OLS with HC2 standard errors, 3029 observations",
+    "estimand": "Average ITT effect on eight-week energy use",
+    "decision_notes": [
+      "Analytic sample includes 3029 units with valid week8_kwh data",
+      "Model includes treatment indicator, baseline kWh, and block fixed effects",
+      "Standard errors are heteroskedasticity-robust (HC2)"
+    ]
+  }
+]

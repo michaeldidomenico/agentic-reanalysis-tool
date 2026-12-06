@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": -0.163012,
+      "standard_error": 0.121474,
+      "confidence_interval": [
+        -0.4011,
+        0.075077
+      ],
+      "p_value": 0.179613,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Model includes treatment indicator, baseline energy use, and block fixed effects",
+        "Block fixed effects: 28 dummy variables"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. N=2981",
+      "estimand": "one_week"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": -0.013419,
+      "standard_error": 0.113975,
+      "confidence_interval": [
+        -0.23681,
+        0.209972
+      ],
+      "p_value": 0.906276,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Model includes treatment indicator, baseline energy use, and block fixed effects",
+        "Block fixed effects: 28 dummy variables"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. N=3029",
+      "estimand": "eight_week"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 45.958,
+  "llm_calls": 1,
+  "llm_tokens": 7714,
+  "llm_cost": 0.002073,
+  "error": null
+}

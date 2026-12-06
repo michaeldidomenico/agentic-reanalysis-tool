@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "archetype": "bayesian_specialist",
+  "model": "qwen/qwen3-coder-flash",
+  "temperature": 0.7,
+  "prompt_version": "v1.0",
+  "plan_hash": "",
+  "raw_data_manifest_hash": "",
+  "files_accessed": [],
+  "files_written": [
+    "work/analysis.py",
+    "work/DECISIONS.md",
+    "output/results.json"
+  ],
+  "validation_status": "accepted",
+  "validation_warnings": [],
+  "timestamp": "2026-12-01T04:03:38",
+  "llm_usage": {
+    "total_tokens": 7761,
+    "cost": 0.00112,
+    "cost_currency": "USD",
+    "model": "qwen/qwen3-coder-flash"
+  },
+  "debug_retries": 2,
+  "llm_calls": 1
+}

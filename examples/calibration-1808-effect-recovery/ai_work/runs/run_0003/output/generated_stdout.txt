@@ -1,0 +1,1 @@
+{"estimate": -3.1328970450869575e-15, "standard_error": 2.5589286514409203e-16, "p_value": 1.831299187691499e-34, "n_analytic": 4403, "confidence_interval": [-3.634437844670143e-15, -2.6313562455037722e-15], "model_summary": "Model summary unavailable due to singular matrix"}

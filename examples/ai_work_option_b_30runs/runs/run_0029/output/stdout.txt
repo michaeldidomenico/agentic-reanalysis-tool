@@ -1,0 +1,40 @@
+[
+  {
+    "outcome": "avg_daily_week1",
+    "estimate": 0.1713020239746481,
+    "standard_error": 0.0176356449572832,
+    "p_value": 2.6437558490032947e-22,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      0.13673615985837304,
+      0.20586788809092318
+    ],
+    "model_summary": "OLS with HC2 standard errors. Dependent variable: avg_daily_week1. Treatment effect: 0.1713 (SE: 0.0176)",
+    "estimand": "Average daily energy use reduction in one week",
+    "decision_notes": [
+      "Using HC2 robust standard errors as specified",
+      "Dropping observations with missing outcome variables",
+      "Including baseline energy use as covariate",
+      "Including block fixed effects via dummy variables"
+    ]
+  },
+  {
+    "outcome": "avg_daily_week8",
+    "estimate": 0.019736452481432746,
+    "standard_error": 0.0022494135185672347,
+    "p_value": 1.7236231225807197e-18,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      0.015327601985040965,
+      0.024145302977824527
+    ],
+    "model_summary": "OLS with HC2 standard errors. Dependent variable: avg_daily_week8. Treatment effect: 0.0197 (SE: 0.0022)",
+    "estimand": "Average daily energy use reduction in eight weeks",
+    "decision_notes": [
+      "Using HC2 robust standard errors as specified",
+      "Dropping observations with missing outcome variables",
+      "Including baseline energy use as covariate",
+      "Including block fixed effects via dummy variables"
+    ]
+  }
+]

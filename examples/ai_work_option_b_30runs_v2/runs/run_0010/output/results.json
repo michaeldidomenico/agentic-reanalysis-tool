@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "avg_daily_week1",
+      "estimate": -0.023735,
+      "standard_error": 0.004841,
+      "confidence_interval": [
+        -0.033224,
+        -0.014246
+      ],
+      "p_value": 1e-06,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Estimate represents average intent-to-treat effect on avg_daily_week1",
+        "Model includes block fixed effects and baseline energy use as covariate"
+      ],
+      "model_summary": "OLS with HC2 standard errors. N=2981, R-squared=0.4573",
+      "estimand": "Average daily energy use (one week)"
+    },
+    {
+      "outcome": "avg_daily_week8",
+      "estimate": -0.000221,
+      "standard_error": 0.00161,
+      "confidence_interval": [
+        -0.003377,
+        0.002935
+      ],
+      "p_value": 0.890946,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Estimate represents average intent-to-treat effect on avg_daily_week8",
+        "Model includes block fixed effects and baseline energy use as covariate"
+      ],
+      "model_summary": "OLS with HC2 standard errors. N=3029, R-squared=0.3822",
+      "estimand": "Average daily energy use (eight weeks)"
+    }
+  ],
+  "conclusion_classification": "negative_statistically_significant",
+  "execution_time_seconds": 47.009,
+  "llm_calls": 1,
+  "llm_tokens": 8002,
+  "llm_cost": 0.00235,
+  "error": null
+}

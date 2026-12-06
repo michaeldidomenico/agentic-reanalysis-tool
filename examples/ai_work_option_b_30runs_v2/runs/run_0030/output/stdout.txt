@@ -1,0 +1,34 @@
+[
+  {
+    "outcome": "avg_daily_kwh",
+    "estimate": 0.006577474737671574,
+    "standard_error": 0.01749188061260708,
+    "p_value": 0.7068944711987473,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.027705981284912726,
+      0.040860930760255876
+    ],
+    "model_summary": "OLS with HC2 standard errors. N=2981",
+    "estimand": "Average daily energy use reduction in one week",
+    "decision_notes": [
+      "Not statistically significant at 5% level"
+    ]
+  },
+  {
+    "outcome": "avg_daily_kwh",
+    "estimate": 0.0016769547030966482,
+    "standard_error": 0.0020473122884495333,
+    "p_value": 0.41272902540420353,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.002335703647370716,
+      0.005689613053564012
+    ],
+    "model_summary": "OLS with HC2 standard errors. N=3029",
+    "estimand": "Average daily energy use reduction in eight weeks",
+    "decision_notes": [
+      "Not statistically significant at 5% level"
+    ]
+  }
+]

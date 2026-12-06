@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": -0.16316,
+      "standard_error": 0.036783,
+      "confidence_interval": [
+        -0.235254,
+        -0.091066
+      ],
+      "p_value": 9e-06,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used HC2 robust standard errors as specified",
+        "Included block fixed effects (development x bedroom group)",
+        "Included baseline energy use as covariate"
+      ],
+      "model_summary": "OLS with HC2 standard errors, N=2981",
+      "estimand": "Average Intent-to-Treat Effect"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": -0.012969,
+      "standard_error": 0.036066,
+      "confidence_interval": [
+        -0.083658,
+        0.057719
+      ],
+      "p_value": 0.719146,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used HC2 robust standard errors as specified",
+        "Included block fixed effects (development x bedroom group)",
+        "Included baseline energy use as covariate"
+      ],
+      "model_summary": "OLS with HC2 standard errors, N=3029",
+      "estimand": "Average Intent-to-Treat Effect"
+    }
+  ],
+  "conclusion_classification": "negative_statistically_significant",
+  "execution_time_seconds": 22.197,
+  "llm_calls": 1,
+  "llm_tokens": 7724,
+  "llm_cost": 0.00108,
+  "error": null
+}

@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": -0.003412,
+      "standard_error": 0.017616,
+      "confidence_interval": [
+        -0.03794,
+        0.031115
+      ],
+      "p_value": 0.846404,
+      "n": 2837,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2837,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used average daily energy use for one-week outcome period",
+        "Included baseline energy use as covariate",
+        "Included block fixed effects (development x bedroom group)",
+        "Used heteroskedasticity-robust (HC2) standard errors",
+        "Excluded units with missing week1_kwh data"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Coefficient for treatment: -0.0034 (SE: 0.0176)",
+      "estimand": "Average Intent-to-Treat Effect"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": 0.001254,
+      "standard_error": 0.002067,
+      "confidence_interval": [
+        -0.002796,
+        0.005305
+      ],
+      "p_value": 0.543975,
+      "n": 2890,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2890,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used average daily energy use for eight-week outcome period",
+        "Included baseline energy use as covariate",
+        "Included block fixed effects (development x bedroom group)",
+        "Used heteroskedasticity-robust (HC2) standard errors",
+        "Excluded units with missing week8_kwh data"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Coefficient for treatment: 0.0013 (SE: 0.0021)",
+      "estimand": "Average Intent-to-Treat Effect"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 48.616,
+  "llm_calls": 1,
+  "llm_tokens": 8187,
+  "llm_cost": 0.001534,
+  "error": null
+}

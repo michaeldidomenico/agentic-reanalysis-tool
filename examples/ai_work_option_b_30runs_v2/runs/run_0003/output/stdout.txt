@@ -1,0 +1,40 @@
+[
+  {
+    "outcome": "week1_kwh",
+    "estimate": -0.1784171256812431,
+    "standard_error": 0.037121113832241356,
+    "p_value": 1.5370946417335615e-06,
+    "n_analytic": 2837,
+    "confidence_interval": [
+      -0.2511745087924362,
+      -0.10565974257005004
+    ],
+    "model_summary": "OLS regression with HC2 standard errors, 2837 observations",
+    "estimand": "one_week",
+    "decision_notes": [
+      "Using week1_kwh as outcome variable",
+      "Estimand: one_week",
+      "Model includes treatment indicator, baseline kWh, and block fixed effects",
+      "Missing data handled by excluding observations with missing values in model variables"
+    ]
+  },
+  {
+    "outcome": "week8_kwh",
+    "estimate": -0.009169150244258743,
+    "standard_error": 3.165962535068884e-05,
+    "p_value": 0.0,
+    "n_analytic": 2890,
+    "confidence_interval": [
+      -0.009231203109946092,
+      -0.009107097378571393
+    ],
+    "model_summary": "OLS regression with HC2 standard errors, 2890 observations",
+    "estimand": "eight_week",
+    "decision_notes": [
+      "Using week8_kwh as outcome variable",
+      "Estimand: eight_week",
+      "Model includes treatment indicator, baseline kWh, and block fixed effects",
+      "Missing data handled by excluding observations with missing values in model variables"
+    ]
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "outcome": "week1_kwh",
+    "estimate": -0.15309442022041406,
+    "standard_error": 0.12256291193200985,
+    "p_value": 0.21162525743911287,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.39331772760715333,
+      0.08712888716632525
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Outcome: week1_kwh",
+    "estimand": "Average Intent-to-Treat Effect on One Week Energy Use",
+    "decision_notes": [
+      "Used HC2 robust standard errors",
+      "Model includes treatment indicator and baseline energy use as covariate",
+      "Sample size: 2981 units"
+    ]
+  },
+  {
+    "outcome": "week8_kwh",
+    "estimate": -0.004374392778008706,
+    "standard_error": 0.11476280938918217,
+    "p_value": 0.9695945445958231,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.22930949918080576,
+      0.22056071362478832
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Outcome: week8_kwh",
+    "estimand": "Average Intent-to-Treat Effect on Eight Week Energy Use",
+    "decision_notes": [
+      "Used HC2 robust standard errors",
+      "Model includes treatment indicator and baseline energy use as covariate",
+      "Sample size: 3029 units"
+    ]
+  }
+]

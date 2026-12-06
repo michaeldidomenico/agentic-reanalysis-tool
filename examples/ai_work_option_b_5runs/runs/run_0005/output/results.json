@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": -0.163012,
+      "standard_error": 0.121474,
+      "confidence_interval": [
+        -0.401096,
+        0.075073
+      ],
+      "p_value": 0.179613,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used OLS regression with HC2 robust standard errors.",
+        "Model includes treatment indicator, baseline kWh, missing baseline indicator, and block fixed effects.",
+        "Sample size represents units with complete data for outcome, treatment, and baseline."
+      ],
+      "model_summary": "OLS with HC2 standard errors. Coefficient: -0.1630 (SE: 0.1215), p=0.1796",
+      "estimand": "Average Intent-to-Treat Effect"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": -0.013419,
+      "standard_error": 0.113975,
+      "confidence_interval": [
+        -0.236806,
+        0.209968
+      ],
+      "p_value": 0.906276,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used OLS regression with HC2 robust standard errors.",
+        "Model includes treatment indicator, baseline kWh, missing baseline indicator, and block fixed effects.",
+        "Sample size represents units with complete data for outcome, treatment, and baseline."
+      ],
+      "model_summary": "OLS with HC2 standard errors. Coefficient: -0.0134 (SE: 0.1140), p=0.9063",
+      "estimand": "Average Intent-to-Treat Effect"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 21.707,
+  "llm_calls": 1,
+  "llm_tokens": 8253,
+  "llm_cost": 0.001602,
+  "error": null
+}

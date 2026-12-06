@@ -1,0 +1,42 @@
+[
+  {
+    "outcome": "week1_avg_daily",
+    "estimate": 0.046042323163700674,
+    "standard_error": 0.12244316428824956,
+    "p_value": 0.7068944711987494,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.19394186899438937,
+      0.28602651532179074
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. N=2981, R-squared=0.9714",
+    "estimand": "Average Intent-to-Treat Effect (Week 1)",
+    "decision_notes": [
+      "Estimand: Average Intent-to-Treat Effect (Week 1)",
+      "Outcome variable: week1_avg_daily",
+      "Sample size: 2981",
+      "Used HC2 robust standard errors",
+      "Block fixed effects included"
+    ]
+  },
+  {
+    "outcome": "week8_avg_daily",
+    "estimate": 0.09390946337341208,
+    "standard_error": 0.11464948815317387,
+    "p_value": 0.41272902540420475,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.1307994042527603,
+      0.3186183309995845
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. N=3029, R-squared=0.9642",
+    "estimand": "Average Intent-to-Treat Effect (Week 8)",
+    "decision_notes": [
+      "Estimand: Average Intent-to-Treat Effect (Week 8)",
+      "Outcome variable: week8_avg_daily",
+      "Sample size: 3029",
+      "Used HC2 robust standard errors",
+      "Block fixed effects included"
+    ]
+  }
+]

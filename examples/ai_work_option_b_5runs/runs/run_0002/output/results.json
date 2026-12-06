@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "failed_execution",
+  "primary_results": [],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 36.186,
+  "llm_calls": 2,
+  "llm_tokens": 16856,
+  "llm_cost": 0.002882,
+  "error": "Code execution produced invalid JSON: Error in one-week analysis: 'treatment'\nError in eight-week analysis: 'treatment'\n[]"
+}

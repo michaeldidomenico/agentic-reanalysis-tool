@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "total_runs": 3,
+  "accepted_runs": 3,
+  "rejected_runs": 0,
+  "failed_runs": 0,
+  "rejection_reasons": [],
+  "estimates": [
+    3.904383,
+    -0.626649,
+    -0.626649,
+    3.904383,
+    -0.626649
+  ],
+  "mean_estimate": 1.1857638000000001,
+  "std_estimate": 2.2197432816444698,
+  "total_llm_usage": {
+    "prompt_tokens": 20647,
+    "completion_tokens": 8746,
+    "total_tokens": 29393,
+    "estimated_cost": 0.006808650000000001,
+    "currency": "USD"
+  },
+  "decision_audit_summary": {
+    "total_decisions": 5,
+    "decision_points": [
+      {
+        "decision_point": "Analysis execution",
+        "unique_choices": 1,
+        "choice_counts": {
+          "LLM-generated code execution": 5
+        },
+        "runs": 5
+      }
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "total_runs": 5,
+  "accepted_runs": 3,
+  "rejected_runs": 2,
+  "acceptance_rate": 0.6,
+  "rejection_reasons": [
+    "Code execution produced invalid JSON: Error in one-week analysis: 'treatment'\nError in eight-week analysis: 'treatment'\n[]",
+    "Invalid outcome column(s) after retry: avg_daily_week1, avg_daily_week8. Valid columns: apartment_id, baseline_kwh, bedrooms, development, occupants, prior_year_kwh, sqft, treatment, valid_week1, valid_week8, week1_kwh, week8_kwh"
+  ],
+  "estimates_by_outcome": {
+    "week1_kwh": {
+      "count": 3,
+      "mean_estimate": -0.156177,
+      "std_estimate": 0.004840785680031696,
+      "median_estimate": -0.153094,
+      "raw_estimates": [
+        -0.152425,
+        -0.153094,
+        -0.163012
+      ]
+    },
+    "week8_kwh": {
+      "count": 3,
+      "mean_estimate": -0.008043666666666666,
+      "std_estimate": 0.0038845832323286486,
+      "median_estimate": -0.006338,
+      "raw_estimates": [
+        -0.006338,
+        -0.004374,
+        -0.013419
+      ]
+    }
+  },
+  "total_llm_usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 68140,
+    "estimated_cost": 0.013405,
+    "currency": "USD"
+  },
+  "decision_audit_summary": {
+    "total_decisions": 22,
+    "decision_points": [
+      {
+        "decision_point": "Agent choice",
+        "unique_choices": 13,
+        "choice_counts": {
+          "Used one-week outcome period (August 22 - August 28)": 1,
+          "Included baseline energy use as covariate": 2,
+          "Included block fixed effects (development x bedroom size group)": 2,
+          "Used HC2 robust standard errors": 4,
+          "Excluded units with missing data for week1": 1,
+          "Used eight-week outcome period (August 22 - October 16)": 1,
+          "Excluded units with missing data for week8": 1,
+          "Model includes treatment indicator and baseline energy use as covariate": 2,
+          "Sample size: 2981 units": 1,
+          "Sample size: 3029 units": 1,
+          "Used OLS regression with HC2 robust standard errors.": 2,
+          "Model includes treatment indicator, baseline kWh, missing baseline indicator, and block fixed effects.": 2,
+          "Sample size represents units with complete data for outcome, treatment, and baseline.": 2
+        },
+        "runs": 22
+      }
+    ]
+  }
+}

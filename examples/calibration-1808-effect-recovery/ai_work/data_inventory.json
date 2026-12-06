@@ -1,0 +1,229 @@
+{
+  "schema_version": "1.0",
+  "inventory_id": "raw_data",
+  "source_dirs": {
+    "raw_data": "/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/calibration-1808-effect-recovery/input/raw_data",
+    "metadata": "/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/calibration-1808-effect-recovery/input/metadata"
+  },
+  "files": [
+    {
+      "path": "input/raw_data/hud_energy_calibration.csv",
+      "format": "csv",
+      "n_rows": 4723,
+      "n_columns": 19,
+      "columns": [
+        {
+          "name": "apartment_id",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 4723,
+          "role_candidates": [
+            "id"
+          ]
+        },
+        {
+          "name": "development",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 7,
+          "role_candidates": [
+            "covariate"
+          ]
+        },
+        {
+          "name": "bedrooms",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 6,
+          "role_candidates": [
+            "covariate"
+          ]
+        },
+        {
+          "name": "treatment",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 2,
+          "role_candidates": [
+            "treatment"
+          ]
+        },
+        {
+          "name": "sqft",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 1319,
+          "role_candidates": [
+            "covariate"
+          ]
+        },
+        {
+          "name": "occupants",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 9,
+          "role_candidates": [
+            "covariate"
+          ]
+        },
+        {
+          "name": "baseline_kwh",
+          "type": "float",
+          "missing_rate": 0.0678,
+          "unique_values": 1338,
+          "role_candidates": [
+            "outcome",
+            "covariate"
+          ]
+        },
+        {
+          "name": "prior_year_kwh",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 3044,
+          "role_candidates": [
+            "outcome",
+            "time"
+          ]
+        },
+        {
+          "name": "week1_kwh",
+          "type": "float",
+          "missing_rate": 0.3976,
+          "unique_values": 1925,
+          "role_candidates": [
+            "outcome",
+            "time"
+          ]
+        },
+        {
+          "name": "week8_kwh",
+          "type": "float",
+          "missing_rate": 0.3826,
+          "unique_values": 1860,
+          "role_candidates": [
+            "outcome",
+            "time"
+          ]
+        },
+        {
+          "name": "valid_week1",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 2,
+          "role_candidates": [
+            "id",
+            "time"
+          ]
+        },
+        {
+          "name": "valid_week8",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 2,
+          "role_candidates": [
+            "id",
+            "time"
+          ]
+        },
+        {
+          "name": "household_income_bracket",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 5,
+          "role_candidates": [
+            "covariate"
+          ]
+        },
+        {
+          "name": "primary_language",
+          "type": "string",
+          "missing_rate": 0.0,
+          "unique_values": 3,
+          "role_candidates": [
+            "outcome"
+          ]
+        },
+        {
+          "name": "child_under_10",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 2,
+          "role_candidates": [
+            "covariate"
+          ]
+        },
+        {
+          "name": "week1_kwh_per_sqft",
+          "type": "float",
+          "missing_rate": 0.3688,
+          "unique_values": 2980,
+          "role_candidates": [
+            "outcome",
+            "time"
+          ]
+        },
+        {
+          "name": "week8_kwh_per_sqft",
+          "type": "float",
+          "missing_rate": 0.3587,
+          "unique_values": 3029,
+          "role_candidates": [
+            "outcome",
+            "time"
+          ]
+        },
+        {
+          "name": "missing_baseline",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 2,
+          "role_candidates": [
+            "covariate"
+          ]
+        },
+        {
+          "name": "imputed_baseline",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 2,
+          "role_candidates": [
+            "covariate"
+          ]
+        }
+      ],
+      "sheets": [],
+      "duplicate_records": 0,
+      "warnings": []
+    }
+  ],
+  "derived_insights": {
+    "candidate_id_variables": [
+      "apartment_id",
+      "valid_week1",
+      "valid_week8"
+    ],
+    "candidate_treatment_variables": [
+      "treatment"
+    ],
+    "candidate_outcome_variables": [
+      "baseline_kwh",
+      "prior_year_kwh",
+      "week1_kwh",
+      "week8_kwh",
+      "primary_language",
+      "week1_kwh_per_sqft",
+      "week8_kwh_per_sqft"
+    ],
+    "candidate_cluster_variables": [],
+    "date_like_variables": [
+      "prior_year_kwh",
+      "week1_kwh",
+      "week8_kwh",
+      "valid_week1",
+      "valid_week8",
+      "week1_kwh_per_sqft",
+      "week8_kwh_per_sqft"
+    ]
+  }
+}

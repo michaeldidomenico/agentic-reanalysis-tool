@@ -1,0 +1,38 @@
+[
+  {
+    "outcome": "avg_daily_kwh",
+    "estimate": -0.0015419692678959353,
+    "standard_error": 0.01719377406268347,
+    "p_value": 0.928540048592616,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.035241766430755536,
+      0.03215782789496367
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Coefficient for treatment: -0.0015 (SE: 0.0172)",
+    "estimand": "Average ITT effect of treatment on avg_daily_kwh",
+    "decision_notes": [
+      "Using HC2 robust standard errors",
+      "Block fixed effects included for development x bedroom group combinations",
+      "Baseline energy use included as covariate"
+    ]
+  },
+  {
+    "outcome": "avg_daily_kwh",
+    "estimate": 0.0023354850984912668,
+    "standard_error": 0.002031053612316555,
+    "p_value": 0.25018981690776065,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.0016453799816491814,
+      0.006316350178631715
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Coefficient for treatment: 0.0023 (SE: 0.0020)",
+    "estimand": "Average ITT effect of treatment on avg_daily_kwh",
+    "decision_notes": [
+      "Using HC2 robust standard errors",
+      "Block fixed effects included for development x bedroom group combinations",
+      "Baseline energy use included as covariate"
+    ]
+  }
+]

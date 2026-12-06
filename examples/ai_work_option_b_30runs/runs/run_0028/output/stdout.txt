@@ -1,0 +1,40 @@
+[
+  {
+    "outcome": "avg_daily_week1",
+    "estimate": -0.021273688162135467,
+    "standard_error": 0.01773523150366851,
+    "p_value": 0.2303274940048179,
+    "n_analytic": 2837,
+    "confidence_interval": [
+      -0.05603474190932575,
+      0.013487365585054815
+    ],
+    "model_summary": "OLS regression with 28 block fixed effects",
+    "estimand": "Average daily energy use reduction in the week after receiving the first feedback letter",
+    "decision_notes": [
+      "Using heteroskedasticity-robust (HC2) standard errors",
+      "Estimand: Average daily energy use reduction in the week after receiving the first feedback letter",
+      "Model includes treatment indicator and baseline energy use as covariates",
+      "Block fixed effects included for development and bedroom size combinations"
+    ]
+  },
+  {
+    "outcome": "avg_daily_week8",
+    "estimate": -0.00036186582719781096,
+    "standard_error": 0.002071316304547909,
+    "p_value": 0.8613127619415981,
+    "n_analytic": 2890,
+    "confidence_interval": [
+      -0.004421645784111713,
+      0.003697914129716091
+    ],
+    "model_summary": "OLS regression with 28 block fixed effects",
+    "estimand": "Average daily energy use reduction over the eight-week period with four feedback letters",
+    "decision_notes": [
+      "Using heteroskedasticity-robust (HC2) standard errors",
+      "Estimand: Average daily energy use reduction over the eight-week period with four feedback letters",
+      "Model includes treatment indicator and baseline energy use as covariates",
+      "Block fixed effects included for development and bedroom size combinations"
+    ]
+  }
+]

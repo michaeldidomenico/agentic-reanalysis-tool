@@ -1,0 +1,38 @@
+[
+  {
+    "outcome": "week1_kwh",
+    "estimate": -0.15242460498381746,
+    "standard_error": 0.1225024612651023,
+    "p_value": 0.21340481104534537,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.392525017080931,
+      0.08767580711329606
+    ],
+    "model_summary": "R-squared: 0.438, Adj. R-squared: 0.437",
+    "estimand": "Average ITT effect on week1_kwh",
+    "decision_notes": [
+      "Using complete-case analysis for primary estimands",
+      "Heteroskedasticity-robust standard errors (HC2) used",
+      "Model includes baseline energy use and block fixed effects"
+    ]
+  },
+  {
+    "outcome": "week8_kwh",
+    "estimate": -0.006338418753060914,
+    "standard_error": 0.11445208849832572,
+    "p_value": 0.9558352968682453,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.2306603901651703,
+      0.21798355265904848
+    ],
+    "model_summary": "R-squared: 0.368, Adj. R-squared: 0.368",
+    "estimand": "Average ITT effect on week8_kwh",
+    "decision_notes": [
+      "Using complete-case analysis for primary estimands",
+      "Heteroskedasticity-robust standard errors (HC2) used",
+      "Model includes baseline energy use and block fixed effects"
+    ]
+  }
+]

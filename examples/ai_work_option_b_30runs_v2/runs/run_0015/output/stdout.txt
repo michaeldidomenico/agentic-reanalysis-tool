@@ -1,0 +1,40 @@
+[
+  {
+    "outcome": "week1_kwh",
+    "estimate": -0.16301151113554327,
+    "standard_error": 0.12147376385231555,
+    "p_value": 0.179612758774081,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.40110008828608174,
+      0.0750770660149952
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Outcome: week1_kwh. Treatment effect: -0.1630 (0.1215). P-value: 0.1796",
+    "estimand": "Average daily energy use reduction in the week after receiving the first feedback letter",
+    "decision_notes": [
+      "Model includes treatment indicator, baseline energy use, and block fixed effects",
+      "Standard errors are heteroskedasticity-robust (HC2)",
+      "Analytic sample size: 2981",
+      "Estimand: Average daily energy use reduction in the week after receiving the first feedback letter"
+    ]
+  },
+  {
+    "outcome": "week8_kwh",
+    "estimate": -0.013419143276397025,
+    "standard_error": 0.11397513472500909,
+    "p_value": 0.9062756815491056,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.23681040733741482,
+      0.2099721207846208
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Outcome: week8_kwh. Treatment effect: -0.0134 (0.1140). P-value: 0.9063",
+    "estimand": "Average daily energy use reduction over eight weeks after receiving four feedback letters",
+    "decision_notes": [
+      "Model includes treatment indicator, baseline energy use, and block fixed effects",
+      "Standard errors are heteroskedasticity-robust (HC2)",
+      "Analytic sample size: 3029",
+      "Estimand: Average daily energy use reduction over eight weeks after receiving four feedback letters"
+    ]
+  }
+]

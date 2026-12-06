@@ -1,0 +1,38 @@
+[
+  {
+    "outcome": "avg_daily_kwh_week1",
+    "estimate": -0.023308602639517517,
+    "standard_error": 0.005254648349672996,
+    "p_value": 9.172827026701359e-06,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.03360771340487659,
+      -0.013009491874158445
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Dependent variable: avg_daily_kwh_week1",
+    "estimand": "Average Intent-to-Treat Effect",
+    "decision_notes": [
+      "Analysis conducted for one-week outcome",
+      "Sample size: 2981",
+      "Block fixed effects included (development x bedroom group)"
+    ]
+  },
+  {
+    "outcome": "avg_daily_kwh_week8",
+    "estimate": -0.00023159266498378074,
+    "standard_error": 0.0006440358116590291,
+    "p_value": 0.7191493179694082,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.0014939028558354779,
+      0.0010307175258679163
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Dependent variable: avg_daily_kwh_week8",
+    "estimand": "Average Intent-to-Treat Effect",
+    "decision_notes": [
+      "Analysis conducted for eight-week outcome",
+      "Sample size: 3029",
+      "Block fixed effects included (development x bedroom group)"
+    ]
+  }
+]

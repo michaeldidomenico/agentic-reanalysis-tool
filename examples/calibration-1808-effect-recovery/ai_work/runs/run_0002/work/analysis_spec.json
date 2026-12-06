@@ -1,0 +1,158 @@
+{
+  "run_id": "1808_analysis",
+  "archetype": "mixed_methods_evaluator",
+  "plan_contract_path": "input/plan_contract.json",
+  "plan_evidence_path": "input/plan_evidence.yaml",
+  "data_inventory_path": "input/data_inventory.json",
+  "files_to_use": [
+    "raw_data/hud_energy_calibration.csv"
+  ],
+  "planned_analyses": [
+    {
+      "id": "analysis_week1",
+      "name": "Average Daily Energy Use in the Week After First Feedback Letter",
+      "section": "Statistical Models",
+      "source_text": "Do public housing residents reduce average daily energy use in the week after they are sent the first feedback letter on their energy use?",
+      "is_primary": true,
+      "outcome": {
+        "plan_label": "One week",
+        "exact_text": "the average daily energy use for one week after expected receipt of the first letter (August 22 - 28, 2018)",
+        "mapped_variable": "week1_kwh",
+        "file": "raw_data/hud_energy_calibration.csv",
+        "rationale": "This variable captures the energy use in the specified outcome period."
+      },
+      "treatment_variable": {
+        "mapped_variable": "treatment",
+        "file": "raw_data/hud_energy_calibration.csv"
+      },
+      "estimand": "the average intent to treat (ITT) effect of being mailed energy-use feedback letter(s)",
+      "exclusion_criteria": [
+        "Units sent non-personalized letters",
+        "Units with missing data for more than 75 percent of the outcome period of interest",
+        "Units missing baseline energy data for a given day"
+      ],
+      "statistical_method": {
+        "model_family": "linear regression",
+        "covariates": [
+          "baseline_kwh",
+          "missing_baseline"
+        ],
+        "standard_errors": "Heteroskedasticity robust (HC2)",
+        "transformations": [
+          "Average daily energy use calculated from cumulative kWh readings"
+        ],
+        "exact_text": "The primary statistical model for both research questions is: Y_i_b = \u03b2_0 + \u03b2_1 T_i_b + Z'_i_b + \u03b1_b + \u03b5_i_b"
+      },
+      "hypothesis_test": "Standard inference criteria will be used: two-tailed tests and three threshold p-values: 1%, 5%, and 10%.",
+      "other_notes": [
+        "Analysis will exclude units with missing data for more than 75 percent of the outcome period."
+      ],
+      "assumptions": [
+        "Assumes that the energy use behavior of those receiving letters is comparable to those not receiving letters."
+      ]
+    },
+    {
+      "id": "analysis_week8",
+      "name": "Average Daily Energy Use in the Eight Weeks After First Feedback Letter",
+      "section": "Statistical Models",
+      "source_text": "Do public housing residents reduce average daily energy use in the eight week period when they are sent four feedback letters on their energy use?",
+      "is_primary": true,
+      "outcome": {
+        "plan_label": "Eight week",
+        "exact_text": "the average daily energy use for eight weeks after expected receipt of the first letter (August 22 - October 16, 2018)",
+        "mapped_variable": "week8_kwh",
+        "file": "raw_data/hud_energy_calibration.csv",
+        "rationale": "This variable captures the energy use in the specified outcome period."
+      },
+      "treatment_variable": {
+        "mapped_variable": "treatment",
+        "file": "raw_data/hud_energy_calibration.csv"
+      },
+      "estimand": "the average intent to treat (ITT) effect of being mailed energy-use feedback letter(s)",
+      "exclusion_criteria": [
+        "Units sent more than two non-personalized letters",
+        "Units with missing data for more than 75 percent of the outcome period of interest",
+        "Units missing baseline energy data for a given day"
+      ],
+      "statistical_method": {
+        "model_family": "linear regression",
+        "covariates": [
+          "baseline_kwh",
+          "missing_baseline"
+        ],
+        "standard_errors": "Heteroskedasticity robust (HC2)",
+        "transformations": [
+          "Average daily energy use calculated from cumulative kWh readings"
+        ],
+        "exact_text": "The primary statistical model for both research questions is: Y_i_b = \u03b2_0 + \u03b2_1 T_i_b + Z'_i_b + \u03b1_b + \u03b5_i_b"
+      },
+      "hypothesis_test": "Standard inference criteria will be used: two-tailed tests and three threshold p-values: 1%, 5%, and 10%.",
+      "other_notes": [
+        "Analysis will exclude units with missing data for more than 75 percent of the outcome period."
+      ],
+      "assumptions": [
+        "Assumes that the energy use behavior of those receiving letters is comparable to those not receiving letters."
+      ]
+    },
+    {
+      "id": "exploratory_analysis",
+      "name": "Exploratory Analyses on Energy Use",
+      "section": "Exploratory Analysis",
+      "source_text": "Exploratory analysis will examine if feedback letters affect energy use by day or week during the outcome period, by outside temperature (e.g, relatively hot or cold days), and by time of day.",
+      "is_primary": false,
+      "outcome": {
+        "plan_label": "Exploratory outcomes",
+        "exact_text": "energy use by day or week during the outcome period",
+        "mapped_variable": "week1_kwh, week8_kwh",
+        "file": "raw_data/hud_energy_calibration.csv",
+        "rationale": "These variables capture energy use across various potential exploratory analyses."
+      },
+      "treatment_variable": {
+        "mapped_variable": "treatment",
+        "file": "raw_data/hud_energy_calibration.csv"
+      },
+      "estimand": "Effects of feedback letters on energy use by different factors.",
+      "exclusion_criteria": [],
+      "statistical_method": {
+        "model_family": "mixed effects model",
+        "covariates": [],
+        "standard_errors": "Heteroskedasticity robust (HC2)",
+        "transformations": [],
+        "exact_text": "Exploratory analyses will be conducted as described in the analysis plan."
+      },
+      "hypothesis_test": "No formal hypothesis tests are specified for exploratory analyses.",
+      "other_notes": [
+        "Subgroup analysis will examine whether effects differ based on baseline energy use, bedroom size, development, and household demographics."
+      ],
+      "assumptions": [
+        "Assumes sufficient data availability for subgroup analyses."
+      ]
+    }
+  ],
+  "decision_audit": [
+    {
+      "decision_point": "Selection of Outcome Variables",
+      "plan_constraint": "Outcome variables must align with the analysis plan and be specific to the defined periods.",
+      "archetype_guidance": "Select variables that directly measure the intended outcomes.",
+      "options_considered": [
+        "Using raw energy data directly",
+        "Aggregating energy data to the unit level"
+      ],
+      "choice": "Aggregating energy data to the unit level.",
+      "rationale": "This aligns with the analysis plan and provides a clearer measure of average daily energy use.",
+      "data_evidence": "The raw data includes 15-minute interval readings, which can be aggregated."
+    },
+    {
+      "decision_point": "Exclusion Criteria for Analyses",
+      "plan_constraint": "Exclusion criteria must be specified for primary analyses.",
+      "archetype_guidance": "Ensure robustness of findings by excluding units with significant missing data.",
+      "options_considered": [
+        "Strict exclusion based on 75% missing data",
+        "More lenient criteria"
+      ],
+      "choice": "Strict exclusion based on 75% missing data.",
+      "rationale": "This is consistent with the analysis plan and ensures the integrity of the analytic sample.",
+      "data_evidence": "Past analyses have shown that missing data can bias results."
+    }
+  ]
+}

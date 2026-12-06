@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": 0.046042,
+      "standard_error": 0.122443,
+      "confidence_interval": [
+        -0.193942,
+        0.286027
+      ],
+      "p_value": 0.706894,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Using week1_kwh as outcome variable",
+        "Sample size: 2981",
+        "Model includes treatment indicator, baseline kWh, missing baseline indicator, and block fixed effects"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Dependent variable: week1_kwh",
+      "estimand": "Average ITT effect on one-week energy use"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": 0.093909,
+      "standard_error": 0.114649,
+      "confidence_interval": [
+        -0.130799,
+        0.318618
+      ],
+      "p_value": 0.412729,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Using week8_kwh as outcome variable",
+        "Sample size: 3029",
+        "Model includes treatment indicator, baseline kWh, missing baseline indicator, and block fixed effects"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Dependent variable: week8_kwh",
+      "estimand": "Average ITT effect on eight-week energy use"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 19.25,
+  "llm_calls": 1,
+  "llm_tokens": 7912,
+  "llm_cost": 0.001267,
+  "error": null
+}

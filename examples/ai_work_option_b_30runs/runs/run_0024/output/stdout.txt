@@ -1,0 +1,40 @@
+[
+  {
+    "outcome": "week1_kwh",
+    "estimate": -0.023287358733649552,
+    "standard_error": 0.01735339483604508,
+    "p_value": 0.17961275877407157,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.05729938762180127,
+      0.010724670154502167
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Dependent variable: week1_kwh. Treatment effect of interest: treatment",
+    "estimand": "Average intent-to-treat effect of energy-use feedback letter(s) on week1_kwh",
+    "decision_notes": [
+      "Analytic sample size: 2981 units",
+      "Block fixed effects included (development x bedroom group)",
+      "Baseline energy use included as covariate",
+      "Robust (HC2) standard errors used"
+    ]
+  },
+  {
+    "outcome": "week8_kwh",
+    "estimate": -0.00023962755850708798,
+    "standard_error": 0.002035270262946587,
+    "p_value": 0.9062756815491062,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.004228683972687764,
+      0.0037494288556735884
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Dependent variable: week8_kwh. Treatment effect of interest: treatment",
+    "estimand": "Average intent-to-treat effect of energy-use feedback letter(s) on week8_kwh",
+    "decision_notes": [
+      "Analytic sample size: 3029 units",
+      "Block fixed effects included (development x bedroom group)",
+      "Baseline energy use included as covariate",
+      "Robust (HC2) standard errors used"
+    ]
+  }
+]

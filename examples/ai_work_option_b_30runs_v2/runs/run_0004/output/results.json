@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": -0.163012,
+      "standard_error": 0.121474,
+      "confidence_interval": [
+        -0.4011,
+        0.075077
+      ],
+      "p_value": 0.179613,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Using standard OLS with HC2 robust standard errors",
+        "Model includes 28 block fixed effects",
+        "Dropped observations with missing outcome values"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Dependent variable: week1_kwh",
+      "estimand": "Average ITT effect on week1_kwh"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": -0.013419,
+      "standard_error": 0.113975,
+      "confidence_interval": [
+        -0.23681,
+        0.209972
+      ],
+      "p_value": 0.906276,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Using standard OLS with HC2 robust standard errors",
+        "Model includes 28 block fixed effects",
+        "Dropped observations with missing outcome values"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Dependent variable: week8_kwh",
+      "estimand": "Average ITT effect on week8_kwh"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 49.052,
+  "llm_calls": 1,
+  "llm_tokens": 7975,
+  "llm_cost": 0.001325,
+  "error": null
+}

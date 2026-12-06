@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "avg_daily_week1",
+      "estimate": -0.001542,
+      "standard_error": 0.017194,
+      "confidence_interval": [
+        -0.035242,
+        0.032158
+      ],
+      "p_value": 0.92854,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Not statistically significant at 5% level"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Sample size: 2981",
+      "estimand": "Average intent-to-treat effect of receiving energy feedback letter on average daily energy use in one week"
+    },
+    {
+      "outcome": "avg_daily_week8",
+      "estimate": 0.002335,
+      "standard_error": 0.002031,
+      "confidence_interval": [
+        -0.001645,
+        0.006316
+      ],
+      "p_value": 0.25019,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Not statistically significant at 5% level"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Sample size: 3029",
+      "estimand": "Average intent-to-treat effect of receiving energy feedback letters on average daily energy use in eight weeks"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 46.607,
+  "llm_calls": 1,
+  "llm_tokens": 7950,
+  "llm_cost": 0.002301,
+  "error": null
+}

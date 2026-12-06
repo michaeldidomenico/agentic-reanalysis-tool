@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "Unknown",
+      "estimate": -0.022119,
+      "standard_error": 0.017442,
+      "confidence_interval": [
+        -0.056305,
+        0.012068
+      ],
+      "p_value": 0.204764,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Model includes treatment variable treatment, baseline energy use baseline_kwh, and missing baseline indicator valid_week1",
+        "Block fixed effects included for ['development', 'bedroom_block']",
+        "Missing data handled by complete-case analysis"
+      ],
+      "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:        avg_daily_week1   R-squared:                       0.442\nModel:                            OLS   Adj. R-squared:                  0.441\nMethod:                 Least Squares   F-statistic:                 2.059e+04\nDate:                Tue, 01 Dec 2026   Prob (F-statistic):               0.00\nTime:                        04:02:26   Log-Likelihood:                -2016.8\nNo. Observations:                2981   AIC:                             4044.\nDf Residuals:                    2976   BIC:                             4074.\nDf Model:                           4                                         \nCovariance Type:                  HC2                                         \n=================================================================================\n                    coef    std err          z      P>|z|      [0.025      0.975]\n---------------------------------------------------------------------------------\nintercept         0.3306      0.026     12.639      0.000       0.279       0.382\ntreatment        -0.0221      0.017     -1.268      0.205      -0.056       0.012\nbaseline_kwh      0.1252      0.003     48.670      0.000       0.120       0.130\nvalid_week1       0.3306      0.026     12.639      0.000       0.279       0.382\ndevelopment      -0.0077      0.004     -1.737      0.082      -0.016       0.001\nbedroom_block    -0.0425      0.009     -4.691      0.000      -0.060      -0.025\n==============================================================================\nOmnibus:                        0.244   Durbin-Watson:                   1.996\nProb(Omnibus):                  0.885   Jarque-Bera (JB):                0.196\nSkew:                          -0.012   Prob(JB):                        0.907\nKurtosis:                       3.032   Cond. No.                     5.42e+15\n==============================================================================\n\nNotes:\n[1] Standard Errors are heteroscedasticity robust (HC2)\n[2] The smallest eigenvalue is 3.52e-26. This might indicate that there are\nstrong multicollinearity problems or that the design matrix is singular.",
+      "estimand": "Average Intent-to-Treat Effect"
+    },
+    {
+      "outcome": "Unknown",
+      "estimate": -9.9e-05,
+      "standard_error": 0.002044,
+      "confidence_interval": [
+        -0.004104,
+        0.003906
+      ],
+      "p_value": 0.961321,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Model includes treatment variable treatment, baseline energy use baseline_kwh, and missing baseline indicator valid_week8",
+        "Block fixed effects included for ['development', 'bedroom_block']",
+        "Missing data handled by complete-case analysis"
+      ],
+      "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:        avg_daily_week8   R-squared:                       0.369\nModel:                            OLS   Adj. R-squared:                  0.368\nMethod:                 Least Squares   F-statistic:                 1.628e+04\nDate:                Tue, 01 Dec 2026   Prob (F-statistic):               0.00\nTime:                        04:02:26   Log-Likelihood:                 4429.6\nNo. Observations:                3029   AIC:                            -8849.\nDf Residuals:                    3024   BIC:                            -8819.\nDf Model:                           4                                         \nCovariance Type:                  HC2                                         \n=================================================================================\n                    coef    std err          z      P>|z|      [0.025      0.975]\n---------------------------------------------------------------------------------\nintercept         0.0237      0.003      7.398      0.000       0.017       0.030\ntreatment     -9.911e-05      0.002     -0.048      0.961      -0.004       0.004\nbaseline_kwh      0.0128      0.000     40.472      0.000       0.012       0.013\nvalid_week8       0.0237      0.003      7.398      0.000       0.017       0.030\ndevelopment       0.0021      0.001      4.084      0.000       0.001       0.003\nbedroom_block     0.0018      0.001      1.693      0.090      -0.000       0.004\n==============================================================================\nOmnibus:                        0.083   Durbin-Watson:                   2.034\nProb(Omnibus):                  0.960   Jarque-Bera (JB):                0.117\nSkew:                           0.006   Prob(JB):                        0.943\nKurtosis:                       2.972   Cond. No.                     4.51e+15\n==============================================================================\n\nNotes:\n[1] Standard Errors are heteroscedasticity robust (HC2)\n[2] The smallest eigenvalue is 5.16e-26. This might indicate that there are\nstrong multicollinearity problems or that the design matrix is singular.",
+      "estimand": "Average Intent-to-Treat Effect"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 50.901,
+  "llm_calls": 1,
+  "llm_tokens": 8162,
+  "llm_cost": 0.00251,
+  "error": null
+}

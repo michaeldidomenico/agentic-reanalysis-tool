@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": 4.382891,
+      "standard_error": 0.253068,
+      "confidence_interval": [
+        3.886886,
+        4.878896
+      ],
+      "p_value": 0.0,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Model includes 2 block fixed effects",
+        "Missing data dropped from analysis",
+        "Using heteroskedasticity-robust (HC2) standard errors"
+      ],
+      "model_summary": "OLS with HC2 standard errors, 2 block dummies",
+      "estimand": "Average ITT effect on one-week energy use"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": 3.426859,
+      "standard_error": 0.205982,
+      "confidence_interval": [
+        3.023141,
+        3.830577
+      ],
+      "p_value": 0.0,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Model includes 2 block fixed effects",
+        "Missing data dropped from analysis",
+        "Using heteroskedasticity-robust (HC2) standard errors"
+      ],
+      "model_summary": "OLS with HC2 standard errors, 2 block dummies",
+      "estimand": "Average ITT effect on eight-week energy use"
+    }
+  ],
+  "conclusion_classification": "positive_statistically_significant",
+  "execution_time_seconds": 41.849,
+  "llm_calls": 1,
+  "llm_tokens": 7746,
+  "llm_cost": 0.002104,
+  "error": null
+}

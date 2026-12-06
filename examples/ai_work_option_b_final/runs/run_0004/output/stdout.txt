@@ -1,0 +1,38 @@
+[
+  {
+    "outcome": "week1_kwh",
+    "estimate": -0.1544765595016115,
+    "standard_error": 0.1214384509932493,
+    "p_value": 0.20335307880342834,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.39249592344838014,
+      0.08354280444515716
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Treatment effect: -0.1545 (SE: 0.1214)",
+    "estimand": "Average ITT effect on week1 outcome",
+    "decision_notes": [
+      "Using week1 outcome period",
+      "Excluding units with missing data in week1 period",
+      "Applied block fixed effects for development and bedroom size"
+    ]
+  },
+  {
+    "outcome": "week8_kwh",
+    "estimate": -0.018847866391214246,
+    "standard_error": 0.1135460897015855,
+    "p_value": 0.8681623873927926,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.24139820220632183,
+      0.20370246942389333
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Treatment effect: -0.0188 (SE: 0.1135)",
+    "estimand": "Average ITT effect on week8 outcome",
+    "decision_notes": [
+      "Using week8 outcome period",
+      "Excluding units with missing data in week8 period",
+      "Applied block fixed effects for development and bedroom size"
+    ]
+  }
+]

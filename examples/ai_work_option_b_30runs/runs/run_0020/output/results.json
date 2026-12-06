@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": -0.148916,
+      "standard_error": 0.124147,
+      "confidence_interval": [
+        -0.392239,
+        0.094407
+      ],
+      "p_value": 0.230327,
+      "n": 2837,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2837,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Using HC2 robust standard errors",
+        "Sample size: 2837 observations",
+        "Outcome variable: week1_kwh",
+        "Block fixed effects included: development x bedroom_block combinations"
+      ],
+      "model_summary": "OLS regression of week1_kwh on treatment, baseline_kwh, and block fixed effects",
+      "estimand": "Average Intent-to-Treat Effect"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": -0.020264,
+      "standard_error": 0.115994,
+      "confidence_interval": [
+        -0.247608,
+        0.207079
+      ],
+      "p_value": 0.861313,
+      "n": 2890,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2890,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Using HC2 robust standard errors",
+        "Sample size: 2890 observations",
+        "Outcome variable: week8_kwh",
+        "Block fixed effects included: development x bedroom_block combinations"
+      ],
+      "model_summary": "OLS regression of week8_kwh on treatment, baseline_kwh, and block fixed effects",
+      "estimand": "Average Intent-to-Treat Effect"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 72.12,
+  "llm_calls": 2,
+  "llm_tokens": 17105,
+  "llm_cost": 0.003032,
+  "error": null
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "avg_daily_week1",
+      "estimate": -0.021775,
+      "standard_error": 0.0175,
+      "confidence_interval": [
+        -0.056075,
+        0.012525
+      ],
+      "p_value": 0.213405,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used HC2 robust standard errors as specified.",
+        "Included block fixed effects (development x bedroom group).",
+        "Included baseline energy use and missing baseline indicator as covariates.",
+        "Excluded observations with missing outcome or treatment variables."
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Dependent variable: avg_daily_week1. Treatment variable: treatment",
+      "estimand": "Average Intent to Treat Effect"
+    },
+    {
+      "outcome": "avg_daily_week8",
+      "estimate": -0.000113,
+      "standard_error": 0.002044,
+      "confidence_interval": [
+        -0.004119,
+        0.003893
+      ],
+      "p_value": 0.955835,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used HC2 robust standard errors as specified.",
+        "Included block fixed effects (development x bedroom group).",
+        "Included baseline energy use and missing baseline indicator as covariates.",
+        "Excluded observations with missing outcome or treatment variables."
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Dependent variable: avg_daily_week8. Treatment variable: treatment",
+      "estimand": "Average Intent to Treat Effect"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 24.337,
+  "llm_calls": 1,
+  "llm_tokens": 7983,
+  "llm_cost": 0.001336,
+  "error": null
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": -0.152425,
+      "standard_error": 0.122502,
+      "confidence_interval": [
+        -0.392525,
+        0.087676
+      ],
+      "p_value": 0.213405,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Using complete-case analysis for primary estimands",
+        "Heteroskedasticity-robust standard errors (HC2) used",
+        "Model includes baseline energy use and block fixed effects"
+      ],
+      "model_summary": "R-squared: 0.438, Adj. R-squared: 0.437",
+      "estimand": "Average ITT effect on week1_kwh"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": -0.006338,
+      "standard_error": 0.114452,
+      "confidence_interval": [
+        -0.23066,
+        0.217984
+      ],
+      "p_value": 0.955835,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Using complete-case analysis for primary estimands",
+        "Heteroskedasticity-robust standard errors (HC2) used",
+        "Model includes baseline energy use and block fixed effects"
+      ],
+      "model_summary": "R-squared: 0.368, Adj. R-squared: 0.368",
+      "estimand": "Average ITT effect on week8_kwh"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 23.058,
+  "llm_calls": 1,
+  "llm_tokens": 7863,
+  "llm_cost": 0.00122,
+  "error": null
+}

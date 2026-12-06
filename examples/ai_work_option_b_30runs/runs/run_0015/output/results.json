@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": 0.046042,
+      "standard_error": 0.122443,
+      "confidence_interval": [
+        -0.193946,
+        0.286031
+      ],
+      "p_value": 0.706894,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Sample size: 2981 units",
+        "Model includes treatment indicator, baseline energy use, and block fixed effects",
+        "Block fixed effects created from development x bedroom block combinations"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Dependent variable: week1_kwh",
+      "estimand": "Average ITT effect on one_week energy use"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": 0.093909,
+      "standard_error": 0.114649,
+      "confidence_interval": [
+        -0.130804,
+        0.318622
+      ],
+      "p_value": 0.412729,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Sample size: 3029 units",
+        "Model includes treatment indicator, baseline energy use, and block fixed effects",
+        "Block fixed effects created from development x bedroom block combinations"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Dependent variable: week8_kwh",
+      "estimand": "Average ITT effect on eight_week energy use"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 44.802,
+  "llm_calls": 1,
+  "llm_tokens": 7735,
+  "llm_cost": 0.001095,
+  "error": null
+}

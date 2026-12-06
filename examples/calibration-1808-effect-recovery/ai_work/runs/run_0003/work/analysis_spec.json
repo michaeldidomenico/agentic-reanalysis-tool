@@ -1,0 +1,227 @@
+{
+  "run_id": "1808_analysis",
+  "archetype": "bayesian_specialist",
+  "plan_contract_path": "input/plan_contract.json",
+  "plan_evidence_path": "input/plan_evidence.yaml",
+  "data_inventory_path": "input/data_inventory.json",
+  "files_to_use": [
+    "raw_data/hud_energy_calibration.csv"
+  ],
+  "planned_analyses": [
+    {
+      "id": "analysis_1_week",
+      "name": "Average Daily Energy Use in the Week After Feedback Letter",
+      "section": "Statistical Models & Hypothesis Tests",
+      "source_text": "Do public housing residents reduce average daily energy use in the week after they are sent the first feedback letter on their energy use?",
+      "is_primary": true,
+      "outcome": {
+        "plan_label": "One week",
+        "exact_text": "the average daily energy use for one week after expected receipt of the first letter (August 22 - 28, 2018)",
+        "mapped_variable": "week1_kwh",
+        "file": "raw_data/hud_energy_calibration.csv",
+        "rationale": "This is the primary outcome variable for the one-week analysis."
+      },
+      "treatment_variable": {
+        "mapped_variable": "treatment",
+        "file": "raw_data/hud_energy_calibration.csv"
+      },
+      "estimand": "average intent to treat (ITT) effect of being mailed energy-use feedback letter(s) to public housing residents on average daily energy use.",
+      "exclusion_criteria": [
+        "Units sent non-personalized letters (or control units with missing data) will be excluded from analysis of one-week effects.",
+        "Units sent more than two non-personalized letters (or control units with missing data for more than two periods) will be excluded from analysis of eight-week effects.",
+        "The analytic sample will exclude units with missing data for more than 75 percent of the outcome period of interest.",
+        "Included units are those such that for the one-week outcome period, units must have at least 60 valid minutes of data."
+      ],
+      "statistical_method": {
+        "model_family": "linear regression",
+        "covariates": [
+          "baseline_kwh",
+          "missing_baseline"
+        ],
+        "standard_errors": "heteroskedasticity robust (HC2)",
+        "transformations": [],
+        "exact_text": "The primary statistical model for both research questions is: Y_ib = \u03b2_0 + \u03b2_1T_ib + Z'_ib + \u03b1_b + \u03b5_ib."
+      },
+      "hypothesis_test": "Standard inference criteria will be used: two-tailed tests and three threshold p-values: 1%, 5%, and 10%.",
+      "other_notes": [],
+      "assumptions": []
+    },
+    {
+      "id": "analysis_8_week",
+      "name": "Average Daily Energy Use in the Eight Week Period After Feedback Letters",
+      "section": "Statistical Models & Hypothesis Tests",
+      "source_text": "Do public housing residents reduce average daily energy use in the eight week period when they are sent four feedback letters on their energy use?",
+      "is_primary": true,
+      "outcome": {
+        "plan_label": "Eight week",
+        "exact_text": "the average daily energy use for eight weeks after expected receipt of the first letter (August 22 - October 16, 2018)",
+        "mapped_variable": "week8_kwh",
+        "file": "raw_data/hud_energy_calibration.csv",
+        "rationale": "This is the primary outcome variable for the eight-week analysis."
+      },
+      "treatment_variable": {
+        "mapped_variable": "treatment",
+        "file": "raw_data/hud_energy_calibration.csv"
+      },
+      "estimand": "average intent to treat (ITT) effect of being mailed energy-use feedback letter(s) to public housing residents on average daily energy use.",
+      "exclusion_criteria": [
+        "Units sent non-personalized letters (or control units with missing data) will be excluded from analysis of one-week effects.",
+        "Units sent more than two non-personalized letters (or control units with missing data for more than two periods) will be excluded from analysis of eight-week effects.",
+        "The analytic sample will exclude units with missing data for more than 75 percent of the outcome period of interest.",
+        "Included units are those such that for the eight-week outcome period, units must have at least 60 valid minutes of data."
+      ],
+      "statistical_method": {
+        "model_family": "linear regression",
+        "covariates": [
+          "baseline_kwh",
+          "missing_baseline"
+        ],
+        "standard_errors": "heteroskedasticity robust (HC2)",
+        "transformations": [],
+        "exact_text": "The primary statistical model for both research questions is: Y_ib = \u03b2_0 + \u03b2_1T_ib + Z'_ib + \u03b1_b + \u03b5_ib."
+      },
+      "hypothesis_test": "Standard inference criteria will be used: two-tailed tests and three threshold p-values: 1%, 5%, and 10%.",
+      "other_notes": [],
+      "assumptions": []
+    },
+    {
+      "id": "sensitivity_analysis",
+      "name": "Sensitivity Analysis for Missing Data",
+      "section": "Treatment of Missing Data",
+      "source_text": "For sensitivity checks, these units will be included to test the robustness of the primary findings.",
+      "is_primary": false,
+      "outcome": {
+        "plan_label": "Sensitivity Analysis",
+        "exact_text": "To maximize the use of available data the sample exclusion criteria will be based on the outcome period for the specific research question.",
+        "mapped_variable": "week1_kwh, week8_kwh",
+        "file": "raw_data/hud_energy_calibration.csv",
+        "rationale": "This analysis assesses the robustness of primary findings by including units with missing data."
+      },
+      "treatment_variable": {
+        "mapped_variable": "treatment",
+        "file": "raw_data/hud_energy_calibration.csv"
+      },
+      "estimand": "sensitivity of primary results to the inclusion of units with missing data.",
+      "exclusion_criteria": [],
+      "statistical_method": {
+        "model_family": "linear regression",
+        "covariates": [
+          "baseline_kwh",
+          "missing_baseline"
+        ],
+        "standard_errors": "heteroskedasticity robust (HC2)",
+        "transformations": [],
+        "exact_text": "The primary statistical model for both research questions is: Y_ib = \u03b2_0 + \u03b2_1T_ib + Z'_ib + \u03b1_b + \u03b5_ib."
+      },
+      "hypothesis_test": "Standard inference criteria will be used: two-tailed tests and three threshold p-values: 1%, 5%, and 10%.",
+      "other_notes": [
+        "Include analysis of units with non-personalized letters for robustness checks."
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "exploratory_analysis",
+      "name": "Exploratory Analysis on Energy Use by Day or Week",
+      "section": "Exploratory Analysis",
+      "source_text": "Exploratory analysis will examine if feedback letters affect energy use by day or week during the outcome period.",
+      "is_primary": false,
+      "outcome": {
+        "plan_label": "Exploratory Analysis",
+        "exact_text": "Exploratory analysis will examine if feedback letters affect energy use by day or week during the outcome period, by outside temperature (e.g, relatively hot or cold days), and by time of day.",
+        "mapped_variable": "week1_kwh, week8_kwh",
+        "file": "raw_data/hud_energy_calibration.csv",
+        "rationale": "This analysis will explore potential effects of feedback letters on energy use across different dimensions."
+      },
+      "treatment_variable": {
+        "mapped_variable": "treatment",
+        "file": "raw_data/hud_energy_calibration.csv"
+      },
+      "estimand": "effects of feedback letters on energy use across different dimensions.",
+      "exclusion_criteria": [],
+      "statistical_method": {
+        "model_family": "linear regression",
+        "covariates": [
+          "baseline_kwh",
+          "missing_baseline"
+        ],
+        "standard_errors": "heteroskedasticity robust (HC2)",
+        "transformations": [],
+        "exact_text": "Exploratory analysis will examine if feedback letters affect energy use by day or week during the outcome period."
+      },
+      "hypothesis_test": "Standard inference criteria will be used: two-tailed tests and three threshold p-values: 1%, 5%, and 10%.",
+      "other_notes": [],
+      "assumptions": []
+    },
+    {
+      "id": "subgroup_analysis",
+      "name": "Subgroup Analysis by Bedroom Size and Household Demographics",
+      "section": "Exploratory Analysis",
+      "source_text": "Subgroup analysis will examine whether effects differ based on baseline energy use, bedroom size, development, and, if data are available by household demographics.",
+      "is_primary": false,
+      "outcome": {
+        "plan_label": "Subgroup Analysis",
+        "exact_text": "Subgroup analysis will examine whether effects differ based on baseline energy use, bedroom size, development, and, if data are available by household demographics.",
+        "mapped_variable": "week1_kwh, week8_kwh",
+        "file": "raw_data/hud_energy_calibration.csv",
+        "rationale": "This analysis will explore potential effects of feedback letters on energy use by various subgroups."
+      },
+      "treatment_variable": {
+        "mapped_variable": "treatment",
+        "file": "raw_data/hud_energy_calibration.csv"
+      },
+      "estimand": "effects of feedback letters on energy use across different subgroups.",
+      "exclusion_criteria": [],
+      "statistical_method": {
+        "model_family": "linear regression",
+        "covariates": [
+          "baseline_kwh",
+          "missing_baseline"
+        ],
+        "standard_errors": "heteroskedasticity robust (HC2)",
+        "transformations": [],
+        "exact_text": "Subgroup analysis will examine whether effects differ based on baseline energy use, bedroom size, development, and, if data are available by household demographics."
+      },
+      "hypothesis_test": "Standard inference criteria will be used: two-tailed tests and three threshold p-values: 1%, 5%, and 10%.",
+      "other_notes": [],
+      "assumptions": []
+    }
+  ],
+  "decision_audit": [
+    {
+      "decision_point": "Selection of outcome variables",
+      "plan_constraint": "Use primary outcome variables as specified in the analysis plan.",
+      "archetype_guidance": "Focus on primary analyses first, then include exploratory analyses.",
+      "options_considered": [
+        "Use only primary outcomes.",
+        "Include exploratory and subgroup analyses."
+      ],
+      "choice": "Include both primary and exploratory analyses.",
+      "rationale": "To provide a comprehensive view of the effects of feedback letters.",
+      "data_evidence": "Data inventory confirms availability of required outcome variables."
+    },
+    {
+      "decision_point": "Handling of missing data",
+      "plan_constraint": "Follow guidelines for imputation and exclusion of missing data.",
+      "archetype_guidance": "Ensure robustness by testing sensitivity to missing data.",
+      "options_considered": [
+        "Impute missing values.",
+        "Exclude units with excessive missing data."
+      ],
+      "choice": "Impute missing values and apply specified exclusion criteria.",
+      "rationale": "To maximize data use while adhering to analysis plan.",
+      "data_evidence": "Missing data rates are documented in the data inventory."
+    },
+    {
+      "decision_point": "Selection of statistical methods",
+      "plan_constraint": "Use linear regression with robust standard errors as specified.",
+      "archetype_guidance": "Include covariates to enhance precision.",
+      "options_considered": [
+        "Use simple regression.",
+        "Use regression with covariates."
+      ],
+      "choice": "Use regression with covariates.",
+      "rationale": "Enhances precision and statistical power.",
+      "data_evidence": "Covariates are identified in the data inventory."
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "total_runs": 5,
+  "accepted_runs": 4,
+  "rejected_runs": 1,
+  "acceptance_rate": 0.8,
+  "rejection_reasons": [
+    "Ungrounded outcome name(s) after retry: week1_kwh, week8_kwh. Outcome names must appear in the analysis code or DECISIONS.md."
+  ],
+  "estimates_by_outcome": {
+    "avg_daily_week1": {
+      "count": 1,
+      "mean_estimate": 0.006577,
+      "std_estimate": 0.0,
+      "median_estimate": 0.006577,
+      "raw_estimates": [
+        0.006577
+      ]
+    },
+    "avg_daily_week8": {
+      "count": 1,
+      "mean_estimate": 0.001677,
+      "std_estimate": 0.0,
+      "median_estimate": 0.001677,
+      "raw_estimates": [
+        0.001677
+      ]
+    },
+    "week1_kwh": {
+      "count": 3,
+      "mean_estimate": -0.02011366666666667,
+      "std_estimate": 0.09355824102783368,
+      "median_estimate": 0.046042,
+      "raw_estimates": [
+        -0.152425,
+        0.046042,
+        0.046042
+      ]
+    },
+    "week8_kwh": {
+      "count": 3,
+      "mean_estimate": 0.060493333333333336,
+      "std_estimate": 0.04725688899573856,
+      "median_estimate": 0.093909,
+      "raw_estimates": [
+        -0.006338,
+        0.093909,
+        0.093909
+      ]
+    }
+  },
+  "total_llm_usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 48562,
+    "estimated_cost": 0.00899,
+    "currency": "USD"
+  },
+  "decision_audit_summary": {
+    "total_decisions": 24,
+    "decision_points": [
+      {
+        "decision_point": "Agent choice",
+        "unique_choices": 14,
+        "choice_counts": {
+          "Used HC2 robust standard errors": 2,
+          "Block fixed effects included (development x bedroom group)": 2,
+          "Baseline energy use included as covariate": 2,
+          "Model estimated using OLS with cluster-robust standard errors": 2,
+          "Using complete-case analysis for primary estimands": 2,
+          "Heteroskedasticity-robust standard errors (HC2) used": 2,
+          "Model includes baseline energy use and block fixed effects": 2,
+          "Model includes treatment indicator and baseline energy use as covariates": 2,
+          "Block fixed effects included for development and bedroom size combinations": 2,
+          "Using week1_kwh as outcome variable": 1,
+          "Sample size: 2981": 1,
+          "Model includes treatment indicator, baseline kWh, missing baseline indicator, and block fixed effects": 2,
+          "Using week8_kwh as outcome variable": 1,
+          "Sample size: 3029": 1
+        },
+        "runs": 24
+      }
+    ]
+  }
+}

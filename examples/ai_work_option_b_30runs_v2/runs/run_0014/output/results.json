@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "avg_daily_week1",
+      "estimate": -0.022119,
+      "standard_error": 0.017442,
+      "confidence_interval": [
+        -0.056305,
+        0.012068
+      ],
+      "p_value": 0.204764,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Model includes: treatment, baseline_kwh, development, bedroom_block, missing_baseline",
+        "Sample size: 2981 observations",
+        "Missing data handled by listwise deletion",
+        "Standard errors are heteroskedasticity-robust (HC2)"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Dependent variable: avg_daily_week1",
+      "estimand": "Average daily energy use reduction in one week"
+    },
+    {
+      "outcome": "avg_daily_week8",
+      "estimate": -9.9e-05,
+      "standard_error": 0.002044,
+      "confidence_interval": [
+        -0.004104,
+        0.003906
+      ],
+      "p_value": 0.961321,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Model includes: treatment, baseline_kwh, development, bedroom_block, missing_baseline",
+        "Sample size: 3029 observations",
+        "Missing data handled by listwise deletion",
+        "Standard errors are heteroskedasticity-robust (HC2)"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Dependent variable: avg_daily_week8",
+      "estimand": "Average daily energy use reduction in eight weeks"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 51.618,
+  "llm_calls": 1,
+  "llm_tokens": 7943,
+  "llm_cost": 0.001297,
+  "error": null
+}

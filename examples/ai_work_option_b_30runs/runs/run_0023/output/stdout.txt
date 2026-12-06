@@ -1,0 +1,40 @@
+[
+  {
+    "outcome": "avg_daily_energy_week1",
+    "estimate": -0.023287358733648574,
+    "standard_error": 0.017353394836045092,
+    "p_value": 0.1796127587740901,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.05729938762180031,
+      0.010724670154503166
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. N=2981",
+    "estimand": "Average ITT effect of receiving feedback letter on avg_daily_energy_week1",
+    "decision_notes": [
+      "Coefficient for treatment: -0.0233",
+      "Standard Error: 0.0174",
+      "P-value: 0.1796",
+      "95% CI: [-0.0573, 0.0107]"
+    ]
+  },
+  {
+    "outcome": "avg_daily_energy_week8",
+    "estimate": -0.0002396275585070732,
+    "standard_error": 0.0020352702629465873,
+    "p_value": 0.9062756815491119,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.00422868397268775,
+      0.003749428855673604
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. N=3029",
+    "estimand": "Average ITT effect of receiving feedback letter on avg_daily_energy_week8",
+    "decision_notes": [
+      "Coefficient for treatment: -0.0002",
+      "Standard Error: 0.0020",
+      "P-value: 0.9063",
+      "95% CI: [-0.0042, 0.0037]"
+    ]
+  }
+]

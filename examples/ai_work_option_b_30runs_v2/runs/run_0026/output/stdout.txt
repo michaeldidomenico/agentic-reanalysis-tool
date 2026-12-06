@@ -1,0 +1,38 @@
+[
+  {
+    "outcome": "avg_daily_kwh",
+    "estimate": 0.046042323163700674,
+    "standard_error": 0.12244316428824956,
+    "p_value": 0.7068944711987494,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.19394627884126847,
+      0.2860309251686698
+    ],
+    "model_summary": "OLS Regression Results: One-week energy use reduction",
+    "estimand": "One-week energy use reduction",
+    "decision_notes": [
+      "Estimate represents average intent-to-treat effect of receiving energy feedback letter(s)",
+      "Model includes block fixed effects (development x bedroom size group)",
+      "Heteroskedasticity-robust standard errors (HC2) used"
+    ]
+  },
+  {
+    "outcome": "avg_daily_kwh",
+    "estimate": 0.09390946337341208,
+    "standard_error": 0.11464948815317387,
+    "p_value": 0.41272902540420475,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.1308035334068087,
+      0.3186224601536328
+    ],
+    "model_summary": "OLS Regression Results: Eight-week energy use reduction",
+    "estimand": "Eight-week energy use reduction",
+    "decision_notes": [
+      "Estimate represents average intent-to-treat effect of receiving energy feedback letter(s)",
+      "Model includes block fixed effects (development x bedroom size group)",
+      "Heteroskedasticity-robust standard errors (HC2) used"
+    ]
+  }
+]

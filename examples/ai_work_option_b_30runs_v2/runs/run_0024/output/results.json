@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": 0.046042,
+      "standard_error": 0.122443,
+      "confidence_interval": [
+        -0.193946,
+        0.286031
+      ],
+      "p_value": 0.706894,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Model includes 28 block fixed effects",
+        "Treatment effect estimated as average intent-to-treat effect"
+      ],
+      "model_summary": "OLS with HC2 robust SEs. N=2981",
+      "estimand": "Average daily energy use reduction in one week"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": 0.093909,
+      "standard_error": 0.114649,
+      "confidence_interval": [
+        -0.130804,
+        0.318622
+      ],
+      "p_value": 0.412729,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Model includes 28 block fixed effects",
+        "Treatment effect estimated as average intent-to-treat effect"
+      ],
+      "model_summary": "OLS with HC2 robust SEs. N=3029",
+      "estimand": "Average daily energy use reduction in eight weeks"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 36.48,
+  "llm_calls": 1,
+  "llm_tokens": 7878,
+  "llm_cost": 0.001233,
+  "error": null
+}

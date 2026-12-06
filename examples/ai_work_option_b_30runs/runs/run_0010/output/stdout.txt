@@ -1,0 +1,38 @@
+[
+  {
+    "outcome": "week1_kwh",
+    "estimate": -0.021870631460058246,
+    "standard_error": 0.017508987418858535,
+    "p_value": 0.2116252574391314,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.05618824680102097,
+      0.01244698388090448
+    ],
+    "model_summary": "OLS with HC2 standard errors. Dependent variable: average daily energy use during one week. Treatment effect coefficient: -0.0219 (SE: 0.0175)",
+    "estimand": "Average intent-to-treat effect of receiving energy-use feedback letters on average daily energy use during one week",
+    "decision_notes": [
+      "Used complete case analysis for each outcome period",
+      "Applied heteroskedasticity-robust (HC2) standard errors",
+      "Model includes treatment indicator, baseline energy use, and block fixed effects"
+    ]
+  },
+  {
+    "outcome": "week8_kwh",
+    "estimate": -7.811415675063934e-05,
+    "standard_error": 0.002049335881949685,
+    "p_value": 0.9695945445956348,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.004094812485372022,
+      0.0039385841718707435
+    ],
+    "model_summary": "OLS with HC2 standard errors. Dependent variable: average daily energy use during eight weeks. Treatment effect coefficient: -0.0001 (SE: 0.0020)",
+    "estimand": "Average intent-to-treat effect of receiving energy-use feedback letters on average daily energy use during eight weeks",
+    "decision_notes": [
+      "Used complete case analysis for each outcome period",
+      "Applied heteroskedasticity-robust (HC2) standard errors",
+      "Model includes treatment indicator, baseline energy use, and block fixed effects"
+    ]
+  }
+]

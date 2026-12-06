@@ -1,0 +1,38 @@
+[
+  {
+    "estimate": -0.1530944202204182,
+    "standard_error": 0.12256291193201001,
+    "p_value": 0.2116252574391011,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.39331331344751225,
+      0.08712447300667586
+    ],
+    "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:              week1_kwh   R-squared:                       0.437\nModel:                            OLS   Adj. R-squared:                  0.437\nMethod:                 Least Squares   F-statistic:                     1173.\nDate:                Tue, 01 Dec 2026   Prob (F-statistic):               0.00\nTime:                        04:03:18   Log-Likelihood:                -7830.4\nNo. Observations:                2981   AIC:                         1.567e+04\nDf Residuals:                    2978   BIC:                         1.568e+04\nDf Model:                           2                                         \nCovariance Type:                  HC2                                         \n================================================================================\n                   coef    std err          z      P>|z|      [0.025      0.975]\n--------------------------------------------------------------------------------\nconst            3.9035      0.332     11.742      0.000       3.252       4.555\ntreatment       -0.1531      0.123     -1.249      0.212      -0.393       0.087\nbaseline_kwh     0.8760      0.018     48.379      0.000       0.840       0.911\n==============================================================================\nOmnibus:                        0.824   Durbin-Watson:                   1.992\nProb(Omnibus):                  0.662   Jarque-Bera (JB):                0.758\nSkew:                          -0.031   Prob(JB):                        0.684\nKurtosis:                       3.049   Cond. No.                         98.8\n==============================================================================\n\nNotes:\n[1] Standard Errors are heteroscedasticity robust (HC2)",
+    "estimand": "Average intent-to-treat effect of receiving energy feedback letter on week1_kwh",
+    "decision_notes": [
+      "Sample size: 2981 units",
+      "Model includes baseline energy use as covariate",
+      "Robust standard errors (HC2) used"
+    ],
+    "outcome": "week1_kwh"
+  },
+  {
+    "estimate": -0.004374392778011829,
+    "standard_error": 0.11476280938918199,
+    "p_value": 0.9695945445958013,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.22930536594544368,
+      0.22055658038942003
+    ],
+    "model_summary": "                            OLS Regression Results                            \n==============================================================================\nDep. Variable:              week8_kwh   R-squared:                       0.365\nModel:                            OLS   Adj. R-squared:                  0.364\nMethod:                 Least Squares   F-statistic:                     816.6\nDate:                Tue, 01 Dec 2026   Prob (F-statistic):          2.50e-284\nTime:                        04:03:18   Log-Likelihood:                -7772.8\nNo. Observations:                3029   AIC:                         1.555e+04\nDf Residuals:                    3026   BIC:                         1.557e+04\nDf Model:                           2                                         \nCovariance Type:                  HC2                                         \n================================================================================\n                   coef    std err          z      P>|z|      [0.025      0.975]\n--------------------------------------------------------------------------------\nconst            3.3245      0.323     10.285      0.000       2.691       3.958\ntreatment       -0.0044      0.115     -0.038      0.970      -0.229       0.221\nbaseline_kwh     0.7169      0.018     40.299      0.000       0.682       0.752\n==============================================================================\nOmnibus:                        0.038   Durbin-Watson:                   2.026\nProb(Omnibus):                  0.981   Jarque-Bera (JB):                0.065\nSkew:                           0.003   Prob(JB):                        0.968\nKurtosis:                       2.978   Cond. No.                         99.8\n==============================================================================\n\nNotes:\n[1] Standard Errors are heteroscedasticity robust (HC2)",
+    "estimand": "Average intent-to-treat effect of receiving energy feedback letter on week8_kwh",
+    "decision_notes": [
+      "Sample size: 3029 units",
+      "Model includes baseline energy use as covariate",
+      "Robust standard errors (HC2) used"
+    ],
+    "outcome": "week8_kwh"
+  }
+]

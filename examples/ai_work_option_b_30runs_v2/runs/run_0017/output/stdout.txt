@@ -1,0 +1,40 @@
+[
+  {
+    "outcome": "avg_daily_week1",
+    "estimate": -0.02177494356911742,
+    "standard_error": 0.01750035160930033,
+    "p_value": 0.21340481104533193,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.05607500244013364,
+      0.012525115301898797
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Dependent variable: avg_daily_week1. Treatment variable: treatment",
+    "estimand": "Average Intent to Treat Effect",
+    "decision_notes": [
+      "Used HC2 robust standard errors as specified.",
+      "Included block fixed effects (development x bedroom group).",
+      "Included baseline energy use and missing baseline indicator as covariates.",
+      "Excluded observations with missing outcome or treatment variables."
+    ]
+  },
+  {
+    "outcome": "avg_daily_week8",
+    "estimate": -0.00011318604916152416,
+    "standard_error": 0.0020437872946129578,
+    "p_value": 0.9558352968683536,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.004118935538663474,
+      0.0038925634403404255
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Dependent variable: avg_daily_week8. Treatment variable: treatment",
+    "estimand": "Average Intent to Treat Effect",
+    "decision_notes": [
+      "Used HC2 robust standard errors as specified.",
+      "Included block fixed effects (development x bedroom group).",
+      "Included baseline energy use and missing baseline indicator as covariates.",
+      "Excluded observations with missing outcome or treatment variables."
+    ]
+  }
+]

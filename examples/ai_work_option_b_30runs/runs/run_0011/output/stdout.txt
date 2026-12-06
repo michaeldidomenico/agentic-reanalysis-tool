@@ -1,0 +1,38 @@
+[
+  {
+    "outcome": "avg_daily_week1",
+    "estimate": -0.023287358733649368,
+    "standard_error": 0.017353394836045085,
+    "p_value": 0.17961275877407512,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.05729938762180109,
+      0.010724670154502357
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. R-squared: 0.4573",
+    "estimand": "Average intent-to-treat effect on average daily energy use (one week)",
+    "decision_notes": [
+      "Using 2981 units for average daily energy use (one week) analysis",
+      "Block fixed effects included (development x bedroom block)",
+      "HC2 robust standard errors used"
+    ]
+  },
+  {
+    "outcome": "avg_daily_week8",
+    "estimate": -0.0002396275585070983,
+    "standard_error": 0.0020352702629465843,
+    "p_value": 0.906275681549102,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.004228683972687769,
+      0.0037494288556735728
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. R-squared: 0.3822",
+    "estimand": "Average intent-to-treat effect on average daily energy use (eight weeks)",
+    "decision_notes": [
+      "Using 3029 units for average daily energy use (eight weeks) analysis",
+      "Block fixed effects included (development x bedroom block)",
+      "HC2 robust standard errors used"
+    ]
+  }
+]

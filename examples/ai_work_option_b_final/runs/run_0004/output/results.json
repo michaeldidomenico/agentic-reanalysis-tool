@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": -0.154477,
+      "standard_error": 0.121438,
+      "confidence_interval": [
+        -0.392496,
+        0.083543
+      ],
+      "p_value": 0.203353,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Using week1 outcome period",
+        "Excluding units with missing data in week1 period",
+        "Applied block fixed effects for development and bedroom size"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Treatment effect: -0.1545 (SE: 0.1214)",
+      "estimand": "Average ITT effect on week1 outcome"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": -0.018848,
+      "standard_error": 0.113546,
+      "confidence_interval": [
+        -0.241398,
+        0.203702
+      ],
+      "p_value": 0.868162,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Using week8 outcome period",
+        "Excluding units with missing data in week8 period",
+        "Applied block fixed effects for development and bedroom size"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Treatment effect: -0.0188 (SE: 0.1135)",
+      "estimand": "Average ITT effect on week8 outcome"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 23.119,
+  "llm_calls": 1,
+  "llm_tokens": 8086,
+  "llm_cost": 0.001437,
+  "error": null
+}

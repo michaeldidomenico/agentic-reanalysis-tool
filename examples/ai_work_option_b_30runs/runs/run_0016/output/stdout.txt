@@ -1,0 +1,38 @@
+[
+  {
+    "outcome": "week1_kwh",
+    "estimate": -0.12782793119637323,
+    "standard_error": 0.12508998672981456,
+    "p_value": 0.3068340078640476,
+    "n_analytic": 2837,
+    "confidence_interval": [
+      -0.3730043051868097,
+      0.11734844279406328
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Dependent variable: average daily energy use (one week). Treatment effect: -0.1278 (SE: 0.1251)",
+    "estimand": "Average ITT effect on one-week average daily energy use",
+    "decision_notes": [
+      "Sample size: 2837",
+      "Outcome variable: average daily energy use (one week)",
+      "Model includes: treatment indicator, baseline kWh, missing baseline indicator, block fixed effects"
+    ]
+  },
+  {
+    "outcome": "week8_kwh",
+    "estimate": -0.010568711281992335,
+    "standard_error": 0.11747397489742684,
+    "p_value": 0.9283139109242144,
+    "n_analytic": 2890,
+    "confidence_interval": [
+      -0.2408177020809489,
+      0.21968027951696426
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Dependent variable: average daily energy use (eight weeks). Treatment effect: -0.0106 (SE: 0.1175)",
+    "estimand": "Average ITT effect on eight-week average daily energy use",
+    "decision_notes": [
+      "Sample size: 2890",
+      "Outcome variable: average daily energy use (eight weeks)",
+      "Model includes: treatment indicator, baseline kWh, missing baseline indicator, block fixed effects"
+    ]
+  }
+]

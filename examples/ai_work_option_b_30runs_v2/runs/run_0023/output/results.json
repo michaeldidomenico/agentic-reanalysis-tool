@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "avg_daily_week1",
+      "estimate": -0.034743,
+      "standard_error": 0.021694,
+      "confidence_interval": [
+        -0.077263,
+        0.007777
+      ],
+      "p_value": 0.109266,
+      "n": 1922,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 1922,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used HC2 robust standard errors as specified",
+        "Model includes treatment indicator, baseline energy use, and block fixed effects",
+        "Analysis excludes observations with missing outcome data",
+        "No explicit missing baseline indicator in data, assumed all baseline data valid"
+      ],
+      "model_summary": "OLS regression for one-week outcome: \u03b2\u2081 = -0.0347, SE = 0.0217, p = 0.1093",
+      "estimand": "Average intent-to-treat effect of receiving energy feedback letter on average daily energy use in one week"
+    },
+    {
+      "outcome": "avg_daily_week8",
+      "estimate": -0.000174,
+      "standard_error": 0.002564,
+      "confidence_interval": [
+        -0.005199,
+        0.004851
+      ],
+      "p_value": 0.945864,
+      "n": 1922,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 1922,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used HC2 robust standard errors as specified",
+        "Model includes treatment indicator, baseline energy use, and block fixed effects",
+        "Analysis excludes observations with missing outcome data",
+        "No explicit missing baseline indicator in data, assumed all baseline data valid"
+      ],
+      "model_summary": "OLS regression for eight-week outcome: \u03b2\u2081 = -0.0002, SE = 0.0026, p = 0.9459",
+      "estimand": "Average intent-to-treat effect of receiving energy feedback letters on average daily energy use in eight weeks"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 47.928,
+  "llm_calls": 1,
+  "llm_tokens": 8473,
+  "llm_cost": 0.001814,
+  "error": null
+}

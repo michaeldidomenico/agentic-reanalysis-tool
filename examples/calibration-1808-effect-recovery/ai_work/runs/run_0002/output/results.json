@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0",
+  "run_id": "1808_analysis",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "analysis_id": "analysis_week1",
+      "analysis_name": "Average Daily Energy Use in the Week After First Feedback Letter",
+      "section": "Statistical Models",
+      "outcome": "One week",
+      "outcome_exact_text": "the average daily energy use for one week after expected receipt of the first letter (August 22 - 28, 2018)",
+      "estimand": "the average intent to treat (ITT) effect of being mailed energy-use feedback letter(s)",
+      "hypothesis_test": "Standard inference criteria will be used: two-tailed tests and three threshold p-values: 1%, 5%, and 10%.",
+      "other_notes": [
+        "Analysis will exclude units with missing data for more than 75 percent of the outcome period."
+      ],
+      "estimate": -0.626649,
+      "standard_error": 0.130643,
+      "confidence_interval": [
+        -0.882822,
+        -0.370476
+      ],
+      "p_value": 2e-06,
+      "n": 2656,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2656,
+      "applied_exclusions": [],
+      "validation_warnings": [],
+      "model_summary": "Model summary unavailable due to singular matrix"
+    },
+    {
+      "analysis_id": "analysis_week8",
+      "analysis_name": "Average Daily Energy Use in the Eight Weeks After First Feedback Letter",
+      "section": "Statistical Models",
+      "outcome": "Eight week",
+      "outcome_exact_text": "the average daily energy use for eight weeks after expected receipt of the first letter (August 22 - October 16, 2018)",
+      "estimand": "the average intent to treat (ITT) effect of being mailed energy-use feedback letter(s)",
+      "hypothesis_test": "Standard inference criteria will be used: two-tailed tests and three threshold p-values: 1%, 5%, and 10%.",
+      "other_notes": [
+        "Analysis will exclude units with missing data for more than 75 percent of the outcome period."
+      ],
+      "estimate": -0.006042,
+      "standard_error": 0.005198,
+      "confidence_interval": [
+        -0.016229,
+        0.004145
+      ],
+      "p_value": 0.245033,
+      "n": 1645,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 1645,
+      "applied_exclusions": [],
+      "validation_warnings": [],
+      "model_summary": "Model summary unavailable due to singular matrix"
+    },
+    {
+      "analysis_id": "exploratory_analysis",
+      "analysis_name": "Exploratory Analyses on Energy Use",
+      "section": "Exploratory Analysis",
+      "outcome": "Exploratory outcomes",
+      "outcome_exact_text": "energy use by day or week during the outcome period",
+      "estimand": "Effects of feedback letters on energy use by different factors.",
+      "hypothesis_test": "No formal hypothesis tests are specified for exploratory analyses.",
+      "other_notes": [
+        "Subgroup analysis will examine whether effects differ based on baseline energy use, bedroom size, development, and household demographics."
+      ],
+      "estimate": -0.834699,
+      "standard_error": 0.144497,
+      "confidence_interval": [
+        -1.117908,
+        -0.551489
+      ],
+      "p_value": 0.0,
+      "n": 2916,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2916,
+      "applied_exclusions": [],
+      "validation_warnings": [],
+      "model_summary": "Model summary unavailable due to singular matrix"
+    }
+  ],
+  "decision_audit": [
+    {
+      "decision_point": "Analysis execution",
+      "plan_constraint": "The primary statistical model for both research questions is: Yib = 0 + 1 Tib + Z'ib + b + ib",
+      "archetype_guidance": "Archetype: mixed_methods_evaluator",
+      "options_considered": [
+        "LLM-generated implementation"
+      ],
+      "choice": "LLM-generated code execution",
+      "rationale": "Executor generates and runs analysis code via LLM based on the analysis spec.",
+      "data_evidence": "Data file: hud_energy_calibration.csv; N=2656"
+    },
+    {
+      "decision_point": "Analysis execution",
+      "plan_constraint": "The primary statistical model for both research questions is: Yib = 0 + 1 Tib + Z'ib + b + ib",
+      "archetype_guidance": "Archetype: mixed_methods_evaluator",
+      "options_considered": [
+        "LLM-generated implementation"
+      ],
+      "choice": "LLM-generated code execution",
+      "rationale": "Executor generates and runs analysis code via LLM based on the analysis spec.",
+      "data_evidence": "Data file: hud_energy_calibration.csv; N=1645"
+    },
+    {
+      "decision_point": "Analysis execution",
+      "plan_constraint": "Exploratory analyses will be conducted as described in the analysis plan.",
+      "archetype_guidance": "Archetype: mixed_methods_evaluator",
+      "options_considered": [
+        "LLM-generated implementation"
+      ],
+      "choice": "LLM-generated code execution",
+      "rationale": "Executor generates and runs analysis code via LLM based on the analysis spec.",
+      "data_evidence": "Data file: hud_energy_calibration.csv; N=2916"
+    }
+  ],
+  "conclusion_classification": "negative_statistically_significant",
+  "execution_time_seconds": 50.991
+}

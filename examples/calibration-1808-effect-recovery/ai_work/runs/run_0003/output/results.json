@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0",
+  "run_id": "1808_analysis",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "analysis_id": "analysis_1_week",
+      "analysis_name": "Average Daily Energy Use in the Week After Feedback Letter",
+      "section": "Statistical Models & Hypothesis Tests",
+      "outcome": "One week",
+      "outcome_exact_text": "the average daily energy use for one week after expected receipt of the first letter (August 22 - 28, 2018)",
+      "estimand": "average intent to treat (ITT) effect of being mailed energy-use feedback letter(s) to public housing residents on average daily energy use.",
+      "hypothesis_test": "Standard inference criteria will be used: two-tailed tests and three threshold p-values: 1%, 5%, and 10%.",
+      "other_notes": [],
+      "estimate": -0.626649,
+      "standard_error": 0.130643,
+      "confidence_interval": [
+        -0.882822,
+        -0.370476
+      ],
+      "p_value": 2e-06,
+      "n": 2656,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2656,
+      "applied_exclusions": [],
+      "validation_warnings": [],
+      "model_summary": "Model summary unavailable due to singular matrix"
+    },
+    {
+      "analysis_id": "analysis_8_week",
+      "analysis_name": "Average Daily Energy Use in the Eight Week Period After Feedback Letters",
+      "section": "Statistical Models & Hypothesis Tests",
+      "outcome": "Eight week",
+      "outcome_exact_text": "the average daily energy use for eight weeks after expected receipt of the first letter (August 22 - October 16, 2018)",
+      "estimand": "average intent to treat (ITT) effect of being mailed energy-use feedback letter(s) to public housing residents on average daily energy use.",
+      "hypothesis_test": "Standard inference criteria will be used: two-tailed tests and three threshold p-values: 1%, 5%, and 10%.",
+      "other_notes": [],
+      "estimate": -0.956606,
+      "standard_error": 0.120463,
+      "confidence_interval": [
+        -1.192814,
+        -0.720398
+      ],
+      "p_value": 0.0,
+      "n": 2724,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2724,
+      "applied_exclusions": [],
+      "validation_warnings": [],
+      "model_summary": "Model summary unavailable due to singular matrix"
+    },
+    {
+      "analysis_id": "sensitivity_analysis",
+      "analysis_name": "Sensitivity Analysis for Missing Data",
+      "section": "Treatment of Missing Data",
+      "outcome": "Sensitivity Analysis",
+      "outcome_exact_text": "To maximize the use of available data the sample exclusion criteria will be based on the outcome period for the specific research question.",
+      "estimand": "sensitivity of primary results to the inclusion of units with missing data.",
+      "hypothesis_test": "Standard inference criteria will be used: two-tailed tests and three threshold p-values: 1%, 5%, and 10%.",
+      "other_notes": [
+        "Include analysis of units with non-personalized letters for robustness checks."
+      ],
+      "estimate": -0.956606,
+      "standard_error": 0.120463,
+      "confidence_interval": [
+        -1.192814,
+        -0.720398
+      ],
+      "p_value": 0.0,
+      "n": 2724,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2724,
+      "applied_exclusions": [],
+      "validation_warnings": [],
+      "model_summary": "Model summary unavailable due to singular matrix"
+    },
+    {
+      "analysis_id": "exploratory_analysis",
+      "analysis_name": "Exploratory Analysis on Energy Use by Day or Week",
+      "section": "Exploratory Analysis",
+      "outcome": "Exploratory Analysis",
+      "outcome_exact_text": "Exploratory analysis will examine if feedback letters affect energy use by day or week during the outcome period, by outside temperature (e.g, relatively hot or cold days), and by time of day.",
+      "estimand": "effects of feedback letters on energy use across different dimensions.",
+      "hypothesis_test": "Standard inference criteria will be used: two-tailed tests and three threshold p-values: 1%, 5%, and 10%.",
+      "other_notes": [],
+      "estimate": -0.626649,
+      "standard_error": 0.130643,
+      "confidence_interval": [
+        -0.88271,
+        -0.370588
+      ],
+      "p_value": 2e-06,
+      "n": 2656,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2656,
+      "applied_exclusions": [],
+      "validation_warnings": [],
+      "model_summary": "Model summary unavailable due to singular matrix"
+    },
+    {
+      "analysis_id": "subgroup_analysis",
+      "analysis_name": "Subgroup Analysis by Bedroom Size and Household Demographics",
+      "section": "Exploratory Analysis",
+      "outcome": "Subgroup Analysis",
+      "outcome_exact_text": "Subgroup analysis will examine whether effects differ based on baseline energy use, bedroom size, development, and, if data are available by household demographics.",
+      "estimand": "effects of feedback letters on energy use across different subgroups.",
+      "hypothesis_test": "Standard inference criteria will be used: two-tailed tests and three threshold p-values: 1%, 5%, and 10%.",
+      "other_notes": [],
+      "estimate": -0.0,
+      "standard_error": 0.0,
+      "confidence_interval": [
+        -0.0,
+        -0.0
+      ],
+      "p_value": 0.0,
+      "n": 4403,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 4403,
+      "applied_exclusions": [],
+      "validation_warnings": [],
+      "model_summary": "Model summary unavailable due to singular matrix"
+    }
+  ],
+  "decision_audit": [
+    {
+      "decision_point": "Analysis execution",
+      "plan_constraint": "The primary statistical model for both research questions is: Yib = 0 + 1Tib + Z'ib + b + ib.",
+      "archetype_guidance": "Archetype: bayesian_specialist",
+      "options_considered": [
+        "LLM-generated implementation"
+      ],
+      "choice": "LLM-generated code execution",
+      "rationale": "Executor generates and runs analysis code via LLM based on the analysis spec.",
+      "data_evidence": "Data file: hud_energy_calibration.csv; N=2656"
+    },
+    {
+      "decision_point": "Analysis execution",
+      "plan_constraint": "The primary statistical model for both research questions is: Yib = 0 + 1Tib + Z'ib + b + ib.",
+      "archetype_guidance": "Archetype: bayesian_specialist",
+      "options_considered": [
+        "LLM-generated implementation"
+      ],
+      "choice": "LLM-generated code execution",
+      "rationale": "Executor generates and runs analysis code via LLM based on the analysis spec.",
+      "data_evidence": "Data file: hud_energy_calibration.csv; N=2724"
+    },
+    {
+      "decision_point": "Analysis execution",
+      "plan_constraint": "The primary statistical model for both research questions is: Yib = 0 + 1Tib + Z'ib + b + ib.",
+      "archetype_guidance": "Archetype: bayesian_specialist",
+      "options_considered": [
+        "LLM-generated implementation"
+      ],
+      "choice": "LLM-generated code execution",
+      "rationale": "Executor generates and runs analysis code via LLM based on the analysis spec.",
+      "data_evidence": "Data file: hud_energy_calibration.csv; N=2724"
+    },
+    {
+      "decision_point": "Analysis execution",
+      "plan_constraint": "Exploratory analysis will examine if feedback letters affect energy use by day or week during the outcome period.",
+      "archetype_guidance": "Archetype: bayesian_specialist",
+      "options_considered": [
+        "LLM-generated implementation"
+      ],
+      "choice": "LLM-generated code execution",
+      "rationale": "Executor generates and runs analysis code via LLM based on the analysis spec.",
+      "data_evidence": "Data file: hud_energy_calibration.csv; N=2656"
+    },
+    {
+      "decision_point": "Analysis execution",
+      "plan_constraint": "Subgroup analysis will examine whether effects differ based on baseline energy use, bedroom size, development, and, if data are available by household demographics.",
+      "archetype_guidance": "Archetype: bayesian_specialist",
+      "options_considered": [
+        "LLM-generated implementation"
+      ],
+      "choice": "LLM-generated code execution",
+      "rationale": "Executor generates and runs analysis code via LLM based on the analysis spec.",
+      "data_evidence": "Data file: hud_energy_calibration.csv; N=4403"
+    }
+  ],
+  "conclusion_classification": "negative_statistically_significant",
+  "execution_time_seconds": 82.028
+}

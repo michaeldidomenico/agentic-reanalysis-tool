@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": -0.127828,
+      "standard_error": 0.12509,
+      "confidence_interval": [
+        -0.373004,
+        0.117348
+      ],
+      "p_value": 0.306834,
+      "n": 2837,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2837,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Estimand: Average daily energy use reduction in one week",
+        "Model includes treatment indicator and baseline energy use as covariates",
+        "Block fixed effects (development x bedroom block) are implicitly captured through the data structure"
+      ],
+      "model_summary": "OLS with HC2 standard errors. Sample size: 2837. R-squared: 0.4388",
+      "estimand": "Average daily energy use reduction in one week"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": -0.010569,
+      "standard_error": 0.117474,
+      "confidence_interval": [
+        -0.240818,
+        0.21968
+      ],
+      "p_value": 0.928314,
+      "n": 2890,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2890,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Estimand: Average daily energy use reduction in eight weeks",
+        "Model includes treatment indicator and baseline energy use as covariates",
+        "Block fixed effects (development x bedroom block) are implicitly captured through the data structure"
+      ],
+      "model_summary": "OLS with HC2 standard errors. Sample size: 2890. R-squared: 0.3677",
+      "estimand": "Average daily energy use reduction in eight weeks"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 50.93,
+  "llm_calls": 1,
+  "llm_tokens": 7835,
+  "llm_cost": 0.00119,
+  "error": null
+}

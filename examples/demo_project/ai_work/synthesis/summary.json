@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "total_runs": 3,
+  "accepted_runs": 3,
+  "rejected_runs": 0,
+  "acceptance_rate": 1.0,
+  "rejection_reasons": [],
+  "estimates_by_estimand": {
+    "Average treatment effect on week1_kwh": {
+      "count": 1,
+      "mean_estimate": 19.36,
+      "std_estimate": 0.0,
+      "median_estimate": 19.36,
+      "raw_estimates": [
+        19.36
+      ]
+    },
+    "Average daily energy use reduction in One week": {
+      "count": 1,
+      "mean_estimate": 19.36,
+      "std_estimate": 0.0,
+      "median_estimate": 19.36,
+      "raw_estimates": [
+        19.36
+      ]
+    },
+    "Average daily energy use reduction in one week": {
+      "count": 1,
+      "mean_estimate": 2.526624,
+      "std_estimate": 0.0,
+      "median_estimate": 2.526624,
+      "raw_estimates": [
+        2.526624
+      ]
+    }
+  },
+  "total_llm_usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 21411,
+    "estimated_cost": 0.00678,
+    "currency": "USD"
+  },
+  "decision_audit_summary": {
+    "total_decisions": 10,
+    "decision_points": [
+      {
+        "decision_point": "Agent choice",
+        "unique_choices": 9,
+        "choice_counts": {
+          "Analytic sample size: 1487": 1,
+          "Covariates included: development, bedrooms, sqft, occupants, baseline_kwh": 1,
+          "Model used: OLS with cluster-robust standard errors": 1,
+          "Analysis conducted for One week period": 1,
+          "Sample size: 1487 units": 1,
+          "Model includes treatment indicator only (no covariates as per primary specification)": 1,
+          "Missing data handled by listwise deletion": 2,
+          "Model includes 5 covariates: development, bedrooms, sqft, occupants, baseline_kwh": 1,
+          "95% confidence interval computed using t-distribution": 1
+        },
+        "runs": 10
+      }
+    ]
+  }
+}

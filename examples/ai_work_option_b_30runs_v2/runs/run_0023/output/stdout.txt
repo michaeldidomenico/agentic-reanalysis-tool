@@ -1,0 +1,40 @@
+[
+  {
+    "outcome": "avg_daily_week1",
+    "estimate": -0.034743276973553755,
+    "standard_error": 0.02169418085899891,
+    "p_value": 0.10926574741003163,
+    "n_analytic": 1922,
+    "confidence_interval": [
+      -0.07726309013128983,
+      0.007776536184182323
+    ],
+    "model_summary": "OLS regression for one-week outcome: \u03b2\u2081 = -0.0347, SE = 0.0217, p = 0.1093",
+    "estimand": "Average intent-to-treat effect of receiving energy feedback letter on average daily energy use in one week",
+    "decision_notes": [
+      "Used HC2 robust standard errors as specified",
+      "Model includes treatment indicator, baseline energy use, and block fixed effects",
+      "Analysis excludes observations with missing outcome data",
+      "No explicit missing baseline indicator in data, assumed all baseline data valid"
+    ]
+  },
+  {
+    "outcome": "avg_daily_week8",
+    "estimate": -0.00017408067043508658,
+    "standard_error": 0.0025637058893176416,
+    "p_value": 0.9458636736310704,
+    "n_analytic": 1922,
+    "confidence_interval": [
+      -0.0051988518804508945,
+      0.004850690539580721
+    ],
+    "model_summary": "OLS regression for eight-week outcome: \u03b2\u2081 = -0.0002, SE = 0.0026, p = 0.9459",
+    "estimand": "Average intent-to-treat effect of receiving energy feedback letters on average daily energy use in eight weeks",
+    "decision_notes": [
+      "Used HC2 robust standard errors as specified",
+      "Model includes treatment indicator, baseline energy use, and block fixed effects",
+      "Analysis excludes observations with missing outcome data",
+      "No explicit missing baseline indicator in data, assumed all baseline data valid"
+    ]
+  }
+]

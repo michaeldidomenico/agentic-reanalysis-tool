@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "failed_execution",
+  "primary_results": [],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 52.652,
+  "llm_calls": 3,
+  "llm_tokens": 27074,
+  "llm_cost": 0.006257,
+  "error": "Invalid outcome column(s) after retry: avg_daily_week1, avg_daily_week8. Valid columns: apartment_id, baseline_kwh, bedrooms, development, occupants, prior_year_kwh, sqft, treatment, valid_week1, valid_week8, week1_kwh, week8_kwh"
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "outcome": "week1_kwh",
+    "estimate": -0.1631602184766233,
+    "standard_error": 0.03678258004629949,
+    "p_value": 9.173040666738287e-06,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.23525407536737028,
+      -0.0910663615858763
+    ],
+    "model_summary": "OLS with HC2 standard errors, N=2981",
+    "estimand": "Average Intent-to-Treat Effect",
+    "decision_notes": [
+      "Used HC2 robust standard errors as specified",
+      "Included block fixed effects (development x bedroom group)",
+      "Included baseline energy use as covariate"
+    ]
+  },
+  {
+    "outcome": "week8_kwh",
+    "estimate": -0.012969189239091985,
+    "standard_error": 0.03606559482799697,
+    "p_value": 0.7191462558115769,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.08365775510196605,
+      0.05771937662378207
+    ],
+    "model_summary": "OLS with HC2 standard errors, N=3029",
+    "estimand": "Average Intent-to-Treat Effect",
+    "decision_notes": [
+      "Used HC2 robust standard errors as specified",
+      "Included block fixed effects (development x bedroom group)",
+      "Included baseline energy use as covariate"
+    ]
+  }
+]

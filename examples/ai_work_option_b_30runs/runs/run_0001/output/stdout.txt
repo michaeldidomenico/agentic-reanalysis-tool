@@ -1,0 +1,38 @@
+[
+  {
+    "outcome": "week1_kwh",
+    "estimate": -0.1630115111355523,
+    "standard_error": 0.12147376385231559,
+    "p_value": 0.17961275877405725,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.40110008828609084,
+      0.07507706601498626
+    ],
+    "model_summary": "OLS with HC2 standard errors. N=2981",
+    "estimand": "Average daily energy use reduction in one week",
+    "decision_notes": [
+      "Model includes 27 block fixed effects",
+      "Estimand: Average daily energy use reduction in one week",
+      "No multiple comparison adjustments applied"
+    ]
+  },
+  {
+    "outcome": "week8_kwh",
+    "estimate": -0.013419143276400548,
+    "standard_error": 0.11397513472500902,
+    "p_value": 0.9062756815490811,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.2368104073374182,
+      0.20997212078461713
+    ],
+    "model_summary": "OLS with HC2 standard errors. N=3029",
+    "estimand": "Average daily energy use reduction in eight weeks",
+    "decision_notes": [
+      "Model includes 27 block fixed effects",
+      "Estimand: Average daily energy use reduction in eight weeks",
+      "No multiple comparison adjustments applied"
+    ]
+  }
+]

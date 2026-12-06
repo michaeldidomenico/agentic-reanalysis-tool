@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "avg_daily_week1",
+      "estimate": -0.023287,
+      "standard_error": 0.017353,
+      "confidence_interval": [
+        -0.0573,
+        0.010725
+      ],
+      "p_value": 0.179613,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Sample size: 2981",
+        "Model includes treatment indicator, baseline energy use, and development by bedroom block fixed effects"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Dependent variable: avg_daily_week1. Treatment effect: -0.0233 (SE: 0.0174)",
+      "estimand": "Average daily energy use reduction in one week"
+    },
+    {
+      "outcome": "avg_daily_week8",
+      "estimate": -0.00024,
+      "standard_error": 0.002035,
+      "confidence_interval": [
+        -0.004229,
+        0.00375
+      ],
+      "p_value": 0.906276,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Sample size: 3029",
+        "Model includes treatment indicator, baseline energy use, and development by bedroom block fixed effects"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. Dependent variable: avg_daily_week8. Treatment effect: -0.0002 (SE: 0.0020)",
+      "estimand": "Average daily energy use reduction in eight weeks"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 47.778,
+  "llm_calls": 1,
+  "llm_tokens": 7997,
+  "llm_cost": 0.00135,
+  "error": null
+}

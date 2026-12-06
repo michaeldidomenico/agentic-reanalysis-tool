@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "avg_daily_week1",
+      "estimate": 0.006577,
+      "standard_error": 0.017492,
+      "confidence_interval": [
+        -0.027707,
+        0.040862
+      ],
+      "p_value": 0.706894,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used HC2 robust standard errors",
+        "Block fixed effects included (development x bedroom group)",
+        "Baseline energy use included as covariate",
+        "Model estimated using OLS with cluster-robust standard errors"
+      ],
+      "model_summary": "OLS regression with 2981 observations. Treatment coefficient: 0.0066 (SE: 0.0175)",
+      "estimand": "Average Intent-to-Treat Effect"
+    },
+    {
+      "outcome": "avg_daily_week8",
+      "estimate": 0.001677,
+      "standard_error": 0.002047,
+      "confidence_interval": [
+        -0.002336,
+        0.00569
+      ],
+      "p_value": 0.412729,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Used HC2 robust standard errors",
+        "Block fixed effects included (development x bedroom group)",
+        "Baseline energy use included as covariate",
+        "Model estimated using OLS with cluster-robust standard errors"
+      ],
+      "model_summary": "OLS regression with 3029 observations. Treatment coefficient: 0.0017 (SE: 0.0020)",
+      "estimand": "Average Intent-to-Treat Effect"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 20.723,
+  "llm_calls": 1,
+  "llm_tokens": 7986,
+  "llm_cost": 0.001337,
+  "error": null
+}

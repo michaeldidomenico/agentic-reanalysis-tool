@@ -1,0 +1,8 @@
+{
+  "prompt_tokens": 4013,
+  "completion_tokens": 718,
+  "total_tokens": 4731,
+  "cost": 0.00073515,
+  "cost_currency": "USD",
+  "model": "openai/gpt-4o-mini"
+}

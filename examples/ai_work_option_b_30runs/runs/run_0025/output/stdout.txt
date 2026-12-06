@@ -1,0 +1,38 @@
+[
+  {
+    "outcome": "avg_daily_week1",
+    "estimate": -0.023287358733649552,
+    "standard_error": 0.01735339483604508,
+    "p_value": 0.17961275877407157,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.05729938762180127,
+      0.010724670154502167
+    ],
+    "model_summary": "OLS regression with 28 block fixed effects",
+    "estimand": "Average daily energy use reduction in one week",
+    "decision_notes": [
+      "Estimand: Average daily energy use reduction in one week",
+      "Model includes treatment indicator, baseline energy use, and block fixed effects",
+      "Robust standard errors (HC2) used"
+    ]
+  },
+  {
+    "outcome": "avg_daily_week8",
+    "estimate": -0.00023962755850708798,
+    "standard_error": 0.002035270262946587,
+    "p_value": 0.9062756815491062,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.004228683972687764,
+      0.0037494288556735884
+    ],
+    "model_summary": "OLS regression with 28 block fixed effects",
+    "estimand": "Average daily energy use reduction in eight weeks",
+    "decision_notes": [
+      "Estimand: Average daily energy use reduction in eight weeks",
+      "Model includes treatment indicator, baseline energy use, and block fixed effects",
+      "Robust standard errors (HC2) used"
+    ]
+  }
+]

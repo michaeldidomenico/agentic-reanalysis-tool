@@ -1,0 +1,36 @@
+[
+  {
+    "outcome": "avg_daily_kwh_week1",
+    "estimate": -0.023287358733649368,
+    "standard_error": 0.017353394836045085,
+    "p_value": 0.17961275877407512,
+    "n_analytic": 2981,
+    "confidence_interval": [
+      -0.05730001261229774,
+      0.010725295144998998
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Coefficient for treatment: -0.0233 (SE: 0.0174)",
+    "estimand": "Average daily energy use reduction in one week",
+    "decision_notes": [
+      "Model includes fixed effects for development and bedroom block combinations",
+      "Using HC2 robust standard errors to account for heteroskedasticity"
+    ]
+  },
+  {
+    "outcome": "avg_daily_kwh_week8",
+    "estimate": -0.0002396275585070983,
+    "standard_error": 0.0020352702629465843,
+    "p_value": 0.906275681549102,
+    "n_analytic": 3029,
+    "confidence_interval": [
+      -0.004228757273882403,
+      0.003749502156868207
+    ],
+    "model_summary": "OLS regression with HC2 standard errors. Coefficient for treatment: -0.0002 (SE: 0.0020)",
+    "estimand": "Average daily energy use reduction in eight weeks",
+    "decision_notes": [
+      "Model includes fixed effects for development and bedroom block combinations",
+      "Using HC2 robust standard errors to account for heteroskedasticity"
+    ]
+  }
+]

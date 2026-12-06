@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "total_runs": 5,
+  "accepted_runs": 5,
+  "rejected_runs": 0,
+  "acceptance_rate": 1.0,
+  "rejection_reasons": [],
+  "estimates_by_outcome": {
+    "avg_daily_week1": {
+      "count": 3,
+      "mean_estimate": -0.023287,
+      "std_estimate": 0.0,
+      "median_estimate": -0.023287,
+      "raw_estimates": [
+        -0.023287,
+        -0.023287,
+        -0.023287
+      ]
+    },
+    "avg_daily_week8": {
+      "count": 3,
+      "mean_estimate": -0.00024,
+      "std_estimate": 0.0,
+      "median_estimate": -0.00024,
+      "raw_estimates": [
+        -0.00024,
+        -0.00024,
+        -0.00024
+      ]
+    },
+    "week1_kwh": {
+      "count": 2,
+      "mean_estimate": -0.1588115,
+      "std_estimate": 0.004334500000000005,
+      "median_estimate": -0.1588115,
+      "raw_estimates": [
+        -0.163146,
+        -0.154477
+      ]
+    },
+    "week8_kwh": {
+      "count": 2,
+      "mean_estimate": -0.0157525,
+      "std_estimate": 0.0030955,
+      "median_estimate": -0.0157525,
+      "raw_estimates": [
+        -0.012657,
+        -0.018848
+      ]
+    }
+  },
+  "total_llm_usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 40095,
+    "estimated_cost": 0.008865,
+    "currency": "USD"
+  },
+  "decision_audit_summary": {
+    "total_decisions": 32,
+    "decision_points": [
+      {
+        "decision_point": "Agent choice",
+        "unique_choices": 20,
+        "choice_counts": {
+          "Using HC2 robust standard errors as specified": 2,
+          "Model includes treatment indicator, baseline energy use, and block fixed effects": 2,
+          "Missing outcomes dropped from analysis": 2,
+          "Model includes treatment indicator and baseline energy use": 2,
+          "Block fixed effects included: development x bedroom group interactions": 2,
+          "Heteroskedasticity-robust standard errors (HC2) used": 2,
+          "Model includes 28 block fixed effects": 2,
+          "Outcome variable: week1_kwh": 1,
+          "Sample size: 2981": 1,
+          "Outcome variable: week8_kwh": 1,
+          "Sample size: 3029": 1,
+          "Using week1 outcome period": 1,
+          "Excluding units with missing data in week1 period": 1,
+          "Applied block fixed effects for development and bedroom size": 2,
+          "Using week8 outcome period": 1,
+          "Excluding units with missing data in week8 period": 1,
+          "Model uses robust (HC2) standard errors": 2,
+          "Block fixed effects included: development x bedroom size group": 2,
+          "Baseline energy use included as covariate": 2,
+          "Missing data handled by listwise deletion": 2
+        },
+        "runs": 32
+      }
+    ]
+  }
+}

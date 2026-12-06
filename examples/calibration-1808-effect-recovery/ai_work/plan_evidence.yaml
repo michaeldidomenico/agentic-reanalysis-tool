@@ -1,0 +1,60 @@
+schema_version: '1.0'
+plan_id: 1808-energy-use-feedback
+source_file: /workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/calibration-1808-effect-recovery/input/analysis_plan/1808-energy-use-feedback.pdf
+source_hash: sha256:b71040cf6171efc779cd17cc19a2f6bd0982e5cd1d2b2c2912ae023d97d78899
+planned_analyses:
+- id: '1'
+  name: Average Daily Energy Use Reduction - One Week
+  section: Statistical Models & Hypothesis Tests
+  source_text: 'Research question 1: Do public housing residents reduce average daily
+    energy use in the week after they are sent the first feedback letter on their
+    energy use?'
+  is_primary: true
+  outcome:
+    exact_text: average daily energy use during the one-week outcome period
+    plan_label: One Week Outcome
+    rationale: To assess the immediate impact of the feedback letter on energy use.
+  estimand: Average intent to treat (ITT) effect of being mailed energy-use feedback
+    letter(s)
+  hypothesis_test: Two-tailed tests with p-values at 1%, 5%, and 10%
+  exclusion_criteria:
+  - Units sent non-personalized letters
+  - Units with missing data for more than 75 percent of the outcome period
+  statistical_method: Heteroskedasticity robust (HC2) standard errors
+  other_notes:
+  - No adjustments for multiple comparisons will be made.
+  assumptions:
+  - Randomization occurred within blocks to enhance precision.
+- id: '2'
+  name: Average Daily Energy Use Reduction - Eight Weeks
+  section: Statistical Models & Hypothesis Tests
+  source_text: 'Research question 2: Do public housing residents reduce average daily
+    energy use in the eight week period when they are sent four feedback letters on
+    their energy use?'
+  is_primary: true
+  outcome:
+    exact_text: average daily energy use during the eight-week outcome period
+    plan_label: Eight Week Outcome
+    rationale: To assess the longer-term impact of the feedback letters on energy
+      use.
+  estimand: Average intent to treat (ITT) effect of being mailed energy-use feedback
+    letter(s)
+  hypothesis_test: Two-tailed tests with p-values at 1%, 5%, and 10%
+  exclusion_criteria:
+  - Units sent more than two non-personalized letters
+  - Units with missing data for more than 75 percent of the outcome period
+  statistical_method: Heteroskedasticity robust (HC2) standard errors
+  other_notes:
+  - No adjustments for multiple comparisons will be made.
+  assumptions:
+  - Randomization occurred within blocks to enhance precision.
+unbundled_elements:
+- category: Outcome Variables
+  exact_text: 'energy use during two outcome periods: One week and Eight week'
+  is_binding: true
+- category: Exclusion Criteria
+  exact_text: Units sent non-personalized letters or control units with missing data
+  is_binding: true
+- category: Statistical Methods
+  exact_text: Heteroskedasticity robust (HC2) standard errors
+  is_binding: true

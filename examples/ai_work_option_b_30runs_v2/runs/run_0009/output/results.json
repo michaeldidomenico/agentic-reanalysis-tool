@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": -0.100245,
+      "standard_error": 0.121522,
+      "confidence_interval": [
+        -0.338427,
+        0.137938
+      ],
+      "p_value": 0.409422,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Model includes treatment indicator, baseline kWh, and block fixed effects",
+        "Block fixed effects: 28 categories"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. N=2981",
+      "estimand": "Average daily energy use reduction in one week"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": 0.041042,
+      "standard_error": 0.114713,
+      "confidence_interval": [
+        -0.183797,
+        0.26588
+      ],
+      "p_value": 0.720512,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Model includes treatment indicator, baseline kWh, and block fixed effects",
+        "Block fixed effects: 28 categories"
+      ],
+      "model_summary": "OLS regression with HC2 standard errors. N=3029",
+      "estimand": "Average daily energy use reduction in eight weeks"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 46.779,
+  "llm_calls": 1,
+  "llm_tokens": 7920,
+  "llm_cost": 0.001274,
+  "error": null
+}

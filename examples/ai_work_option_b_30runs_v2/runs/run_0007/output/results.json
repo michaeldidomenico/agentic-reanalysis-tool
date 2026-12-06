@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "avg_daily_energy",
+      "estimate": -0.163012,
+      "standard_error": 0.121474,
+      "confidence_interval": [
+        -0.4011,
+        0.075077
+      ],
+      "p_value": 0.179613,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Sample size: 2981 observations",
+        "Block fixed effects included",
+        "HC2 robust standard errors used"
+      ],
+      "model_summary": "OLS with HC2 standard errors. Dependent variable: avg_daily_energy. Treatment effect: treatment",
+      "estimand": "Average daily energy use reduction (one week)"
+    },
+    {
+      "outcome": "avg_daily_energy",
+      "estimate": -0.013419,
+      "standard_error": 0.113975,
+      "confidence_interval": [
+        -0.23681,
+        0.209972
+      ],
+      "p_value": 0.906276,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Sample size: 3029 observations",
+        "Block fixed effects included",
+        "HC2 robust standard errors used"
+      ],
+      "model_summary": "OLS with HC2 standard errors. Dependent variable: avg_daily_energy. Treatment effect: treatment",
+      "estimand": "Average daily energy use reduction (eight weeks)"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 41.902,
+  "llm_calls": 1,
+  "llm_tokens": 7858,
+  "llm_cost": 0.002209,
+  "error": null
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "failed_execution",
+  "primary_results": [],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 41.79,
+  "llm_calls": 2,
+  "llm_tokens": 16850,
+  "llm_cost": 0.002863,
+  "error": "Ungrounded outcome name(s) after retry: week1_kwh, week8_kwh. Outcome names must appear in the analysis code or DECISIONS.md."
+}

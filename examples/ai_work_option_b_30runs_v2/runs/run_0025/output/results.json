@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_kwh",
+      "estimate": -0.163012,
+      "standard_error": 0.121474,
+      "confidence_interval": [
+        -0.401096,
+        0.075073
+      ],
+      "p_value": 0.179613,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Using week1_kwh as outcome variable",
+        "Model includes treatment indicator, baseline energy use, and block fixed effects"
+      ],
+      "model_summary": "OLS with HC2 standard errors. N=2981",
+      "estimand": "Average Intent-to-Treat Effect on One Week Energy Use"
+    },
+    {
+      "outcome": "week8_kwh",
+      "estimate": -0.013419,
+      "standard_error": 0.113975,
+      "confidence_interval": [
+        -0.236806,
+        0.209968
+      ],
+      "p_value": 0.906276,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Using week8_kwh as outcome variable",
+        "Model includes treatment indicator, baseline energy use, and block fixed effects"
+      ],
+      "model_summary": "OLS with HC2 standard errors. N=3029",
+      "estimand": "Average Intent-to-Treat Effect on Eight Week Energy Use"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 21.274,
+  "llm_calls": 1,
+  "llm_tokens": 7746,
+  "llm_cost": 0.001102,
+  "error": null
+}

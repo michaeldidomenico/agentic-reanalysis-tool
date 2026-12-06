@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "avg_daily_energy",
+      "estimate": -0.023287,
+      "standard_error": 0.017353,
+      "confidence_interval": [
+        -0.0573,
+        0.010725
+      ],
+      "p_value": 0.179613,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Estimand: Average daily energy use reduction in one week",
+        "Model includes treatment indicator, baseline kWh, and block fixed effects",
+        "Standard errors are heteroskedasticity-robust (HC2)"
+      ],
+      "model_summary": "OLS with HC2 standard errors, 2981 observations",
+      "estimand": "Average daily energy use reduction in one week"
+    },
+    {
+      "outcome": "avg_daily_energy",
+      "estimate": -0.001917,
+      "standard_error": 0.016282,
+      "confidence_interval": [
+        -0.03383,
+        0.029996
+      ],
+      "p_value": 0.906276,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Estimand: Average daily energy use reduction in eight weeks",
+        "Model includes treatment indicator, baseline kWh, and block fixed effects",
+        "Standard errors are heteroskedasticity-robust (HC2)"
+      ],
+      "model_summary": "OLS with HC2 standard errors, 3029 observations",
+      "estimand": "Average daily energy use reduction in eight weeks"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 39.592,
+  "llm_calls": 1,
+  "llm_tokens": 7913,
+  "llm_cost": 0.001265,
+  "error": null
+}

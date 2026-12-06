@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "run_id": "runs",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "avg_daily_kwh",
+      "estimate": 0.006577,
+      "standard_error": 0.017492,
+      "confidence_interval": [
+        -0.027706,
+        0.040861
+      ],
+      "p_value": 0.706894,
+      "n": 2981,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 2981,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Not statistically significant at 5% level"
+      ],
+      "model_summary": "OLS with HC2 standard errors. N=2981",
+      "estimand": "Average daily energy use reduction in one week"
+    },
+    {
+      "outcome": "avg_daily_kwh",
+      "estimate": 0.001677,
+      "standard_error": 0.002047,
+      "confidence_interval": [
+        -0.002336,
+        0.00569
+      ],
+      "p_value": 0.412729,
+      "n": 3029,
+      "n_excluded": 0,
+      "n_missing_dropped": 0,
+      "n_analytic": 3029,
+      "applied_exclusions": [],
+      "decision_notes": [
+        "Not statistically significant at 5% level"
+      ],
+      "model_summary": "OLS with HC2 standard errors. N=3029",
+      "estimand": "Average daily energy use reduction in eight weeks"
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 41.623,
+  "llm_calls": 1,
+  "llm_tokens": 8004,
+  "llm_cost": 0.001356,
+  "error": null
+}
