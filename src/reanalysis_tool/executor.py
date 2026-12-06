@@ -14,6 +14,7 @@ from typing import Any
 from openai import OpenAI
 
 from reanalysis_tool.config import Config
+from reanalysis_tool.column_state_tracker import scan_code as scan_column_state
 from reanalysis_tool.conformance import check_conformance
 from reanalysis_tool.data_inventory import inspect_data
 from reanalysis_tool.data_profiler import profile_data
@@ -207,6 +208,14 @@ def execute_run(
             _write_artifacts(workspace, code_str, "", error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "rejected")
             return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "rejected")
 
+    # Extract initial column names from inventory
+    initial_columns = []
+    for file_info in data_inventory.get("files", []):
+        for col in file_info.get("columns", []):
+            col_name = col.get("name")
+            if col_name:
+                initial_columns.append(col_name)
+
     # Main loop: up to MAX_ATTEMPTS attempts to get sample-pass + conformance + full-pass
     last_error = "No attempt made."
     results = None
@@ -214,6 +223,30 @@ def execute_run(
     final_code = code_str
 
     for attempt in range(MAX_ATTEMPTS):
+        # Static column-state check (pre-execution diagnostic)
+        column_issues = scan_column_state(code_str, initial_columns)
+        if column_issues:
+            last_error = "Column state error: " + "; ".join(column_issues)
+            if attempt < MAX_ATTEMPTS - 1:
+                fix_code, fix_usage = _debug_fix(
+                    config, workspace, plan_extraction, data_inventory, data_profile,
+                    data_path, code_str, last_error, archetype_id, effective_model,
+                    simplify=False,
+                )
+                llm_calls += 1
+                total_tokens += fix_usage.get("total_tokens", 0)
+                total_cost += fix_usage.get("cost", 0.0)
+                code_str = fix_code
+                code_path.write_text(code_str, encoding="utf-8")
+                if config.execution.security_scan:
+                    sec_issues = security_scan(code_str)
+                    if sec_issues:
+                        last_error = f"Security scan failed after column-state debug: {'; '.join(sec_issues)}"
+                        break
+                continue
+            else:
+                break
+
         # Stage A: execute on sample data
         sample_code = code_str.replace(str(data_path), str(sample_path))
         sample_results, sample_error = _execute_code(sample_code, sample_path, workspace, timeout)
