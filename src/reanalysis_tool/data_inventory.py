@@ -1,6 +1,7 @@
 """Inspect raw data files and produce a deterministic data inventory."""
 from __future__ import annotations
 
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,18 @@ class ColumnMetadata(BaseModel):
     missing_rate: float
     unique_values: int
     role_candidates: list[str] = []
+
+
+class ColumnMetadataV2(ColumnMetadata):
+    """Extended column metadata with profiling helpers.
+
+    Backward compatible superset of :class:`ColumnMetadata`.
+    """
+
+    sample_values: list[Any] = []
+    date_range: dict[str, Any] | None = None
+    is_pk_candidate: bool = False
+    n_rows: int = 0
 
 
 class FileInventory(BaseModel):
@@ -62,15 +75,112 @@ def _detect_role(name: str) -> list[str]:
 
 
 def _infer_type(series: pd.Series) -> str:
+    """Infer a coarse column type.
+
+    Distinguishes genuine integers from floats (including float columns that
+    only ever hold whole values) and recognises date-like object columns.
+    """
     if pd.api.types.is_bool_dtype(series):
         return "boolean"
     if pd.api.types.is_integer_dtype(series):
         return "integer"
-    if pd.api.types.is_float_dtype(series):
-        return "float"
     if pd.api.types.is_datetime64_any_dtype(series):
         return "date"
+    if pd.api.types.is_float_dtype(series):
+        non_null = series.dropna()
+        # Copy of float data that is always whole-valued behaves like an integer.
+        if not non_null.empty:
+            try:
+                if bool((non_null % 1 == 0).all()):
+                    return "integer"
+            except TypeError:
+                pass
+        return "float"
+    # Object / string columns: probe for numeric or date content.
+    non_null = series.dropna()
+    if not non_null.empty:
+        try:
+            converted = pd.to_numeric(non_null, errors="raise")
+        except (ValueError, TypeError):
+            pass
+        else:
+            try:
+                if bool((converted % 1 == 0).all()):
+                    return "integer"
+            except TypeError:
+                pass
+            return "float"
+        try:
+            with warnings.catch_warnings():
+                # Parsing heterogeneous date strings is only a probe here.
+                warnings.simplefilter("ignore")
+                pd.to_datetime(non_null, errors="raise")
+        except (ValueError, TypeError):
+            pass
+        else:
+            return "date"
     return "string"
+
+
+def _native(value: Any) -> Any:
+    """Convert numpy/pandas scalars to plain Python values for JSON safety."""
+    if value is None:
+        return None
+    item = getattr(value, "item", None)
+    if callable(item):
+        try:
+            return item()
+        except (ValueError, AttributeError):
+            return value
+    return value
+
+
+def _extract_sample_values(series: pd.Series, col_type: str, limit: int = 5) -> list[Any]:
+    """Return a compact sample of a column's values.
+
+    Categorical columns return up to ``limit`` most frequent values (descending
+    frequency). Numeric columns return ``[min, max, ...distinct samples]``.
+    """
+    non_null = series.dropna()
+    if non_null.empty:
+        return []
+
+    if col_type in {"integer", "float"}:
+        try:
+            minimum = _native(non_null.min())
+            maximum = _native(non_null.max())
+        except TypeError:
+            return []
+        samples = [minimum, maximum]
+        for value in pd.unique(non_null):
+            native = _native(value)
+            if native not in samples:
+                samples.append(native)
+            if len(samples) >= limit:
+                break
+        return samples[:limit]
+
+    try:
+        counts = non_null.value_counts()
+    except TypeError:  # pragma: no cover - unhashable values
+        return []
+    return [_native(value) for value in counts.index[:limit]]
+
+
+def _extract_date_range(series: pd.Series, col_type: str) -> dict[str, Any] | None:
+    """Return ``{"min": ..., "max": ...}`` ISO strings for date columns."""
+    if col_type != "date":
+        return None
+    non_null = series.dropna()
+    if non_null.empty:
+        return None
+    try:
+        parsed = pd.to_datetime(non_null, errors="coerce").dropna()
+    except (ValueError, TypeError):
+        return None
+    if parsed.empty:
+        return None
+    return {"min": parsed.min().isoformat(), "max": parsed.max().isoformat()}
 
 
 def _read_file(path: Path) -> tuple[pd.DataFrame, str, list[str]]:
@@ -95,6 +205,31 @@ def _read_file(path: Path) -> tuple[pd.DataFrame, str, list[str]]:
         return df, "parquet", []
     else:
         raise ValueError(f"Unsupported file format: {ext}")
+
+
+def _build_column_metadata(df: pd.DataFrame) -> list[dict[str, Any]]:
+    """Build the per-column metadata dicts (with V2 profiling fields)."""
+    n_rows = len(df)
+    cols: list[dict[str, Any]] = []
+    for col in df.columns:
+        series = df[col]
+        missing_rate = float(series.isna().mean())
+        unique_values = int(series.nunique())
+        col_type = _infer_type(series)
+        roles = _detect_role(str(col))
+        metadata = ColumnMetadataV2(
+            name=str(col),
+            type=col_type,
+            missing_rate=round(missing_rate, 4),
+            unique_values=unique_values,
+            role_candidates=roles,
+            sample_values=_extract_sample_values(series, col_type),
+            date_range=_extract_date_range(series, col_type),
+            is_pk_candidate=bool(n_rows > 0 and missing_rate == 0.0 and unique_values == n_rows),
+            n_rows=n_rows,
+        )
+        cols.append(metadata.model_dump())
+    return cols
 
 
 def inspect_data(config: Config, output_path: Path | None = None) -> DataInventory:
@@ -131,32 +266,23 @@ def inspect_data(config: Config, output_path: Path | None = None) -> DataInvento
             continue
 
         duplicates = int(df.duplicated().sum())
-        cols = []
-        for col in df.columns:
-            series = df[col]
-            missing_rate = float(series.isna().mean())
-            unique_values = int(series.nunique())
-            col_type = _infer_type(series)
-            roles = _detect_role(str(col))
-            cols.append(
-                {
-                    "name": str(col),
-                    "type": col_type,
-                    "missing_rate": round(missing_rate, 4),
-                    "unique_values": unique_values,
-                    "role_candidates": roles,
-                }
-            )
-            if "id" in roles:
-                derived["candidate_id_variables"].append(str(col))
+        cols = _build_column_metadata(df)
+
+        # Refresh role-derived insights from the built column metadata. In
+        # addition to the name heuristics, promote PK candidates as id vars.
+        for col_meta in cols:
+            col_name = col_meta["name"]
+            roles = col_meta.get("role_candidates", [])
+            if "id" in roles or col_meta.get("is_pk_candidate", False):
+                derived["candidate_id_variables"].append(col_name)
             if "treatment" in roles:
-                derived["candidate_treatment_variables"].append(str(col))
+                derived["candidate_treatment_variables"].append(col_name)
             if "outcome" in roles:
-                derived["candidate_outcome_variables"].append(str(col))
+                derived["candidate_outcome_variables"].append(col_name)
             if "cluster" in roles:
-                derived["candidate_cluster_variables"].append(str(col))
+                derived["candidate_cluster_variables"].append(col_name)
             if "time" in roles:
-                derived["date_like_variables"].append(str(col))
+                derived["date_like_variables"].append(col_name)
 
         files.append(
             FileInventory(

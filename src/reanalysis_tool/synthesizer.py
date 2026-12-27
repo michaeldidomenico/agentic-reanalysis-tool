@@ -3,15 +3,15 @@ from __future__ import annotations
 
 import ast
 import json
-import re
 import math
-import pandas as pd
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
-from reanalysis_tool.config import Config
+import pandas as pd
 
+from reanalysis_tool.config import Config
 
 _KNOWN_RAW_COLS = {
     "apartment_id", "development", "bedrooms", "treatment", "sqft",
@@ -88,8 +88,8 @@ def _compute_cohens_d(
     mean_c = float(ctrl.mean())
     sd_t = float(treat.std())
     sd_c = float(ctrl.std())
-    n_t = int(len(treat))
-    n_c = int(len(ctrl))
+    n_t = len(treat)
+    n_c = len(ctrl)
 
     pooled_sd = ((n_t - 1) * sd_t**2 + (n_c - 1) * sd_c**2) / (n_t + n_c - 2)
     if pooled_sd <= 0:

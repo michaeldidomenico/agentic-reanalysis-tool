@@ -1,9 +1,7 @@
 """Convert raw data files to Parquet for efficient run-time access."""
 from __future__ import annotations
 
-import subprocess
 from pathlib import Path
-from typing import Any
 
 import pandas as pd
 

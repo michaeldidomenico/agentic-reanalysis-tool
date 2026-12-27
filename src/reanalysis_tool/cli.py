@@ -15,7 +15,7 @@ from reanalysis_tool.access_control import (
 from reanalysis_tool.archetypes import allocate_archetypes
 from reanalysis_tool.config import load_config
 from reanalysis_tool.data_inventory import inspect_data
-from reanalysis_tool.executor import execute_run, execute_repl_run
+from reanalysis_tool.executor import execute_repl_run, execute_run
 from reanalysis_tool.plan_parser import _extract_text
 from reanalysis_tool.plan_parser import parse_plan as run_parse_plan
 from reanalysis_tool.synthesizer import synthesize as run_synthesize
@@ -87,9 +87,9 @@ def init(path: str) -> None:
     click.echo("Next steps:")
     click.echo(f"  1. Place your analysis plan PDF/DOCX in {target / 'input' / 'analysis_plan'}")
     click.echo(f"  2. Place your raw data in {target / 'input' / 'raw_data'}")
-    click.echo(f"  3. Run: reanalysis inventory")
-    click.echo(f"  4. Run: reanalysis run")
-    click.echo(f"  5. Run: reanalysis synthesize")
+    click.echo("  3. Run: reanalysis inventory")
+    click.echo("  4. Run: reanalysis run")
+    click.echo("  5. Run: reanalysis synthesize")
 
 
 

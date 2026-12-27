@@ -8,20 +8,36 @@ import re
 import subprocess
 import sys
 import time
-from pathlib import Path
 from io import StringIO
+from pathlib import Path
 from typing import Any
 
+import pandas as pd
 from openai import OpenAI
 
 from reanalysis_tool.config import Config
 from reanalysis_tool.conformance import check_conformance
-from reanalysis_tool.data_inventory import inspect_data
 from reanalysis_tool.data_profiler import profile_data
 from reanalysis_tool.parquet_converter import convert_raw_dir
-from reanalysis_tool.prompts import code_generation_prompt, debug_fix_prompt
+from reanalysis_tool.prompts import (
+    code_generation_prompt,
+    code_generation_prompt_with_spec,
+    debug_fix_prompt,
+    debug_fix_prompt_with_spec,
+)
+from reanalysis_tool.result_validator import (
+    AuditFinding,
+    audit_spec_vs_code,
+    validate_run_output,
+)
 from reanalysis_tool.sample_data import create_sample_data
 from reanalysis_tool.security_scanner import scan as security_scan
+from reanalysis_tool.spec_generator import (
+    AnalysisSpec,
+    extract_analysis_spec,
+    load_spec,
+    save_spec,
+)
 
 
 def _extract_defined_names(code: str) -> set[str]:
@@ -59,14 +75,9 @@ def _extract_defined_names(code: str) -> set[str]:
         elif isinstance(node, ast.AnnAssign):
             if isinstance(node.target, ast.Name):
                 defined.add(node.target.id)
-        elif isinstance(node, ast.FunctionDef):
+        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):
             defined.add(node.name)
-        elif isinstance(node, ast.ClassDef):
-            defined.add(node.name)
-        elif isinstance(node, ast.ImportFrom):
-            for alias in node.names:
-                defined.add(alias.asname or alias.name.split(".")[0])
-        elif isinstance(node, ast.Import):
+        elif isinstance(node, (ast.ImportFrom, ast.Import)):
             for alias in node.names:
                 defined.add(alias.asname or alias.name.split(".")[0])
         elif isinstance(node, ast.Call):
@@ -93,7 +104,7 @@ def _strip_json_output(code_text: str) -> str:
     skip_json_literal = False
     for line in lines:
         stripped_line = line.strip()
-        if stripped_line.startswith("results = [") or stripped_line.startswith("result = {"):
+        if stripped_line.startswith(("results = [", "result = {")):
             next_idx = None
             for i, l in enumerate(lines):
                 if l.strip():
@@ -152,13 +163,12 @@ def execute_run(
 
     preferred = None
     for f in data_files:
-        if f.suffix.lower() in {".parquet", ".pq"}:
-            # Only prefer parquet if it's directly in the workspace input tree,
-            # not buried in a .parquet_cache subdirectory. This avoids giving
-            # the LLM a path it is likely to hallucinate away from.
-            if ".parquet_cache" not in str(f):
-                preferred = f
-                break
+        # Only prefer parquet if it's directly in the workspace input tree,
+        # not buried in a .parquet_cache subdirectory. This avoids giving
+        # the LLM a path it is likely to hallucinate away from.
+        if f.suffix.lower() in {".parquet", ".pq"} and ".parquet_cache" not in str(f):
+            preferred = f
+            break
     if preferred is None:
         f = data_files[0]
         if f.name in parquet_map:
@@ -178,7 +188,7 @@ def execute_run(
         else:
             profile_df = pd.read_csv(data_path, low_memory=False)
         file_format = data_path.suffix.lower().lstrip(".")
-    except Exception:
+    except Exception:  # noqa: BLE001 - profiling is best-effort
         profile_df = None
         file_format = "csv"
 
@@ -206,14 +216,41 @@ def execute_run(
     profile_path = workspace / "work" / "data_profile.md"
     profile_path.write_text(data_profile, encoding="utf-8")
 
+    # Step 0: Extract canonical analysis spec (optional, best-effort).
+    # When extraction succeeds the downstream stages become spec-enforced; when
+    # it fails (no API key, malformed response) the pipeline falls back to the
+    # legacy, spec-free behavior exactly as before.
+    analysis_spec: AnalysisSpec | None = None
+    spec_usage: dict[str, Any] = {}
+    try:
+        analysis_spec, spec_usage = extract_analysis_spec(
+            config, plan_extraction, data_inventory, data_profile,
+            plan_id="", spec_id=archetype_id,
+        )
+        save_spec(analysis_spec, workspace)
+    except Exception:  # noqa: BLE001 - spec extraction is non-blocking
+        # Reuse a previously persisted spec if one exists; otherwise continue
+        # on the legacy, spec-free path.
+        try:
+            analysis_spec = load_spec(workspace)
+        except Exception:  # noqa: BLE001 - a missing/unreadable spec is non-fatal
+            analysis_spec = None
+        spec_usage = {}
+
     # Step 1: Initial code generation
     code_str, usage = _generate_code(
         config, workspace, plan_extraction, data_inventory, data_profile,
         data_path, archetype_id, effective_model,
+        analysis_spec=analysis_spec,
     )
     llm_calls = 1
     total_tokens = usage.get("total_tokens", 0)
     total_cost = usage.get("cost", 0.0)
+
+    # Fold any spec-extraction usage into the running totals.
+    if analysis_spec is not None:
+        total_tokens += spec_usage.get("total_tokens", 0) or 0
+        total_cost += spec_usage.get("cost", 0.0) or 0.0
 
     code_path = workspace / "work" / "analysis.py"
     code_path.write_text(code_str, encoding="utf-8")
@@ -243,14 +280,14 @@ def execute_run(
     for attempt in range(MAX_ATTEMPTS):
         # Stage A: execute on sample data
         sample_code = code_str.replace(str(data_path), str(sample_path))
-        sample_results, sample_error = _execute_code(sample_code, sample_path, workspace, timeout)
+        _sample_results, sample_error = _execute_code(sample_code, sample_path, workspace, timeout)
         if sample_error:
             last_error = f"Sample execution failed: {sample_error}"
             if attempt < MAX_ATTEMPTS - 1:
                 fix_code, fix_usage = _debug_fix(
                     config, workspace, plan_extraction, data_inventory, data_profile,
                     data_path, code_str, last_error, archetype_id, effective_debug_model,
-                    simplify=False,
+                    simplify=False, analysis_spec=analysis_spec,
                 )
                 llm_calls += 1
                 total_tokens += fix_usage.get("total_tokens", 0)
@@ -277,7 +314,7 @@ def execute_run(
                 fix_code, fix_usage = _debug_fix(
                     config, workspace, plan_extraction, data_inventory, data_profile,
                     data_path, code_str, last_error, archetype_id, effective_debug_model,
-                    simplify=False,
+                    simplify=False, analysis_spec=analysis_spec,
                 )
                 llm_calls += 1
                 total_tokens += fix_usage.get("total_tokens", 0)
@@ -293,6 +330,56 @@ def execute_run(
             else:
                 break
 
+        # Stage B½: Spec-audit (only if spec was extracted)
+        if analysis_spec is not None:
+            spec_dict = analysis_spec.model_dump()
+            audit_findings: list[AuditFinding] = audit_spec_vs_code(spec_dict, code_str)
+            critical_findings = [f for f in audit_findings if f.severity == "critical"]
+            warning_findings = [f for f in audit_findings if f.severity == "warning"]
+            if critical_findings:
+                last_error = (
+                    "Spec-audit found critical discrepancies: "
+                    + "; ".join(f.message for f in critical_findings)
+                )
+                if attempt < MAX_ATTEMPTS - 1:
+                    fix_code, fix_usage = _debug_fix(
+                        config, workspace, plan_extraction, data_inventory, data_profile,
+                        data_path, code_str, last_error, archetype_id, effective_debug_model,
+                        simplify=False, analysis_spec=analysis_spec,
+                    )
+                    llm_calls += 1
+                    total_tokens += fix_usage.get("total_tokens", 0)
+                    total_cost += fix_usage.get("cost", 0.0)
+                    code_str = fix_code
+                    code_path.write_text(code_str, encoding="utf-8")
+                    if config.execution.security_scan:
+                        sec_issues = security_scan(code_str)
+                        if sec_issues:
+                            last_error = f"Security scan failed after spec-audit: {'; '.join(sec_issues)}"
+                            break
+                    continue
+                else:
+                    break
+            elif warning_findings:
+                # Warnings do not fail the run; feed them into one more debug
+                # round so the code moves closer to the canonical spec.
+                feedback = "; ".join(f.message for f in warning_findings)
+                fix_code, fix_usage = _debug_fix(
+                    config, workspace, plan_extraction, data_inventory, data_profile,
+                    data_path, code_str, f"Code review notes: {feedback}", archetype_id,
+                    effective_debug_model, simplify=False, analysis_spec=analysis_spec,
+                )
+                llm_calls += 1
+                total_tokens += fix_usage.get("total_tokens", 0)
+                total_cost += fix_usage.get("cost", 0.0)
+                code_str = fix_code
+                code_path.write_text(code_str, encoding="utf-8")
+                if config.execution.security_scan:
+                    sec_issues = security_scan(code_str)
+                    if sec_issues:
+                        last_error = f"Security scan failed after spec-audit: {'; '.join(sec_issues)}"
+                        break
+
         # Stage C: execute on full data
         results, error = _execute_code(code_str, data_path, workspace, timeout)
         if error:
@@ -301,7 +388,7 @@ def execute_run(
                 fix_code, fix_usage = _debug_fix(
                     config, workspace, plan_extraction, data_inventory, data_profile,
                     data_path, code_str, last_error, archetype_id, effective_debug_model,
-                    simplify=False,
+                    simplify=False, analysis_spec=analysis_spec,
                 )
                 llm_calls += 1
                 total_tokens += fix_usage.get("total_tokens", 0)
@@ -343,13 +430,19 @@ def execute_run(
                     "Outcome names must appear in the analysis code or DECISIONS.md."
                 )
 
+        # Stage D½: schema-validate results against ResultRecord (spec-driven runs only)
+        if validation_error is None and analysis_spec is not None:
+            _, schema_error = validate_run_output(results)
+            if schema_error:
+                validation_error = f"Result schema validation failed: {schema_error}"
+
         if validation_error:
             last_error = validation_error
             if attempt < MAX_ATTEMPTS - 1:
                 fix_code, fix_usage = _debug_fix(
                     config, workspace, plan_extraction, data_inventory, data_profile,
                     data_path, code_str, last_error, archetype_id, effective_debug_model,
-                    simplify=False,
+                    simplify=False, analysis_spec=analysis_spec,
                 )
                 llm_calls += 1
                 total_tokens += fix_usage.get("total_tokens", 0)
@@ -434,6 +527,7 @@ def _generate_code(
     data_path: Path,
     archetype_id: str,
     model: str,
+    analysis_spec: AnalysisSpec | None = None,
 ) -> tuple[str, dict[str, Any]]:
     api_key = __import__("os").environ.get("OPENROUTER_API_KEY")
     if not api_key:
@@ -444,13 +538,23 @@ def _generate_code(
         api_key=api_key,
     )
 
-    prompt = code_generation_prompt(
-        plan_extraction=plan_extraction,
-        data_inventory=data_inventory,
-        data_profile=data_profile,
-        data_path=str(data_path),
-        archetype_id=archetype_id,
-    )
+    if analysis_spec is not None:
+        prompt = code_generation_prompt_with_spec(
+            plan_extraction=plan_extraction,
+            data_inventory=data_inventory,
+            data_profile=data_profile,
+            data_path=str(data_path),
+            archetype_id=archetype_id,
+            analysis_spec=analysis_spec.model_dump(),
+        )
+    else:
+        prompt = code_generation_prompt(
+            plan_extraction=plan_extraction,
+            data_inventory=data_inventory,
+            data_profile=data_profile,
+            data_path=str(data_path),
+            archetype_id=archetype_id,
+        )
 
     max_tokens = config.llm.code_max_tokens or config.llm.max_tokens
     response = client.chat.completions.create(
@@ -508,6 +612,7 @@ def _debug_fix(
     archetype_id: str,
     model: str,
     simplify: bool = False,
+    analysis_spec: AnalysisSpec | None = None,
 ) -> tuple[str, dict[str, Any]]:
     api_key = __import__("os").environ.get("OPENROUTER_API_KEY")
     if not api_key:
@@ -518,16 +623,29 @@ def _debug_fix(
         api_key=api_key,
     )
 
-    prompt = debug_fix_prompt(
-        plan_extraction=plan_extraction,
-        data_inventory=data_inventory,
-        data_profile=data_profile,
-        data_path=str(data_path),
-        failed_code=failed_code,
-        error_message=error_message,
-        archetype_id=archetype_id,
-        simplify=simplify,
-    )
+    if analysis_spec is not None:
+        prompt = debug_fix_prompt_with_spec(
+            plan_extraction=plan_extraction,
+            data_inventory=data_inventory,
+            data_profile=data_profile,
+            data_path=str(data_path),
+            failed_code=failed_code,
+            error_message=error_message,
+            archetype_id=archetype_id,
+            simplify=simplify,
+            analysis_spec=analysis_spec.model_dump(),
+        )
+    else:
+        prompt = debug_fix_prompt(
+            plan_extraction=plan_extraction,
+            data_inventory=data_inventory,
+            data_profile=data_profile,
+            data_path=str(data_path),
+            failed_code=failed_code,
+            error_message=error_message,
+            archetype_id=archetype_id,
+            simplify=simplify,
+        )
 
     max_tokens = config.llm.code_max_tokens or config.llm.max_tokens
     response = client.chat.completions.create(
@@ -806,7 +924,7 @@ def _execute_cell(code: str, namespace: dict[str, Any], timeout: int) -> str:
     old_stdout = sys.stdout
     sys.stdout = captured = StringIO()
     try:
-        exec(code, namespace)
+        exec(code, namespace)  # noqa: S102 - REPL cells run locally against trusted analysis code
         return captured.getvalue()
     finally:
         sys.stdout = old_stdout
@@ -870,7 +988,7 @@ def _repl_debug_fix(
                 {"role": "user", "content": prompt},
             ],
         )
-    except Exception:
+    except Exception:  # noqa: BLE001 - debug fix is best-effort
         return "", {}
 
     raw_usage = response.usage or {}
@@ -919,10 +1037,9 @@ def execute_repl_run(
 
     preferred = None
     for f in data_files:
-        if f.suffix.lower() in {".parquet", ".pq"}:
-            if ".parquet_cache" not in str(f):
-                preferred = f
-                break
+        if f.suffix.lower() in {".parquet", ".pq"} and ".parquet_cache" not in str(f):
+            preferred = f
+            break
     if preferred is None:
         f = data_files[0]
         if f.name in parquet_map:
@@ -940,7 +1057,7 @@ def execute_repl_run(
         else:
             profile_df = pd.read_csv(data_path, low_memory=False)
         file_format = data_path.suffix.lower().lstrip(".")
-    except Exception:
+    except Exception:  # noqa: BLE001 - profiling is best-effort
         profile_df = None
         file_format = "csv"
 
@@ -982,7 +1099,13 @@ def execute_repl_run(
     output_dir = workspace / "output"
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    from reanalysis_tool.analysis_kit import load_data, get_schema, write_results, fit_ols, fit_logit
+    from reanalysis_tool.analysis_kit import (
+        fit_logit,
+        fit_ols,
+        get_schema,
+        load_data,
+        write_results,
+    )
 
     namespace: dict[str, Any] = {}
     namespace["DATA_PATH"] = str(data_path)
@@ -1088,7 +1211,7 @@ Rules:
             error_msg = f"Cell {cell_num} timed out"
             _write_artifacts(workspace, final_code, "", error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "failed_execution")
             return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "failed_execution")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - REPL errors are handled by the debug loop
             error_msg = f"Cell {cell_num} error: {e}"
             fix_code, fix_usage = _repl_debug_fix(
                 client, config, effective_debug_model, code, error_msg,
@@ -1113,7 +1236,7 @@ Rules:
 
             try:
                 stdout = _execute_cell(fix_code, namespace, timeout)
-            except Exception as e2:
+            except Exception as e2:  # noqa: BLE001 - REPL errors are handled by the debug loop
                 error_msg = f"Cell {cell_num} error after fix: {e2}"
                 _write_artifacts(workspace, final_code, "", error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "failed_execution")
                 return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "failed_execution")
