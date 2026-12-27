@@ -22,25 +22,83 @@ from reanalysis_tool.synthesizer import synthesize as run_synthesize
 from reanalysis_tool.workspace import create_run_workspace
 
 
+def _find_config(config_path: str | None) -> Path:
+    """Resolve config path, auto-discovering config.yaml from CWD if needed."""
+    if config_path:
+        return Path(config_path)
+    # Auto-discover from current working directory
+    cwd = Path.cwd()
+    candidates = [
+        cwd / "config.yaml",
+        cwd / "config.yml",
+        cwd / ".reanalysis.yaml",
+    ]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    raise click.ClickException(
+        "No config file specified and no config.yaml found in current directory.\n"
+        "Run 'reanalysis init' to scaffold a project, or pass a config path explicitly."
+    )
+
+
 @click.group()
 @click.version_option(package_name="reanalysis_tool")
 def main() -> None:
     """Agentic Reanalysis Tool."""
 
 
-@main.command()
-@click.argument("config_path", type=click.Path(exists=True, dir_okay=False))
-def init(config_path: str) -> None:
-    """Scaffold an example project structure."""
-    click.echo("Project initialization is not implemented in the PoC scaffold.")
-    raise click.ClickException("Not implemented")
-
 
 @main.command()
-@click.argument("config_path", type=click.Path(exists=True, dir_okay=False))
-def validate_config(config_path: str) -> None:
+@click.option("--path", default=".", help="Target directory for the new project")
+def init(path: str) -> None:
+    """Scaffold a new analysis project in the target directory."""
+    target = Path(path).resolve()
+    target.mkdir(parents=True, exist_ok=True)
+
+    # Create directory structure
+    for d in [
+        target / "input" / "analysis_plan",
+        target / "input" / "raw_data",
+        target / "input" / "metadata",
+    ]:
+        d.mkdir(parents=True, exist_ok=True)
+
+    # Create config.yaml
+    config_path = target / "config.yaml"
+    if not config_path.exists():
+        config_template = 'schema_version: "1.0"\nproject_name: "{project_name}"\n\ninput:\n  analysis_plan_dir: "./input/analysis_plan"\n  raw_data_dir: "./input/raw_data"\n  metadata_dir: "./input/metadata"\n\noutput:\n  ai_work_dir: "./ai_work"\n  run_isolation: true\n\nresearcher_simulation:\n  mode: "archetype_stochastic"\n  number_of_runs: 6\n  archetype_sampling:\n    mode: "equal_allocation"\n  force_diversity: false\n  blind_runs: true\n\nllm:\n  provider: "openrouter"\n  plan_model: "upstage/solar-mini-4-5"\n  code_model: "qwen/qwen3-coder-30b-a3b-instruct"\n  debug_model: "deepseek/deepseek-v4.1-flash-1017"\n  temperature: 0.7\n  max_tokens: 4096\n  log_prompts: true\n  log_dir: "./ai_work/logs"\n\nexecution:\n  timeout_seconds: 30\n  debug_retries: 2\n  security_scan: true\n\nvalidation:\n  reject_plan_contradictions: true\n  reject_forbidden_file_access: true\n  reject_missing_primary_outcome_mapping: true\n  reject_empty_analytic_sample: true\n  reject_incompatible_model: true\n'
+        config_path.write_text(config_template.format(project_name=target.name), encoding="utf-8")
+        click.echo(f"Created {config_path}")
+    else:
+        click.echo(f"Config already exists: {config_path}")
+
+    # Create .gitignore entries
+    gitignore = target / ".gitignore"
+    gitignore_entry = "ai_work/\n"
+    if gitignore.exists():
+        existing = gitignore.read_text(encoding="utf-8")
+        if "ai_work/" not in existing:
+            gitignore.write_text(existing + gitignore_entry, encoding="utf-8")
+    else:
+        gitignore.write_text(".venv/\n__pycache__/\n.ruff_cache/\n.pytest_cache/\nai_work/\n", encoding="utf-8")
+
+    click.echo(f"Scaffolded project in {target}")
+    click.echo("Next steps:")
+    click.echo(f"  1. Place your analysis plan PDF/DOCX in {target / 'input' / 'analysis_plan'}")
+    click.echo(f"  2. Place your raw data in {target / 'input' / 'raw_data'}")
+    click.echo(f"  3. Run: reanalysis inventory")
+    click.echo(f"  4. Run: reanalysis run")
+    click.echo(f"  5. Run: reanalysis synthesize")
+
+
+
+@main.command()
+@click.argument("config_path", type=click.Path(exists=True, dir_okay=False), required=False)
+def validate_config(config_path: str | None) -> None:
     """Check config and input structure."""
-    config = load_config(config_path)
+    cfg = _find_config(config_path)
+    config = load_config(str(cfg))
     click.echo("Config loaded successfully.")
     click.echo(f"Project: {config.project_name}")
     click.echo(f"Plan dir: {config.input.analysis_plan_dir}")
@@ -48,10 +106,11 @@ def validate_config(config_path: str) -> None:
 
 
 @main.command()
-@click.argument("config_path", type=click.Path(exists=True, dir_okay=False))
-def inventory(config_path: str) -> None:
+@click.argument("config_path", type=click.Path(exists=True, dir_okay=False), required=False)
+def inventory(config_path: str | None) -> None:
     """Stage 1: inspect raw data into data_inventory.json."""
-    config = load_config(config_path)
+    cfg = _find_config(config_path)
+    config = load_config(str(cfg))
     access = AccessControl(config)
     access.ensure_state(State.UNINITIALIZED)
 
@@ -64,15 +123,16 @@ def inventory(config_path: str) -> None:
 
 
 @main.command()
-@click.argument("config_path", type=click.Path(exists=True, dir_okay=False))
+@click.argument("config_path", type=click.Path(exists=True, dir_okay=False), required=False)
 @click.option("--n-runs", default=None, type=int, help="Override number of runs")
 @click.option("--workers", default=4, show_default=True, type=int)
 @click.option("--code-model", default=None, help="Model for code generation (default: from config)")
 @click.option("--dry-run/--no-dry-run", default=False, help="Dry-run mode (not used in agentic flow)")
 @click.option("--raw-plan/--no-raw-plan", default=False, help="Send raw plan text to code generator instead of LLM extraction")
-def run(config_path: str, n_runs: int | None, workers: int, code_model: str | None, dry_run: bool, raw_plan: bool) -> None:
+def run(config_path: str | None, n_runs: int | None, workers: int, code_model: str | None, dry_run: bool, raw_plan: bool) -> None:
     """Stage 2: execute isolated analysis runs."""
-    config = load_config(config_path)
+    cfg = _find_config(config_path)
+    config = load_config(str(cfg))
     access = AccessControl(config)
     access.ensure_state(State.DATA_INVENTORIED)
 
@@ -193,10 +253,11 @@ def run(config_path: str, n_runs: int | None, workers: int, code_model: str | No
 
 
 @main.command()
-@click.argument("config_path", type=click.Path(exists=True, dir_okay=False))
-def synthesize(config_path: str) -> None:
+@click.argument("config_path", type=click.Path(exists=True, dir_okay=False), required=False)
+def synthesize(config_path: str | None) -> None:
     """Stage 3: aggregate run outputs into final report."""
-    config = load_config(config_path)
+    cfg = _find_config(config_path)
+    config = load_config(str(cfg))
     access = AccessControl(config)
     access.ensure_state(State.RUNS_COMPLETE)
 
@@ -210,18 +271,19 @@ def synthesize(config_path: str) -> None:
 
 
 @main.command()
-@click.argument("config_path", type=click.Path(exists=True, dir_okay=False))
+@click.argument("config_path", type=click.Path(exists=True, dir_okay=False), required=False)
 @click.option("--n-runs", default=None, type=int, help="Override number of runs")
 @click.option("--workers", default=4, show_default=True, type=int)
 @click.option("--code-model", default=None, help="Model for code generation (default: from config)")
 @click.option("--dry-run/--no-dry-run", default=False, help="Dry-run mode (not used in agentic flow)")
 @click.option("--raw-plan/--no-raw-plan", default=False, help="Send raw plan text to code generator instead of LLM extraction")
-def run_all(config_path: str, n_runs: int | None, workers: int, code_model: str | None, dry_run: bool, raw_plan: bool) -> None:
+def run_all(config_path: str | None, n_runs: int | None, workers: int, code_model: str | None, dry_run: bool, raw_plan: bool) -> None:
     """Execute all stages in order."""
     ctx = click.get_current_context()
-    ctx.invoke(inventory, config_path=config_path)
-    ctx.invoke(run, config_path=config_path, workers=workers, code_model=code_model, dry_run=dry_run, n_runs=n_runs, raw_plan=raw_plan)
-    ctx.invoke(synthesize, config_path=config_path)
+    cfg = _find_config(config_path)
+    ctx.invoke(inventory, config_path=str(cfg))
+    ctx.invoke(run, config_path=str(cfg), workers=workers, code_model=code_model, dry_run=dry_run, n_runs=n_runs, raw_plan=raw_plan)
+    ctx.invoke(synthesize, config_path=str(cfg))
 
 
 if __name__ == "__main__":

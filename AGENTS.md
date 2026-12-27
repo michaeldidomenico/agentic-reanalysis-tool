@@ -1,14 +1,38 @@
 ---
 project_context:
-  language: "Python" # Confirmed stack (Python 3.14 runtime available)
-  # Hard token-free local validation command execution strings
-  lint_command: "ruff check --fix" # Requires ruff on PATH (not yet installed)
-  test_command: "pytest" # Requires pytest on PATH (not yet installed)
+  language: "Python"
+  lint_command: "ruff check --fix"
+  test_command: "pytest"
 ---
 
 # Local Project Constraints
-- This repository houses our active core development assets.
+
+- This repository houses the active core development assets for the agentic reanalysis tool.
 - Ensure all modules remain self-contained.
-- Stack: Python 3.14; no package manifest (`pyproject.toml`/`requirements.txt`) or source modules exist yet.
+- Stack: Python 3.14; package manifest is `pyproject.toml`; source modules are in `src/`.
 - Firewall: Python-tailored `.gitignore` present at repository root (bytecode, virtualenvs, caches, research data).
-- Validation: run the declared lint/test commands from the repository root; install `ruff` and `pytest` first if they are absent.
+- Validation: run the declared lint/test commands from the repository root.
+- Project-level config: `config.yaml` at the project root defines the default analysis project settings.
+- Two-level config: harness-level contracts live in `/workspaces/agentic-coding-harness/config/` (`opencode.json`, `AGENTS.universal.md`); project-level settings live in this repo's `AGENTS.md` and `config.yaml`.
+
+## Project Workflow
+
+This project is both a Python package and a runnable analysis project.
+
+### Development workflow
+1. Make changes in `src/reanalysis_tool/`
+2. Run `ruff check --fix` from the repository root
+3. Run `pytest` from the repository root
+
+### Analysis workflow
+1. Place analysis plan PDF/DOCX in `input/analysis_plan/`
+2. Place raw data in `input/raw_data/`
+3. Run `reanalysis inventory` (or `reanalysis run-all` for full pipeline)
+4. Run `reanalysis run` to execute isolated analysis runs
+5. Run `reanalysis synthesize` to aggregate results
+
+### Project initialization
+Run `reanalysis init --path /path/to/new/project` to scaffold a new analysis project with the standard directory structure and `config.yaml`.
+
+### Config auto-discovery
+All `reanalysis` commands auto-discover `config.yaml` from the current working directory. You can also pass an explicit config path: `reanalysis run /path/to/config.yaml`.
