@@ -9,6 +9,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from io import StringIO
 from typing import Any
 
 from openai import OpenAI
@@ -108,6 +109,18 @@ def _strip_json_output(code_text: str) -> str:
             continue
         stripped.append(line)
     return "\n".join(stripped)
+
+
+def _safe_float(val: Any, default: float) -> float:
+    if val is None:
+        return default
+    try:
+        fval = float(val)
+        if math.isnan(fval) or math.isfinite(fval) is False:
+            return default
+        return round(fval, 6)
+    except (TypeError, ValueError):
+        return default
 
 
 def execute_run(
@@ -366,17 +379,6 @@ def execute_run(
         (workspace / "work" / "DECISIONS.md").write_text(decisions_md, encoding="utf-8")
 
         _write_artifacts(workspace, final_code, json.dumps(results, indent=2), "", start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, debug_retries, "accepted")
-
-        def _safe_float(val, default):
-            if val is None:
-                return default
-            try:
-                fval = float(val)
-                if math.isnan(fval) or math.isfinite(fval) is False:
-                    return default
-                return round(fval, 6)
-            except (TypeError, ValueError):
-                return default
 
         elapsed = round(time.time() - start, 3)
         primary_results = []
@@ -777,3 +779,404 @@ def _write_artifacts(
         "llm_calls": llm_calls,
     }
     (output_dir / "audit_log.json").write_text(json.dumps(audit, indent=2), encoding="utf-8")
+
+
+def _extract_code_block(text: str) -> str:
+    """Extract Python code from a markdown fenced code block."""
+    lines = text.splitlines()
+    in_code = False
+    code_lines: list[str] = []
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            lang = stripped[3:].strip().lower()
+            if lang in ("", "python"):
+                in_code = not in_code
+                continue
+            if in_code:
+                in_code = False
+                continue
+        if in_code:
+            code_lines.append(line)
+    return "\n".join(code_lines).strip()
+
+
+def _execute_cell(code: str, namespace: dict[str, Any], timeout: int) -> str:
+    """Execute a single Python cell in a shared namespace."""
+    old_stdout = sys.stdout
+    sys.stdout = captured = StringIO()
+    try:
+        exec(code, namespace)
+        return captured.getvalue()
+    finally:
+        sys.stdout = old_stdout
+
+
+def _repl_debug_fix(
+    client: OpenAI,
+    config: Config,
+    model: str,
+    failed_code: str,
+    error_message: str,
+    plan_extraction: str,
+    data_inventory: dict[str, Any],
+    data_profile: str,
+    data_path: Path,
+    archetype_id: str,
+    namespace: dict[str, Any],
+    cell_num: int,
+) -> tuple[str, dict[str, Any]]:
+    """Ask the LLM to fix a single failed REPL cell."""
+    api_key = __import__("os").environ.get("OPENROUTER_API_KEY")
+    if not api_key:
+        return "", {}
+
+    safe_state = {k: str(v) for k, v in namespace.items() if not k.startswith("_")}
+    prompt = f"""You are a research methods assistant. Fix the code and return ONLY the corrected Python code block.
+
+## Analysis Plan
+{plan_extraction}
+
+## Data Inventory
+{json.dumps(data_inventory, indent=2)}
+
+## Data Profile
+{data_profile}
+
+## Failed Code (cell {cell_num})
+```python
+{failed_code}
+```
+
+## Error
+{error_message}
+
+## Current Namespace State
+{json.dumps(safe_state, indent=2, default=str)}
+
+## Rules
+- Return ONLY a Python code block
+- Fix the specific error
+- Do NOT change the analysis design
+- Do NOT use exec, eval, __import__, subprocess, os.system, socket, compile, open(), or network calls"""
+
+    try:
+        response = client.chat.completions.create(
+            model=model,
+            temperature=config.llm.temperature,
+            max_tokens=config.llm.code_max_tokens or config.llm.max_tokens,
+            messages=[
+                {"role": "system", "content": "You are a research methods assistant. Return only valid Python code."},
+                {"role": "user", "content": prompt},
+            ],
+        )
+    except Exception:
+        return "", {}
+
+    raw_usage = response.usage or {}
+    if isinstance(raw_usage, dict):
+        usage = {
+            "prompt_tokens": raw_usage.get("prompt_tokens", 0) or 0,
+            "completion_tokens": raw_usage.get("completion_tokens", 0) or 0,
+            "total_tokens": raw_usage.get("total_tokens", 0) or 0,
+            "cost": raw_usage.get("cost", 0.0) or 0.0,
+        }
+    else:
+        usage = {
+            "prompt_tokens": getattr(raw_usage, "prompt_tokens", 0) or 0,
+            "completion_tokens": getattr(raw_usage, "completion_tokens", 0) or 0,
+            "total_tokens": getattr(raw_usage, "total_tokens", 0) or 0,
+            "cost": getattr(raw_usage, "cost", 0.0) or 0.0,
+        }
+
+    content = response.choices[0].message.content or ""
+    code = _extract_code_block(content)
+    return code, usage
+
+
+def execute_repl_run(
+    config: Config,
+    workspace: Path,
+    plan_extraction: str,
+    data_inventory: dict[str, Any],
+    archetype_id: str,
+    code_model: str | None = None,
+    debug_model: str | None = None,
+) -> dict[str, Any]:
+    """REPL-style incremental code execution."""
+    start = time.time()
+    effective_model = code_model or config.llm.code_model
+    effective_debug_model = debug_model or config.llm.debug_model or effective_model
+    timeout = config.execution.timeout_seconds
+
+    raw_dir = Path(config.input.raw_data_dir)
+    cache_dir = raw_dir / ".parquet_cache"
+    parquet_map = convert_raw_dir(raw_dir, cache_dir, force=False)
+
+    data_files = [f for f in (workspace / "input").rglob("*") if f.is_file() and f.suffix.lower() in {".csv", ".tsv", ".tab", ".txt", ".xlsx", ".xls", ".parquet"}]
+    if not data_files:
+        return _error_result(workspace, "No data file found in workspace input.", start)
+
+    preferred = None
+    for f in data_files:
+        if f.suffix.lower() in {".parquet", ".pq"}:
+            if ".parquet_cache" not in str(f):
+                preferred = f
+                break
+    if preferred is None:
+        f = data_files[0]
+        if f.name in parquet_map:
+            preferred = Path(parquet_map[f.name])
+        else:
+            preferred = f
+    data_path = preferred
+
+    sample_path = data_path.parent / f"{data_path.stem}_sample{data_path.suffix}"
+    create_sample_data(data_path, sample_path, n_rows=1000)
+
+    try:
+        if data_path.suffix.lower() in {".parquet", ".pq"}:
+            profile_df = pd.read_parquet(data_path)
+        else:
+            profile_df = pd.read_csv(data_path, low_memory=False)
+        file_format = data_path.suffix.lower().lstrip(".")
+    except Exception:
+        profile_df = None
+        file_format = "csv"
+
+    temp_inventory = dict(data_inventory)
+    if profile_df is not None:
+        cols = []
+        for col in profile_df.columns:
+            series = profile_df[col]
+            missing_rate = float(series.isna().mean())
+            cols.append({
+                "name": str(col),
+                "type": "float" if pd.api.types.is_numeric_dtype(series) else "string",
+                "missing_rate": round(missing_rate, 4),
+                "unique_values": int(series.nunique()),
+                "role_candidates": [],
+            })
+        if temp_inventory.get("files"):
+            temp_inventory["files"][0]["columns"] = cols
+            temp_inventory["files"][0]["format"] = file_format
+            temp_inventory["files"][0]["n_rows"] = len(profile_df)
+            temp_inventory["files"][0]["n_columns"] = len(profile_df.columns)
+
+    data_profile = profile_data(config, temp_inventory)
+    profile_path = workspace / "work" / "data_profile.md"
+    profile_path.write_text(data_profile, encoding="utf-8")
+
+    api_key = __import__("os").environ.get("OPENROUTER_API_KEY")
+    if not api_key:
+        raise OSError("OPENROUTER_API_KEY is not set.")
+
+    client = OpenAI(
+        base_url="https://openrouter.ai/api/v1",
+        api_key=api_key,
+    )
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+    results_path = workspace / "output" / "results.json"
+    output_dir = workspace / "output"
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    from reanalysis_tool.analysis_kit import load_data, get_schema, write_results, fit_ols, fit_logit
+
+    namespace: dict[str, Any] = {}
+    namespace["DATA_PATH"] = str(data_path)
+    namespace["SAMPLE_PATH"] = str(sample_path)
+    namespace["RESULTS_PATH"] = str(results_path)
+    namespace["load_data"] = load_data
+    namespace["get_schema"] = get_schema
+    namespace["write_results"] = write_results
+    namespace["fit_ols"] = fit_ols
+    namespace["fit_logit"] = fit_logit
+    max_cells = 20
+    llm_calls = 0
+    total_tokens = 0
+    total_cost = 0.0
+    final_code = ""
+
+    user_prompt = f"""## Analysis Plan
+{plan_extraction}
+
+## Data Inventory
+{json.dumps(data_inventory, indent=2)}
+
+## Data Profile
+{data_profile}
+
+## Predefined Variables
+- DATA_PATH = "{data_path}"
+- SAMPLE_PATH = "{sample_path}"
+- RESULTS_PATH = "{results_path}"
+
+## Task
+Write the first Python code cell. Use analysis_kit to load and inspect the data from DATA_PATH."""
+
+    for cell_num in range(1, max_cells + 1):
+        system_prompt = f"""You are a research analyst. Write ONE Python code cell at a time.
+
+Available runtime library (analysis_kit):
+```python
+from reanalysis_tool.analysis_kit import load_data, get_schema, write_results, fit_ols, fit_logit
+
+# Load data
+result = load_data(path)  # returns dict with 'df' and 'schema'
+df = result["df"]
+schema = result["schema"]
+
+# Inspect
+schema = get_schema(df)
+
+# Write results when done
+write_results(path, obj)
+```
+
+Rules:
+1. Each response must contain exactly ONE Python code block
+2. Do NOT include commentary outside the code block
+3. Import pandas, numpy, statsmodels, etc. as needed
+4. Use print() to inspect data
+5. When analysis is complete, call write_results('{results_path}', results)
+6. Do NOT use exec, eval, __import__, subprocess, os.system, socket, compile, open(), or network calls
+7. Use label-based indexing for coefficients
+"""
+
+        response = client.chat.completions.create(
+            model=effective_model,
+            temperature=config.llm.temperature,
+            max_tokens=config.llm.code_max_tokens or config.llm.max_tokens,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+        )
+
+        llm_calls += 1
+        raw_usage = response.usage or {}
+        if isinstance(raw_usage, dict):
+            total_tokens += raw_usage.get("total_tokens", 0) or 0
+            total_cost += raw_usage.get("cost", 0.0) or 0.0
+        else:
+            total_tokens += getattr(raw_usage, "total_tokens", 0) or 0
+            total_cost += getattr(raw_usage, "cost", 0.0) or 0.0
+
+        content = response.choices[0].message.content or ""
+        code = _extract_code_block(content)
+        if not code:
+            error_msg = f"LLM returned no code in cell {cell_num}"
+            _write_artifacts(workspace, final_code, "", error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "failed_execution")
+            return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "failed_execution")
+
+        final_code = code
+
+        if config.execution.security_scan:
+            sec_issues = security_scan(code)
+            # Syntax errors are recoverable in REPL mode; let execution catch them
+            real_sec_issues = [issue for issue in sec_issues if "syntax errors" not in issue.lower()]
+            if real_sec_issues:
+                error_msg = f"Security scan failed in cell {cell_num}: {'; '.join(real_sec_issues)}"
+                _write_artifacts(workspace, final_code, "", error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "rejected")
+                return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "rejected")
+
+        try:
+            stdout = _execute_cell(code, namespace, timeout)
+        except subprocess.TimeoutExpired:
+            error_msg = f"Cell {cell_num} timed out"
+            _write_artifacts(workspace, final_code, "", error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "failed_execution")
+            return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "failed_execution")
+        except Exception as e:
+            error_msg = f"Cell {cell_num} error: {e}"
+            fix_code, fix_usage = _repl_debug_fix(
+                client, config, effective_debug_model, code, error_msg,
+                plan_extraction, data_inventory, data_profile, data_path,
+                archetype_id, namespace, cell_num
+            )
+            total_tokens += fix_usage.get("total_tokens", 0)
+            total_cost += fix_usage.get("cost", 0.0)
+            llm_calls += 1
+
+            if not fix_code:
+                _write_artifacts(workspace, final_code, "", error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "failed_execution")
+                return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "failed_execution")
+
+            final_code = fix_code
+            if config.execution.security_scan:
+                sec_issues = security_scan(fix_code)
+                if sec_issues:
+                    error_msg = f"Security scan failed after fix: {'; '.join(sec_issues)}"
+                    _write_artifacts(workspace, final_code, "", error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "rejected")
+                    return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "rejected")
+
+            try:
+                stdout = _execute_cell(fix_code, namespace, timeout)
+            except Exception as e2:
+                error_msg = f"Cell {cell_num} error after fix: {e2}"
+                _write_artifacts(workspace, final_code, "", error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "failed_execution")
+                return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "failed_execution")
+
+        code_path = workspace / "work" / "analysis.py"
+        code_path.write_text(final_code, encoding="utf-8")
+
+        if results_path.exists():
+            try:
+                results = json.loads(results_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                results = {}
+
+            elapsed = round(time.time() - start, 3)
+            _write_artifacts(workspace, final_code, json.dumps(results, indent=2), "", start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "accepted")
+
+            primary_results = []
+            if isinstance(results, dict):
+                results = [results]
+            for res in results:
+                ci = res.get("confidence_interval") or [0.0, 0.0]
+                if not isinstance(ci, (list, tuple)) or len(ci) < 2:
+                    ci = [0.0, 0.0]
+                primary_results.append({
+                    "outcome": str(res.get("outcome", "Unknown")),
+                    "estimate": _safe_float(res.get("estimate"), 0.0),
+                    "standard_error": _safe_float(res.get("standard_error"), 0.0),
+                    "confidence_interval": [_safe_float(ci[0], 0.0), _safe_float(ci[1], 0.0)],
+                    "p_value": _safe_float(res.get("p_value"), 1.0),
+                    "n": int(res.get("n_analytic") or 0),
+                    "n_excluded": 0,
+                    "n_missing_dropped": 0,
+                    "n_analytic": int(res.get("n_analytic") or 0),
+                    "applied_exclusions": [],
+                    "decision_notes": res.get("decision_notes", []),
+                    "model_summary": str(res.get("model_summary", "")),
+                    "estimand": str(res.get("estimand", "")),
+                    "standardized_effect": res.get("standardized_effect"),
+                })
+
+            return {
+                "schema_version": "1.0",
+                "run_id": workspace.parent.name,
+                "validation_status": "accepted",
+                "primary_results": primary_results,
+                "conclusion_classification": _classify(
+                    results[0].get("p_value") if results else None,
+                    results[0].get("estimate") if results else None,
+                    results[0].get("standard_error") if results else None,
+                ),
+                "execution_time_seconds": elapsed,
+                "llm_calls": llm_calls,
+                "llm_tokens": total_tokens,
+                "llm_cost": round(total_cost, 6),
+                "error": None,
+            }
+
+        user_prompt = f"""Cell {cell_num} executed successfully.
+Stdout:
+{stdout}
+
+Write the next cell. When done, call write_results('{results_path}', results) with a dict containing: estimate, standard_error, p_value, n_analytic, confidence_interval, model_summary, estimand, decision_notes."""
+
+    error_msg = f"Exhausted {max_cells} cells without calling write_results"
+    _write_artifacts(workspace, final_code, "", error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "failed_execution")
+    return _make_error_result(workspace, error_msg, start, llm_calls, total_tokens, total_cost, effective_model, archetype_id, config.execution.debug_retries, "failed_execution")

@@ -15,7 +15,7 @@ from reanalysis_tool.access_control import (
 from reanalysis_tool.archetypes import allocate_archetypes
 from reanalysis_tool.config import load_config
 from reanalysis_tool.data_inventory import inspect_data
-from reanalysis_tool.executor import execute_run
+from reanalysis_tool.executor import execute_run, execute_repl_run
 from reanalysis_tool.plan_parser import _extract_text
 from reanalysis_tool.plan_parser import parse_plan as run_parse_plan
 from reanalysis_tool.synthesizer import synthesize as run_synthesize
@@ -129,7 +129,8 @@ def inventory(config_path: str | None) -> None:
 @click.option("--code-model", default=None, help="Model for code generation (default: from config)")
 @click.option("--dry-run/--no-dry-run", default=False, help="Dry-run mode (not used in agentic flow)")
 @click.option("--raw-plan/--no-raw-plan", default=False, help="Send raw plan text to code generator instead of LLM extraction")
-def run(config_path: str | None, n_runs: int | None, workers: int, code_model: str | None, dry_run: bool, raw_plan: bool) -> None:
+@click.option("--repl/--no-repl", default=False, help="Use REPL-style incremental code execution")
+def run(config_path: str | None, n_runs: int | None, workers: int, code_model: str | None, dry_run: bool, raw_plan: bool, repl: bool) -> None:
     """Stage 2: execute isolated analysis runs."""
     cfg = _find_config(config_path)
     config = load_config(str(cfg))
@@ -184,15 +185,26 @@ def run(config_path: str | None, n_runs: int | None, workers: int, code_model: s
                 (workspace / "work" / "plan_extraction.md").write_text(extraction_text, encoding="utf-8")
 
             # Agent loop
-            results = execute_run(
-                config=config,
-                workspace=workspace,
-                plan_extraction=extraction_text,
-                data_inventory=data_inventory,
-                archetype_id=archetype_id,
-                code_model=effective_code_model,
-                debug_model=effective_debug_model,
-            )
+            if repl:
+                results = execute_repl_run(
+                    config=config,
+                    workspace=workspace,
+                    plan_extraction=extraction_text,
+                    data_inventory=data_inventory,
+                    archetype_id=archetype_id,
+                    code_model=effective_code_model,
+                    debug_model=effective_debug_model,
+                )
+            else:
+                results = execute_run(
+                    config=config,
+                    workspace=workspace,
+                    plan_extraction=extraction_text,
+                    data_inventory=data_inventory,
+                    archetype_id=archetype_id,
+                    code_model=effective_code_model,
+                    debug_model=effective_debug_model,
+                )
         except Exception as exc:  # noqa: BLE001
             results = {
                 "schema_version": "1.0",

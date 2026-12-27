@@ -24,6 +24,7 @@ llm:
   spec_model: "openai/gpt-4o-mini"
   temperature: 0.7
   max_tokens: 4096
+  code_max_tokens: 32768
   log_prompts: true
   log_dir: "./ai_work/logs"
 

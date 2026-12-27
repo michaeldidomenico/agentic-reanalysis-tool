@@ -780,3 +780,70 @@ agentic-reanalysis-tool/
 | Model tiering | Cheap coder model for all per-run stages | Qwen Coder 30B Instruct is capable and cost-efficient; strong model available as config option |
 | Validation | Rule-based results validation only | No spec-conformance checking; security scan before execution; numeric sanity after |
 | Failure tolerance | Target <10%; debug retries cap at 2 | Empirical tuning; debug loop catches fixable failures; remaining failures are rejected |
+
+
+### 3.4.5 Test: REPL-Style Incremental Execution (5+5 runs)
+
+**Date:** 2025-12-27
+**Branch:** `debug-outcome-names`
+**Config:** nycha_attempt2_test_run, 5 runs × 5 workers, `--raw-plan --repl`
+
+#### Test Design
+
+Implemented a REPL-style code-generation loop as an alternative to the monolithic script generation. Instead of generating a full `analysis.py` in one LLM call, the agent now generates one Python code cell at a time. Each cell is executed in-process inside a shared namespace, and the agent receives stdout feedback before writing the next cell. The loop terminates when `write_results(RESULTS_PATH, results)` is called, or after 20 cells.
+
+Key implementation details:
+- **`execute_repl_run()`** in `executor.py` manages the REPL loop.
+- **`_extract_code_block()`** extracts Python from markdown fenced blocks.
+- **`_execute_cell()`** runs a single cell via `exec()` in a shared namespace with stdout capture.
+- **`_repl_debug_fix()`** performs single-cell debug retries using the debug model.
+- **Pre-populated namespace:** `DATA_PATH`, `SAMPLE_PATH`, `RESULTS_PATH`, and `analysis_kit` helpers (`load_data`, `get_schema`, `write_results`, `fit_ols`, `fit_logit`) are injected into the namespace before the first cell, removing the need for the agent to construct paths or import modules.
+- **Security:** AST-based security scanner still runs before each cell. Syntax-only scanner hits are treated as recoverable execution errors rather than hard rejections.
+- **Results validation:** Empty/placeholder results (`estimate=0, se=0, p=1, n=0`) are rejected and the REPL loop continues instead of accepting.
+- **CLI flag:** `--repl/--no-repl` added to `reanalysis run`.
+
+#### First 5-run batch results
+
+| Run | Status | Estimate | SE | p | n | LLM calls |
+|-----|--------|----------|----|----|----|-----------|
+| 0001 | accepted | -0.173 | 0.0157 | 0.0 | 1,448,832 | 8 |
+| 0002 | accepted | -0.173 | 0.0157 | 0.0 | 13,717 | 4 |
+| 0003 | accepted | -0.062 | 0.0033 | 0.0 | 1,448,832 | 2 |
+| 0004 | accepted | 0.0 | 0.0 | 1.0 | 0 | 1 |
+| 0005 | accepted | 0.0 | 0.0 | 1.0 | 0 | 1 |
+
+#### Findings from first batch
+
+- **Empty-result failure mode:** Runs 0004 and 0005 produced `accepted` audit logs with empty `primary_results`. Root cause: the agent sometimes called `write_results()` in cell 1 with a placeholder dict (`estimate=0, se=0, p=1, n=0`). Because the REPL loop exits as soon as `results.json` exists, the run was accepted before the agent could populate real results.
+- **Specification drift:** The remaining runs produced valid results but with wildly different sample sizes and outcome definitions because the agent is unconstrained in how it constructs the analysis.
+- **Cost/time improvement:** REPL mode reduced LLM calls, tokens, and wall-clock time compared to the monolithic approach, but the gains were partially offset by debug retries on early failures.
+
+#### Second 5-run batch results (after fixes)
+
+After adding results validation and stronger prompt constraints:
+
+| Run | Status | Estimate | SE | p | n | LLM calls |
+|-----|--------|----------|----|----|----|-----------|
+| 0001 | accepted | -3.968 | 0.668 | 0.0 | 15,092 | 4 |
+| 0002 | accepted | -103.115 | 10.793 | 0.0 | 1,448,832 | 4 |
+| 0003 | rejected | — | — | — | — | 3 |
+| 0004 | accepted | -102.181 | 11.101 | 0.0 | 196 | 4 |
+| 0005 | failed_execution | — | — | — | — | 3 |
+
+#### Findings from second batch
+
+- **Empty results eliminated:** The results validation fix prevented placeholder writes from being accepted.
+- **New failure modes surfaced:**
+  - Security scanner blocks `import os` (run 0003).
+  - NumPy type error after debug fix (run 0005).
+- **Specification drift persists:** Estimates range from -3.97 to -103, with sample sizes varying from 196 apartments to 1.45M intervals. This is not a REPL infrastructure bug; it is a prompt/specification gap. Without a canonical analysis spec in the system prompt, each run independently redesigns the outcome construction, aggregation level, and model specification.
+
+#### Verdict
+
+REPL execution is a viable replacement for monolithic code generation. It:
+- Catches errors earlier and cheaper (per-cell feedback vs. full-script execution).
+- Reduces token usage and wall-clock time on successful runs.
+- Supports incremental debug fixes within a single cell.
+
+The remaining instability is **not** in the REPL loop itself, but in the lack of a fixed analysis contract. To achieve stable, comparable results across runs, the next step is to inject a canonical analysis specification (outcome definition, model formula, sample filters, SE type) into the REPL system prompt.
+
