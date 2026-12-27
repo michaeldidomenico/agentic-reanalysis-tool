@@ -14,7 +14,6 @@ from typing import Any
 from openai import OpenAI
 
 from reanalysis_tool.config import Config
-from reanalysis_tool.column_state_tracker import scan_code as scan_column_state
 from reanalysis_tool.conformance import check_conformance
 from reanalysis_tool.data_inventory import inspect_data
 from reanalysis_tool.data_profiler import profile_data
@@ -229,30 +228,6 @@ def execute_run(
     final_code = code_str
 
     for attempt in range(MAX_ATTEMPTS):
-        # Static column-state check (pre-execution diagnostic)
-        column_issues = scan_column_state(code_str, initial_columns)
-        if column_issues:
-            last_error = "Column state error: " + "; ".join(column_issues)
-            if attempt < MAX_ATTEMPTS - 1:
-                fix_code, fix_usage = _debug_fix(
-                    config, workspace, plan_extraction, data_inventory, data_profile,
-                    data_path, code_str, last_error, archetype_id, effective_debug_model,
-                    simplify=False,
-                )
-                llm_calls += 1
-                total_tokens += fix_usage.get("total_tokens", 0)
-                total_cost += fix_usage.get("cost", 0.0)
-                code_str = fix_code
-                code_path.write_text(code_str, encoding="utf-8")
-                if config.execution.security_scan:
-                    sec_issues = security_scan(code_str)
-                    if sec_issues:
-                        last_error = f"Security scan failed after column-state debug: {'; '.join(sec_issues)}"
-                        break
-                continue
-            else:
-                break
-
         # Stage A: execute on sample data
         sample_code = code_str.replace(str(data_path), str(sample_path))
         sample_results, sample_error = _execute_code(sample_code, sample_path, workspace, timeout)
@@ -475,10 +450,11 @@ def _generate_code(
         archetype_id=archetype_id,
     )
 
+    max_tokens = config.llm.code_max_tokens or config.llm.max_tokens
     response = client.chat.completions.create(
         model=model,
         temperature=config.llm.temperature,
-        max_tokens=config.llm.max_tokens,
+        max_tokens=max_tokens,
         messages=[
             {"role": "system", "content": "You are a research methods assistant. Return only valid Python code."},
             {"role": "user", "content": prompt},
@@ -551,10 +527,11 @@ def _debug_fix(
         simplify=simplify,
     )
 
+    max_tokens = config.llm.code_max_tokens or config.llm.max_tokens
     response = client.chat.completions.create(
         model=model,
         temperature=config.llm.temperature,
-        max_tokens=config.llm.max_tokens,
+        max_tokens=max_tokens,
         messages=[
             {"role": "system", "content": "You are a research methods assistant. Fix the code and return only the corrected Python script."},
             {"role": "user", "content": prompt},

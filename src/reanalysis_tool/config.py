@@ -25,6 +25,7 @@ class LLMConfig(pydantic.BaseModel):
     debug_model: str | None = None
     temperature: float = 0.7
     max_tokens: int = 4096
+    code_max_tokens: int | None = None
     log_prompts: bool = True
     log_dir: str = "./ai_work/logs"
 
