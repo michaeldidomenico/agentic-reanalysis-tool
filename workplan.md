@@ -847,3 +847,128 @@ REPL execution is a viable replacement for monolithic code generation. It:
 
 The remaining instability is **not** in the REPL loop itself, but in the lack of a fixed analysis contract. To achieve stable, comparable results across runs, the next step is to inject a canonical analysis specification (outcome definition, model formula, sample filters, SE type) into the REPL system prompt.
 
+
+
+### 3.4.6 Test: Spec-Enforced Pipeline (Canonical Analysis Spec)
+
+**Date:** 2025-12-28
+**Branch:** `feat/spec-enforced-pipeline`
+**Config:** nycha_attempt2, manual extraction
+
+#### Problem Statement
+
+The REPL batch test (§3.4.5) established that the infrastructure works but results are unstable across runs — estimates range from -3.97 to -103, sample sizes vary from 196 to 1.45M, because each run independently constructs its analysis without a shared contract. The root cause identified in §3.4.1 also applies here: when plan text is sent directly to a code-generation model with no intermediate structured specification, the model makes unconstrained decisions about outcome construction, covariate selection, fixed effects, and variance estimators.
+
+#### Architecture Change: Four-Stage Spec-Enforced Pipeline
+
+```
+[Plan PDF/DOCX] ──▶ Stage 1: Deterministic Ingestion
+                      ├─ Text extraction (pypdf/python-docx)
+                      └─ Compact Schema Summary (Python, ≤1000 rows)
+                            │
+                            ▼
+                    Stage 2: Structured Spec Extraction (LLM + JSON Schema)
+                      ├─ Input: plan text + compact schema (~100 tokens)
+                      ├─ Output: analysis_spec.json (Pydantic-validated)
+                      └─ Model: qwen/qwen3.6-plus, temperature=0.0
+                            │
+                            ▼
+                    Stage 3: Iterative Code Generation & Self-Healing
+                      ├─ Batch mode: generate → scan → sample-execute →
+                      │  spec-audit → full-execute → validate → debug loop
+                      ├─ REPL mode: cell-by-cell with shared namespace
+                      └─ Spec passed as "Canonical Analysis Specification"
+                            │
+                            ▼
+                    Stage 4: Standardized Output Contract
+                      ├─ ResultRecord Pydantic schema enforced per row
+                      ├─ audit_spec_vs_code() AST drift detection
+                      └─ results.json validated before acceptance
+```
+
+#### New Modules
+
+| Module | Purpose | LLM Calls? |
+|---|---|---|
+| `spec_generator.py` | `AnalysisSpec`, `EstimandSpec`, `ExclusionRule`, `VariableTransform` Pydantic models + LLM extraction using OpenAI structured output (`json_schema` response format) | Yes (1 call per run) |
+| `result_validator.py` | `ResultRecord`, `RunResults` Pydantic schemas; `audit_spec_vs_code()` AST comparison of generated code vs spec requirements | No |
+| `data_inventory.py` additions | `compact_schema_summary()` — fast, deterministic schema description reading ≤1000 rows per file; returns column names, dtypes, missing rates, sample values, PK candidates | No |
+| `data_profiler.py` updates | Categorical value tables, date ranges, near-constant column flagging, primary key candidate mentions | No |
+| `prompts.py` updates | `_STATS_MODELS_CHEATSHEET` constant; `code_generation_prompt_with_spec()` and `debug_fix_prompt_with_spec()` variants embedding the canonical spec | N/A |
+
+#### Key Design Decisions
+
+**Two-tier data profiling.** Previously, `inspect_data()` read entire multi-million-row datasets and produced a detailed inventory that was then dumped into LLM prompts. This caused JSON decode errors during spec extraction because the prompt exceeded the model's output token budget. The solution:
+
+- **Tier 1 — Compact Schema Summary** (`compact_schema_summary`): reads at most 1,000 rows via `nrows=` parameter (~0.5s for CSV). Produces ~100 tokens: column name, dtype, missing %, unique count, top-5 sample values. Used exclusively by the spec extractor (Stage 2).
+- **Tier 2 — Full Data Profile** (`profile_data` unchanged): reads full dataset for balance tables, distributions, anomalies. Used only by the code generator (Stage 3) which runs in isolated subprocesses, not inside the LLM prompt context.
+
+This keeps the LLM-facing data context small and deterministic while preserving deep profiling where it matters.
+
+**OpenAI structured output enforcement.** The original `extract_analysis_spec()` called the LLM with a text prompt asking for JSON, then tried to parse the response with regex strip-and-parse. With large plan inputs, the model consistently truncated mid-string (finish_reason=length), producing invalid JSON. The fix: use `response_format={"type": "json_schema", ...}` with a strict JSON schema (`additionalProperties: false`) so the API layer enforces valid structure, combined with a generous `max_tokens=16384` budget. With this approach, the NYCHA plan extracts cleanly on the first try every time.
+
+**Backward compatibility.** When spec extraction fails (no API key, malformed response, model unavailable), `executor.execute_run()` falls back to the legacy path exactly as before — old prompts, old validation, no spec-audit. The existing `--repl` mode remains available.
+
+#### Real Extraction Result: NYCHA Energy Study
+
+Running the new pipeline on `examples/nycha_attempt2/` (PDF plan + 1.45M-row CSV) produced:
+
+- Plan text extraction: 0.7s, 14,865 chars
+- Compact schema summary: 0.5s, ~100 tokens
+- Spec extraction (LLM): 71s, 1,769 chars output, finish_reason=stop
+
+The extracted `AnalysisSpec`:
+- **Primary outcome**: `avg_daily_kwh_8wk` (average daily energy use for 8-week post-intervention window)
+- **Treatment column**: `treatment`
+- **Model**: OLS with HC1 robust SEs
+- **Covariates**: `baseline_energy_use`
+- **Fixed effects**: `development` × `bedroom_block`
+- **Transformations captured**:
+  - `cumulative_kwh` → `avg_daily_kwh_8wk`: endpoint difference ÷ days, proportional adjustment for missing readings
+  - `bedrooms` → `bedroom_block`: EF/02/03→Block 1, 04→Block 2, 05→Block 3, 06/07→Block 4
+- **Decision notes**: baseline period choice, blocking strategy, missing-data handling protocol
+
+All 7 required columns map to actual data columns confirmed by the compact schema. Zero hallucinated column names.
+
+#### Execution Flow Update
+
+The `run` stage now includes these sub-stages inside each worker thread:
+
+```
+For each run:
+  1. Create isolated workspace
+  2. Copy raw data into workspace
+  3. Extract plan text (deterministic)
+  4. Build compact_schema_summary()  ← NEW (Stage 1)
+  5. extract_analysis_spec()         ← NEW (Stage 2, LLM call)
+     └─ Saves work/analysis_spec.json
+  6. Generate code with spec embedded ← UPDATED (Stage 3)
+     ├─ Security scan
+     ├─ Sample execution (1000 rows)
+     ├─ Conformance check
+     ├─ Spec-audit: audit_spec_vs_code()  ← NEW (AST drift detection)
+     │   └─ Critical findings → fail run; warnings → corrective debug round
+     ├─ Full-data execution
+     ├─ Sanity checks (numeric, grounded outcomes)
+     └─ ResultRecord schema validation    ← NEW (Stage 4)
+  7. Write output artifacts
+```
+
+#### Failure Mode Mapping
+
+| Previous Failure | Symptom | Architectural Fix | Status |
+|---|---|---|---|
+| Blind data assumptions | KeyError, wrong type casting, filtering out 100% of rows | Compact schema summary with sample values shows `'EF'` encoding, zero-missing columns, dtype | ✅ Implemented |
+| Silent specification drift | Code runs clean but omits FE, wrong SEs, drops covariates | Canonical AnalysisSpec + AST-based spec-audit gate | ✅ Implemented |
+| Library API hallucinations | smf vs sm mix-up, invalid cov_type | Statsmodels cheat sheet embedded in prompts | ✅ Implemented |
+| Context overflow | 1.4M-row inventory → prompt explosion → JSON truncation | Two-tier profiling: compact schema (~100 tokens) for spec extraction | ✅ Implemented |
+| Invented outcome names | Column names not in data | Required_columns from spec + AST string-collecting audit | ✅ Implemented |
+| Invalid result schemas | Missing fields, NaN values, inverted CIs | ResultRecord Pydantic validation post-execution | ✅ Implemented |
+
+#### Next Steps
+
+- End-to-end integration test: full `reanalysis run-all` with spec-enforced pipeline
+- Measure acceptance rate improvement vs. baseline (previous: 60-100%, highly variable)
+- Evaluate whether spec-audit warnings reduce specification drift across runs
+- Extend spec extraction to REPL system prompt for cell-by-cell constraint enforcement
+- Add dropped-observations log to results contract (per-stage attrition tracking)
