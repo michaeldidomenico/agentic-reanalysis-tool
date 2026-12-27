@@ -107,6 +107,7 @@ class AnalysisSpec(BaseModel):
 # ---------------------------------------------------------------------------
 
 _MAX_PLAN_CHARS = 8000  # Cap plan text sent to LLM at ~2k tokens
+_SPEC_OUTPUT_TOKENS = 16384  # Generous budget for structured JSON output
 
 
 def _truncate_plan(text: str, limit: int = _MAX_PLAN_CHARS) -> str:
@@ -159,6 +160,72 @@ def _is_compact_schema(data: dict[str, Any]) -> bool:
 
 
 # ---------------------------------------------------------------------------
+# OpenAI json_schema definition for enforced structured output
+# ---------------------------------------------------------------------------
+
+_SPEC_JSON_SCHEMA = {
+    "type": "object",
+    "required": ["estimands", "primary_outcome"],
+    "additionalProperties": False,
+    "properties": {
+        "schema_version": {"type": "string"},
+        "spec_id": {"type": "string"},
+        "plan_id": {"type": "string"},
+        "primary_outcome": {"type": "string"},
+        "decision_notes": {"type": "array", "items": {"type": "string"}},
+        "estimands": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "type": "object",
+                "required": ["outcome_column", "model_family"],
+                "additionalProperties": False,
+                "properties": {
+                    "outcome_column": {"type": "string"},
+                    "treatment_column": {"type": "string"},
+                    "model_family": {"type": "string"},
+                    "covariates": {"type": "array", "items": {"type": "string"}},
+                    "fixed_effects": {"type": "array", "items": {"type": "string"}},
+                    "vcov_type": {
+                        "type": "string",
+                        "enum": ["nonrobust", "HC0", "HC1", "HC2", "HC3", "cluster"],
+                    },
+                    "cluster_variable": {"type": ["string", "null"]},
+                    "exclusion_rules": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": ["description", "column", "operation"],
+                            "additionalProperties": False,
+                            "properties": {
+                                "description": {"type": "string"},
+                                "column": {"type": "string"},
+                                "operation": {"type": "string"},
+                                "estimated_rows_affected": {"type": ["integer", "null"]},
+                            },
+                        },
+                    },
+                    "transformations": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": ["source_column", "target_name", "transformation"],
+                            "additionalProperties": False,
+                            "properties": {
+                                "source_column": {"type": "string"},
+                                "target_name": {"type": "string"},
+                                "transformation": {"type": "string"},
+                            },
+                        },
+                    },
+                    "notes": {"type": "string"},
+                },
+            },
+        },
+    },
+}
+
+# ---------------------------------------------------------------------------
 # Spec Extraction via LLM
 # ---------------------------------------------------------------------------
 
@@ -173,17 +240,7 @@ mentions a column not present, note it in decision_notes and pick the closest ma
 3. If the plan is ambiguous about model family, default to "OLS" for continuous outcomes \
 and "logistic" for binary outcomes. Note ambiguity in decision_notes.
 4. If the plan mentions robust standard errors but doesn't specify which kind, use "HC2".
-5. Return ONLY valid JSON matching the AnalysisSpec schema — no markdown fences, no commentary."""
-
-
-def _extract_json_from_response(text: str) -> str:
-    """Strip markdown code fences and extract JSON payload."""
-    text = text.strip()
-    if text.startswith("```"):
-        first_nl = text.index("\n")
-        text = text[first_nl:]
-    text = text.removesuffix("```")
-    return text.strip()
+5. Return ONLY valid JSON matching the provided JSON schema — no commentary."""
 
 
 def extract_analysis_spec(
@@ -195,6 +252,10 @@ def extract_analysis_spec(
     spec_id: str = "",
 ) -> tuple[AnalysisSpec, dict[str, Any]]:
     """Ask the LLM to compile plan + data schema into a canonical AnalysisSpec.
+
+    Uses OpenAI **Structured Output** (``response_format=json_schema``) so the
+    model is forced to produce valid JSON on the first try.  A generous
+    ``max_tokens=16384`` prevents mid-stream truncation even for complex plans.
 
     ``data_inventory_or_schema`` can be either:
     - A compact schema dict from :func:`data_inventory.compact_schema_summary`
@@ -234,15 +295,21 @@ def extract_analysis_spec(
             response = client.chat.completions.create(
                 model=config.llm.plan_model,
                 temperature=0.0,
-                max_tokens=config.llm.max_tokens,
+                max_tokens=_SPEC_OUTPUT_TOKENS,
                 messages=[
                     {"role": "system", "content": _SPEC_EXTRACTION_SYSTEM},
                     {"role": "user", "content": user_content},
                 ],
+                response_format={
+                    "type": "json_schema",
+                    "json_schema": {"name": "analysis_spec", "schema": _SPEC_JSON_SCHEMA},
+                },
             )
             usage = _usage_from_response(response, config.llm.plan_model)
+            finish = response.choices[0].finish_reason
             content = response.choices[0].message.content or ""
-            content = _extract_json_from_response(content)
+            if finish != "stop" or not content.strip():
+                raise OSError(f"LLM returned incomplete response (finish={finish}).")
             data = json.loads(content)
             spec = AnalysisSpec.model_validate(data)
             if plan_id:
@@ -259,7 +326,7 @@ def extract_analysis_spec(
 
 
 def _usage_from_response(response, model: str) -> dict[str, Any]:
-    usage = response.usage or {}
+    usage = response.usage
     if isinstance(usage, dict):
         return {
             "prompt_tokens": usage.get("prompt_tokens", 0) or 0,
