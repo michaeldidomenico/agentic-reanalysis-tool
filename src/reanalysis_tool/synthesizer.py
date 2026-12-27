@@ -5,6 +5,7 @@ import ast
 import json
 import re
 import math
+import pandas as pd
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -22,6 +23,92 @@ _KNOWN_RAW_COLS = {
 def _transformation_label(canonical: str) -> str:
     parts = canonical.split("|")
     return parts[1] if len(parts) == 2 else "none"
+
+
+def _compute_cohens_d(
+    data_inventory: dict[str, Any],
+    raw_data_dir: Path,
+    canonical_outcome: str,
+) -> dict[str, Any] | None:
+    """Compute Cohen's d from raw data for a canonical outcome.
+
+    Returns a dict with type, value, definition, note, and arm-level stats,
+    or None if it cannot be computed.
+    """
+    source_col = canonical_outcome.split("|")[0]
+    transformation = _transformation_label(canonical_outcome)
+    if transformation != "none":
+        return None
+
+    treatment_col = None
+    file_info = None
+    for fi in data_inventory.get("files", []):
+        for col in fi.get("columns", []):
+            if "treatment" in col.get("role_candidates", []):
+                treatment_col = col["name"]
+        if treatment_col:
+            file_info = fi
+            break
+
+    if not treatment_col or not file_info:
+        return None
+
+    path_str = file_info.get("path", "")
+    if not path_str:
+        return None
+    path = raw_data_dir / path_str
+    if not path.exists():
+        return None
+
+    try:
+        if path.suffix.lower() == ".csv":
+            df = pd.read_csv(path)
+        elif path.suffix.lower() in {".xlsx", ".xls"}:
+            df = pd.read_excel(path)
+        elif path.suffix.lower() == ".parquet":
+            df = pd.read_parquet(path)
+        else:
+            return None
+    except Exception:
+        return None
+
+    if source_col not in df.columns or treatment_col not in df.columns:
+        return None
+
+    if not pd.api.types.is_numeric_dtype(df[source_col]):
+        return None
+
+    treat = df[df[treatment_col] == 1][source_col].dropna()
+    ctrl = df[df[treatment_col] == 0][source_col].dropna()
+
+    if len(treat) < 2 or len(ctrl) < 2:
+        return None
+
+    mean_t = float(treat.mean())
+    mean_c = float(ctrl.mean())
+    sd_t = float(treat.std())
+    sd_c = float(ctrl.std())
+    n_t = int(len(treat))
+    n_c = int(len(ctrl))
+
+    pooled_sd = ((n_t - 1) * sd_t**2 + (n_c - 1) * sd_c**2) / (n_t + n_c - 2)
+    if pooled_sd <= 0:
+        return None
+
+    d = (mean_t - mean_c) / math.sqrt(pooled_sd)
+
+    return {
+        "type": "cohens_d",
+        "value": round(d, 4),
+        "definition": "raw_mean_difference / pooled_sd",
+        "note": "computed post-hoc for synthesis",
+        "treatment_n": n_t,
+        "control_n": n_c,
+        "treatment_mean": round(mean_t, 4),
+        "control_mean": round(mean_c, 4),
+        "pooled_sd": round(math.sqrt(pooled_sd), 4),
+    }
+
 
 
 def _safe_float(node: ast.AST) -> float | None:
@@ -537,8 +624,12 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
     rejected = [r for r in results if r.get("validation_status") in ("rejected", "failed_execution")]
 
     valid_columns = _get_valid_columns(config)
+    data_inventory_loaded = _load_data_inventory(config)
+    raw_data_dir = Path(config.input.raw_data_dir)
 
     estimates_by_outcome: dict[str, list[float]] = defaultdict(list)
+    standardized_effects_by_outcome: dict[str, list[float]] = defaultdict(list)
+    standardized_details_by_outcome: dict[str, list[dict[str, Any]]] = defaultdict(list)
     outcome_display_names: dict[str, str] = {}
     outcome_metadata: dict[str, dict[str, Any]] = {}
     # run_contributions[canonical][run_id] = [estimates...]
@@ -576,6 +667,18 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
             if raw_outcome not in meta["raw_outcome_names"]:
                 meta["raw_outcome_names"].append(raw_outcome)
 
+            se = result.get("standardized_effect")
+            if se is None:
+                se = _compute_cohens_d(data_inventory_loaded, raw_data_dir, canonical)
+            if se is not None:
+                if isinstance(se, dict):
+                    se_val = se.get("value")
+                else:
+                    se_val = se
+                if se_val is not None:
+                    standardized_effects_by_outcome[canonical].append(se_val)
+                    standardized_details_by_outcome[canonical].append(se if isinstance(se, dict) else {"value": se_val})
+
     outcome_summaries = {}
     for canonical, estimates in estimates_by_outcome.items():
         mean = sum(estimates) / len(estimates) if estimates else None
@@ -585,6 +688,11 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
         display = outcome_display_names.get(canonical, canonical)
         meta = outcome_metadata.get(canonical, {})
         rc = run_contributions.get(canonical, {})
+        ses = standardized_effects_by_outcome.get(canonical, [])
+        mean_se = sum(ses) / len(ses) if ses else None
+        std_se = (
+            sum((e - mean_se) ** 2 for e in ses) / len(ses)
+        ) ** 0.5 if ses else None
         outcome_summaries[canonical] = {
             "display_name": display,
             "count": len(estimates),
@@ -594,6 +702,10 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
             "raw_estimates": estimates,
             "outcome_metadata": meta,
             "run_contributions": dict(rc),
+            "standardized_effects": ses,
+            "mean_standardized_effect": mean_se,
+            "std_standardized_effect": std_se,
+            "median_standardized_effect": _median(ses) if ses else None,
         }
 
     # Organize decisions by run_id for cross-reference with estimates

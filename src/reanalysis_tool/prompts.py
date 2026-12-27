@@ -71,6 +71,7 @@ The script must:
    - "model_summary": string
    - "estimand": string
    - "decision_notes": [string]
+   - "standardized_effect": optional object, e.g. {{"type": "cohens_d", "value": float, "definition": "raw_mean_difference / pooled_sd", "note": "optional"}}
 
 ## Hard constraints
 - Do NOT use these operations: exec, eval, __import__, subprocess, os.system, socket, compile, open() (file I/O), network calls
@@ -83,6 +84,9 @@ The script must:
 ## Important
 - If the plan is ambiguous, make a defensible choice and document it in decision_notes
 - Do not ask for clarification — make the best choice you can
+
+## Execution note
+The code will be executed directly via subprocess. Do not rely on interactive input or REPL features.
 """
 
 

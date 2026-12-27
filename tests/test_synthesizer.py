@@ -139,3 +139,85 @@ class TestSynthesizerAggregation:
         assert summary["accepted_runs"] == 1
         assert summary["rejected_runs"] == 1
         assert summary["acceptance_rate"] == 0.5
+
+    def test_computes_cohens_d_when_missing(self, tmp_path: Path, config: Config):
+        import pandas as pd
+        
+        # Create raw data
+        raw_dir = tmp_path / "raw_data"
+        raw_dir.mkdir(parents=True, exist_ok=True)
+        df = pd.DataFrame({
+            "treatment": [1, 1, 1, 0, 0, 0],
+            "outcome": [10, 12, 11, 5, 6, 7],
+        })
+        df.to_csv(raw_dir / "data.csv", index=False)
+        
+        # Create data inventory
+        inventory = {
+            "schema_version": "1.0",
+            "inventory_id": "raw_data",
+            "source_dirs": {"raw_data": str(raw_dir)},
+            "files": [
+                {
+                    "path": "data.csv",
+                    "format": "csv",
+                    "n_rows": 6,
+                    "n_columns": 2,
+                    "columns": [
+                        {"name": "treatment", "type": "integer", "missing_rate": 0.0, "unique_values": 2, "role_candidates": ["treatment"]},
+                        {"name": "outcome", "type": "integer", "missing_rate": 0.0, "unique_values": 6, "role_candidates": ["outcome"]},
+                    ],
+                    "sheets": [],
+                    "duplicate_records": 0,
+                    "warnings": [],
+                }
+            ],
+            "derived_insights": {},
+        }
+        (tmp_path / "ai_work").mkdir(parents=True, exist_ok=True)
+        (tmp_path / "ai_work" / "data_inventory.json").write_text(
+            json.dumps(inventory, indent=2), encoding="utf-8"
+        )
+        
+        # Write run without standardized_effect
+        run_dir = tmp_path / "ai_work" / "runs" / "run_0001"
+        run_dir.mkdir(parents=True, exist_ok=True)
+        (run_dir / "output").mkdir(parents=True, exist_ok=True)
+        results = {
+            "schema_version": "1.0",
+            "run_id": "run_0001",
+            "validation_status": "accepted",
+            "primary_results": [{"estimate": 5.0, "outcome": "outcome", "decision_notes": []}],
+            "conclusion_classification": "null",
+            "execution_time_seconds": 1.0,
+            "llm_calls": 1,
+            "llm_tokens": 150,
+            "llm_cost": 0.0,
+            "error": "",
+        }
+        (run_dir / "output" / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+        audit = {
+            "schema_version": "1.0",
+            "run_id": "run_0001",
+            "archetype": "archetype_0",
+            "model": "mock-model",
+            "temperature": 0.7,
+            "prompt_version": "v1.0",
+            "plan_hash": "abc",
+            "raw_data_manifest_hash": "",
+            "files_accessed": [],
+            "files_written": ["output/results.json"],
+            "validation_status": "accepted",
+            "validation_warnings": [],
+            "timestamp": "2026-10-23T00:00:00",
+            "llm_usage": None,
+            "debug_retries": 0,
+            "llm_calls": 1,
+        }
+        (run_dir / "output" / "audit_log.json").write_text(json.dumps(audit, indent=2), encoding="utf-8")
+        
+        summary, _report = synthesize(config)
+        outcome_summary = summary["estimates_by_outcome"]["outcome"]
+        assert outcome_summary["mean_standardized_effect"] == pytest.approx(5.0)
+        assert len(outcome_summary["standardized_effects"]) == 1
+        assert outcome_summary["standardized_effects"][0] == pytest.approx(5.0)

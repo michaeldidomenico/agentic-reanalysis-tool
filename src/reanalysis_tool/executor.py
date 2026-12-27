@@ -54,7 +54,7 @@ def _extract_defined_names(code: str) -> set[str]:
                 elif isinstance(target, ast.Subscript):
                     if isinstance(target.slice, ast.Constant) and isinstance(target.slice.value, str):
                         defined.add(target.slice.value)
-                    elif isinstance(target.slice, ast.Index) and isinstance(getattr(target.slice, 'value', None), ast.Constant):
+                    elif isinstance(target.slice, getattr(ast, "Index", None)) and isinstance(getattr(target.slice, 'value', None), ast.Constant):
                         defined.add(target.slice.value.value)
         elif isinstance(node, ast.AnnAssign):
             if isinstance(node.target, ast.Name):
@@ -141,8 +141,12 @@ def execute_run(
     preferred = None
     for f in data_files:
         if f.suffix.lower() in {".parquet", ".pq"}:
-            preferred = f
-            break
+            # Only prefer parquet if it's directly in the workspace input tree,
+            # not buried in a .parquet_cache subdirectory. This avoids giving
+            # the LLM a path it is likely to hallucinate away from.
+            if ".parquet_cache" not in str(f):
+                preferred = f
+                break
     if preferred is None:
         f = data_files[0]
         if f.name in parquet_map:
@@ -419,6 +423,7 @@ def execute_run(
                 "decision_notes": res.get("decision_notes", []),
                 "model_summary": str(res.get("model_summary", "")),
                 "estimand": str(res.get("estimand", "")),
+                "standardized_effect": res.get("standardized_effect"),
             })
 
         first = results[0] if results else {}
