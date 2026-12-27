@@ -305,3 +305,130 @@ def inspect_data(config: Config, output_path: Path | None = None) -> DataInvento
         derived_insights=derived,
     )
     return inventory
+
+def _read_head(p: Path, n: int) -> pd.DataFrame:
+    """Read at most *n* rows from any supported format."""
+    ext = p.suffix.lower()
+    if ext == ".csv":
+        return pd.read_csv(p, nrows=n, low_memory=False)
+    elif ext in {".tsv", ".tab", ".txt"}:
+        try:
+            return pd.read_csv(p, sep="\t", nrows=n, low_memory=False)
+        except Exception:  # noqa: BLE001
+            return pd.read_csv(p, nrows=n, low_memory=False)
+    elif ext in {".xlsx", ".xls"}:
+        return pd.read_excel(p, nrows=n)
+    elif ext == ".parquet":
+        import pyarrow.parquet as pq
+        return pq.ParquetFile(str(p)).read_head(n).to_pandas()
+    raise ValueError(f"Unsupported: {ext}")
+
+
+def _total_rows_estimated(p: Path) -> int:
+    """Return total row count without loading the full DataFrame."""
+    ext = p.suffix.lower()
+    if ext == ".parquet":
+        import pyarrow.parquet as pq
+        return pq.ParquetFile(str(p)).metadata.num_rows
+    # CSV/TSV/XLSX: line-count heuristic (header + data rows)
+    try:
+        with open(p, "rb") as fh:
+            return sum(1 for _ in fh) - 1
+    except Exception:  # noqa: BLE001
+        return -1
+
+
+def compact_schema_summary(
+    raw_data_dir: str | Path,
+    *,
+    max_rows: int = 1000,
+) -> dict[str, Any]:
+    """Produce a lightweight, deterministic schema description for LLM context.
+
+    Reads **at most** ``max_rows`` per data file.  The output is deliberately
+    small (~200-500 tokens) so it can be embedded in prompts without blowing
+    context limits on million-row datasets.
+
+    Returns a plain dict::
+
+        {
+          "n_files": 1,
+          "files": [
+            {
+              "filename": "nycha_energy.csv",
+              "format": "csv",
+              "total_rows": 1_448_832,
+              "columns": [
+                {"name": "kwh_total", "dtype": "float64",
+                 "missing_pct": 2.1, "nunique_sample": 872,
+                 "sample_values": [1.23, 0.0, …]},
+                …
+              ]
+            }
+          ]
+        }
+
+    For columns with ≤ 20 unique values, ``sample_values`` contains
+    ``{"value": …, "count": …}`` dicts sorted by frequency; otherwise it
+    holds ``[min, max, …up-to-3 distinct samples]``.
+    """
+    raw = Path(raw_data_dir)
+    if not raw.exists():
+        return {"n_files": 0, "files": []}
+
+    out: list[dict[str, Any]] = []
+    for p in sorted(raw.iterdir()):
+        if not p.is_file() or p.suffix.lower() not in _ALLOWED_EXTENSIONS:
+            continue
+        try:
+            df = _read_head(p, max_rows)
+            total = _total_rows_estimated(p)
+        except Exception:  # noqa: BLE001,S112
+            continue
+
+        cols_out: list[dict[str, Any]] = []
+        for col_name in df.columns:
+            series = df[col_name]
+            non_null = series.dropna()
+            missing_pct = round(float(series.isna().mean()) * 100, 1)
+            nunique = int(series.nunique())
+            dtype_str = str(series.dtype)
+            if non_null.empty:
+                samples: list[Any] = []
+            elif nunique <= 20:
+                top = non_null.value_counts().head(5)
+                samples = [
+                    {"value": _native(v), "count": int(c)}
+                    for v, c in top.items()
+                ]
+            else:
+                minimum = _native(non_null.min())
+                maximum = _native(non_null.max())
+                samples = [minimum, maximum]
+                for v in pd.unique(non_null):
+                    nv = _native(v)
+                    if nv not in samples and len(samples) < 5:
+                        samples.append(nv)
+
+            # Probe object columns for numeric/date content
+            if dtype_str == "object":
+                probe_type = _infer_type(series)
+                if probe_type != "string":
+                    dtype_str = probe_type
+
+            cols_out.append({
+                "name": str(col_name),
+                "dtype": dtype_str,
+                "missing_pct": missing_pct,
+                "nunique_sample": nunique,
+                "sample_values": samples,
+            })
+
+        out.append({
+            "filename": p.name,
+            "format": p.suffix.lower().lstrip("."),
+            "total_rows": total,
+            "columns": cols_out,
+        })
+
+    return {"n_files": len(out), "files": out}

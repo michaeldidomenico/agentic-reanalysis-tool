@@ -103,16 +103,72 @@ class AnalysisSpec(BaseModel):
 
 
 # ---------------------------------------------------------------------------
+# Helpers for compact LLM input
+# ---------------------------------------------------------------------------
+
+_MAX_PLAN_CHARS = 8000  # Cap plan text sent to LLM at ~2k tokens
+
+
+def _truncate_plan(text: str, limit: int = _MAX_PLAN_CHARS) -> str:
+    """Truncate long plan text while preserving beginning sections."""
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit("\n", 1)[0]
+    return cut + "\n\n[plan text truncated; remaining content not shown]"
+
+
+def format_schema_summary(schema: dict[str, Any]) -> str:
+    """Render a :func:`data_inventory.compact_schema_summary` as compact JSON
+    suitable for LLM prompts (~200-500 tokens per file).
+
+    Strips verbose ``count`` sub-keys from sample_values so categorical columns
+    show only the values themselves, keeping the context window small.
+    """
+    light_files = []
+    for fi in schema.get("files", []):
+        light_cols = []
+        for col in fi.get("columns", []):
+            samples = col.get("sample_values", [])
+            flat_vals = [
+                s["value"] if isinstance(s, dict) and "value" in s else s
+                for s in samples
+            ]
+            light_cols.append({
+                "name": col["name"],
+                "dtype": col["dtype"],
+                "missing_pct": col["missing_pct"],
+                "nunique_sample": col["nunique_sample"],
+                "sample_values": flat_vals,
+            })
+        light_files.append({
+            "filename": fi["filename"],
+            "format": fi["format"],
+            "total_rows": fi["total_rows"],
+            "columns": light_cols,
+        })
+    return json.dumps({"n_files": schema.get("n_files"), "files": light_files}, indent=2)
+
+
+def _is_compact_schema(data: dict[str, Any]) -> bool:
+    """Detect whether *data* came from :func:`compact_schema_summary` (new path)
+    versus the legacy full :class:`DataInventory` dump."""
+    if "files" not in data:
+        return False
+    first = data["files"][0] if data["files"] else {}
+    return "filename" in first
+
+
+# ---------------------------------------------------------------------------
 # Spec Extraction via LLM
 # ---------------------------------------------------------------------------
 
 _SPEC_EXTRACTION_SYSTEM = """You are a research methods compiler. Your job is to translate an \
-unstructured analysis plan (in markdown) plus a deterministic data profile into a strict \
+unstructured analysis plan (in markdown) plus a deterministic data schema summary into a strict \
 JSON analysis specification.
 
 Rules:
-1. Every column you reference MUST appear in the data profile's available columns. If the plan \
-mentions a column not in the data profile, note it in decision_notes and pick the closest match.
+1. Every column you reference MUST appear in the schema summary's available columns. If the plan \
+mentions a column not present, note it in decision_notes and pick the closest match.
 2. Be explicit about exclusion rules — map each to a real column and concrete operation.
 3. If the plan is ambiguous about model family, default to "OLS" for continuous outcomes \
 and "logistic" for binary outcomes. Note ambiguity in decision_notes.
@@ -133,12 +189,19 @@ def _extract_json_from_response(text: str) -> str:
 def extract_analysis_spec(
     config: Config,
     plan_extraction: str,
-    data_inventory: dict[str, Any],
-    data_profile: str,
+    data_inventory_or_schema: dict[str, Any],
+    data_profile: str = "",
     plan_id: str = "",
     spec_id: str = "",
 ) -> tuple[AnalysisSpec, dict[str, Any]]:
-    """Ask the LLM to compile plan + data profile into a canonical AnalysisSpec.
+    """Ask the LLM to compile plan + data schema into a canonical AnalysisSpec.
+
+    ``data_inventory_or_schema`` can be either:
+    - A compact schema dict from :func:`data_inventory.compact_schema_summary`
+      (**preferred** — lightweight, ~200-500 tokens).
+    - A full DataInventory dict from :func:`data_inventory.inspect_data`
+      (**legacy** — supported for backward compatibility, but may exceed context
+      limits on large datasets).
 
     Returns (spec, usage_info).
     """
@@ -148,15 +211,22 @@ def extract_analysis_spec(
 
     client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
 
+    if _is_compact_schema(data_inventory_or_schema):
+        data_section = format_schema_summary(data_inventory_or_schema)
+        data_heading = "## Data Schema Summary (first 1000 rows sampled)\n"
+    else:
+        data_section = json.dumps(data_inventory_or_schema, indent=2)
+        data_heading = "## Data Inventory (JSON)\n"
+
+    plan_section = _truncate_plan(plan_extraction)
+
     user_content = f"""## Plan Extraction (markdown)
-{plan_extraction}
+{plan_section}
 
-## Data Inventory (JSON)
-{json.dumps(data_inventory, indent=2)}
-
-## Data Profile (markdown)
-{data_profile}
+{data_heading}{data_section}
 """
+    if data_profile:
+        user_content += f"\n## Data Profile (markdown)\n{data_profile}\n"
 
     max_retries = 3
     for attempt in range(max_retries):

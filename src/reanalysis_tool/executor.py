@@ -17,6 +17,7 @@ from openai import OpenAI
 
 from reanalysis_tool.config import Config
 from reanalysis_tool.conformance import check_conformance
+from reanalysis_tool.data_inventory import compact_schema_summary
 from reanalysis_tool.data_profiler import profile_data
 from reanalysis_tool.parquet_converter import convert_raw_dir
 from reanalysis_tool.prompts import (
@@ -217,14 +218,15 @@ def execute_run(
     profile_path.write_text(data_profile, encoding="utf-8")
 
     # Step 0: Extract canonical analysis spec (optional, best-effort).
-    # When extraction succeeds the downstream stages become spec-enforced; when
-    # it fails (no API key, malformed response) the pipeline falls back to the
-    # legacy, spec-free behavior exactly as before.
+    # Uses a compact schema summary (~500 tokens) instead of the full inventory,
+    # which keeps prompt size small even with million-row datasets.
     analysis_spec: AnalysisSpec | None = None
     spec_usage: dict[str, Any] = {}
     try:
+        raw_data_dir = Path(config.input.raw_data_dir)
+        schema_summary = compact_schema_summary(raw_data_dir, max_rows=1000)
         analysis_spec, spec_usage = extract_analysis_spec(
-            config, plan_extraction, data_inventory, data_profile,
+            config, plan_extraction, schema_summary, data_profile="",
             plan_id="", spec_id=archetype_id,
         )
         save_spec(analysis_spec, workspace)
