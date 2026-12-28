@@ -1191,3 +1191,20 @@ The batch wall clock was flat (short batch dominated by the slowest run), but on
 saturated job throughput scales with per-run time. Peak memory at 3 workers
 (shared service) was ~2.0 GB. `--standalone` is now opt-in (`--standalone`);
 the shared service is the default, and isolating its effect needs a dedicated A/B.
+
+**Measured: `--standalone` vs shared service** (isolated A/B, 3 runs / 3 workers, same code & config):
+
+| | Shared service | `--standalone` |
+|---|---|---|
+| Accepted | 2/3 | 2/3 |
+| Avg cost / run | $0.0195 | $0.0198 |
+| Avg time / run | 155 s | 151 s |
+| Avg steps / run | 20 | 17 |
+| **Peak RAM (3 workers)** | **1.75 GB** | **2.87 GB** |
+| Batch wall | 3 m 33 s | 5 m 10 s |
+
+Verdict: `--standalone` gives **no per-run speed or cost benefit**; the shared
+service uses **~40% less RAM** at the same concurrency (each private server costs
+~600 MB). So the default is shared — justified by memory headroom (more workers),
+not latency. The lenient validator was exercised in the wild: one run was accepted
+with a malformed secondary record dropped.
