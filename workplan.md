@@ -1096,3 +1096,41 @@ choose differently."
 
 `tests/test_plan_fidelity.py` covers the config writer, the auditor (skip/parse/error paths), and
 the runner's accept/reject/skip gating. Suite: 77 passed.
+
+
+### 3.4.9 Robustness: Late Writes and Heterogeneous Run Output
+
+**Date:** 2026-12-28
+**Branch:** `opencode-implementation`
+
+The A/B test (§3.4.7-adjacent) surfaced two failure modes when a run's
+`output/results.json` did not match the expected wrapper shape.
+
+**1. Late agent writes.** The OpenCode process can return before an agent has
+finished flushing its artifacts; the agent (or a long-running analysis script it
+launched) can then overwrite `output/results.json` after the runner finalized it.
+
+Fixes:
+- **Workspace-wide quiescence.** `opencode_runner._wait_for_quiescence()` waits
+  until *no* agent-authored file in the workspace has changed for a settle
+  window, instead of watching only `results.json` (which an in-progress analysis
+  script never touches).
+- **Runner-owned canonical output.** The runner now writes the normalized wrapper
+  to `output/run_result.json`, which the agent never touches, in addition to the
+  compatibility `output/results.json`. A late agent write cannot corrupt the
+  authoritative record.
+
+**2. Bare-array / partial results.** An agent may emit a bare JSON array, a string
+`decision_notes`, or otherwise partial records. `synthesize` previously assumed a
+dict wrapper and crashed (`TypeError: list indices must be integers`).
+
+Fixes:
+- `synthesizer._load_run_result()` prefers `run_result.json`, falls back to
+  `results.json`, and wraps a bare array into the canonical envelope.
+- `synthesizer._clean_primary_results()` leniently coerces records: drops
+  non-dicts and records without a numeric `estimate`, and normalizes
+  `decision_notes` to a list. Synthesis no longer depends on the full result
+  schema.
+
+Verified: `reanalysis synthesize` now completes on the A/B artifact that
+previously crashed, counting the bare-array run correctly. Suite: 83 passed.

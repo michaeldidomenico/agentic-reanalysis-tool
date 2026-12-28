@@ -563,6 +563,65 @@ def _load_data_inventory(config: Config) -> dict[str, Any]:
     return {}
 
 
+def _clean_primary_results(records: Any) -> list[dict[str, Any]]:
+    """Coerce records into the shape the aggregator expects.
+
+    Non-dict entries and records without a numeric ``estimate`` are dropped;
+    ``decision_notes`` is normalized to a list of strings. This is intentionally
+    lenient: synthesis must never hinge on the full result schema.
+    """
+    if not isinstance(records, list):
+        return []
+    cleaned: list[dict[str, Any]] = []
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        estimate = record.get("estimate")
+        if isinstance(estimate, bool) or not isinstance(estimate, (int, float)):
+            continue
+        record = dict(record)
+        notes = record.get("decision_notes")
+        if isinstance(notes, str):
+            record["decision_notes"] = [notes]
+        elif notes is None:
+            record["decision_notes"] = []
+        elif not isinstance(notes, list):
+            record["decision_notes"] = [str(notes)]
+        cleaned.append(record)
+    return cleaned
+
+
+def _load_run_result(run_dir: Path) -> dict[str, Any] | None:
+    """Load one run's results, tolerating wrapper or bare-array shapes.
+
+    Prefers the runner-owned ``run_result.json`` (authoritative: it carries the
+    runner's validation status and cannot be overwritten by a late agent write),
+    then falls back to the agent's ``output/results.json``. A bare JSON array is
+    wrapped so downstream aggregation never sees a list where it expects a dict.
+    """
+    for name in ("run_result.json", "results.json"):
+        path = run_dir / "output" / name
+        if not path.exists():
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            continue
+        if isinstance(data, list):
+            data = {
+                "schema_version": "1.0",
+                "run_id": run_dir.name,
+                "validation_status": "accepted",
+                "primary_results": data,
+            }
+        if not isinstance(data, dict):
+            continue
+        data["primary_results"] = _clean_primary_results(data.get("primary_results"))
+        data["_run_dir"] = run_dir.name
+        return data
+    return None
+
+
 def synthesize(config: Config) -> tuple[dict[str, Any], str]:
     runs_root = Path(config.output.ai_work_dir) / "runs"
     if not runs_root.exists():
@@ -578,15 +637,10 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
     for run_dir in sorted(runs_root.iterdir()):
         if not run_dir.is_dir():
             continue
-        results_path = run_dir / "output" / "results.json"
-        if not results_path.exists():
+        data = _load_run_result(run_dir)
+        if data is None:
             continue
-        try:
-            data = json.loads(results_path.read_text(encoding="utf-8"))
-            data["_run_dir"] = run_dir.name
-            results.append(data)
-        except json.JSONDecodeError:
-            continue
+        results.append(data)
 
         for r in data.get("primary_results", []):
             for note in r.get("decision_notes", []):

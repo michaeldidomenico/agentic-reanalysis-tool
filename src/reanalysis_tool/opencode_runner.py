@@ -85,36 +85,61 @@ def _build_command(
     return cmd
 
 
-def _wait_for_results(
-    results_path: Path,
+# Files the runner writes itself; excluded from quiescence detection.
+_RUNNER_OWNED = {"opencode_stdout.txt", "opencode_stderr.txt", "run_result.json"}
+
+
+def _workspace_signature(workspace: Path) -> tuple[tuple[str, int, int], ...]:
+    """Size + mtime fingerprint of every agent-authored file in *workspace*."""
+    entries: list[tuple[str, int, int]] = []
+    for path in workspace.rglob("*"):
+        if not path.is_file() or path.is_symlink():
+            continue
+        rel = path.relative_to(workspace)
+        if rel.parts and rel.parts[0] == "input":
+            continue
+        if path.name in _RUNNER_OWNED:
+            continue
+        try:
+            st = path.stat()
+        except OSError:
+            continue
+        entries.append((str(rel), st.st_size, st.st_mtime_ns))
+    entries.sort()
+    return tuple(entries)
+
+
+def _wait_for_quiescence(
+    workspace: Path,
     timeout: float = SETTLE_TIMEOUT,
     stable_for: float = SETTLE_STABLE_FOR,
     poll: float = 1.0,
 ) -> bool:
-    """Wait until *results_path* exists and stops changing, or until timeout.
+    """Wait until the agent stops touching the workspace.
 
-    Returns True if the file exists when this returns.
+    The OpenCode process can return before the agent finishes flushing its
+    artifacts, and a late-running analysis script writes no files while it runs.
+    Watching the *whole* workspace (not just ``results.json``) makes completion
+    detection far more reliable. Returns True if the workspace settled, False on
+    timeout.
     """
     deadline = time.time() + timeout
-    last_sig: tuple[int, int] | None = None
+    last: tuple[tuple[str, int, int], ...] | None = None
     stable_since: float | None = None
 
-    while time.time() < deadline:
-        sig: tuple[int, int] | None = None
-        if results_path.exists():
-            st = results_path.stat()
-            sig = (st.st_size, st.st_mtime_ns)
-        if sig is not None and sig == last_sig:
-            if stable_since is None:
-                stable_since = time.time()
-            elif time.time() - stable_since >= stable_for:
-                return True
-        else:
+    while True:
+        sig = _workspace_signature(workspace)
+        now = time.time()
+        if sig != last:
             stable_since = None
-        last_sig = sig
+        elif stable_since is None:
+            stable_since = now
+        elif now - stable_since >= stable_for:
+            return True
+        last = sig
+        if now >= deadline:
+            return False
         time.sleep(poll)
-
-    return results_path.exists()
 
 
 def _parse_opencode_usage(stdout: str) -> dict[str, Any]:
@@ -152,10 +177,15 @@ def _parse_opencode_usage(stdout: str) -> dict[str, Any]:
 
 
 def _write_wrapper(output_dir: Path, result: dict[str, Any]) -> None:
-    """Always persist the canonical results wrapper for the synthesizer."""
-    (output_dir / "results.json").write_text(
-        json.dumps(result, indent=2, default=str), encoding="utf-8",
-    )
+    """Persist the run's results wrapper.
+
+    ``run_result.json`` is owned by the runner and cannot be clobbered by a late
+    agent write, so it is the authoritative record for the synthesizer.
+    ``results.json`` is kept for compatibility and human inspection.
+    """
+    payload = json.dumps(result, indent=2, default=str)
+    (output_dir / "run_result.json").write_text(payload, encoding="utf-8")
+    (output_dir / "results.json").write_text(payload, encoding="utf-8")
 
 
 def run_opencode(
@@ -230,9 +260,9 @@ def run_opencode(
     result["llm_calls"] = usage["steps"]
 
     results_path = output_dir / "results.json"
-    # The process may exit before the agent finishes writing; wait for the
-    # artifact to settle so we normalize the agent's final output.
-    _wait_for_results(results_path, timeout=settle_timeout, stable_for=settle_stable_for)
+    # The process can return before the agent finishes writing its artifacts;
+    # wait for the whole workspace to go quiet before reading its output.
+    _wait_for_quiescence(workspace, timeout=settle_timeout, stable_for=settle_stable_for)
 
     if not results_path.exists():
         result["error"] = (

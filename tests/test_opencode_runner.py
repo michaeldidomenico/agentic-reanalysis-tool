@@ -84,17 +84,19 @@ def test_missing_binary_is_failed_execution(tmp_path: Path):
     assert "launch" in result["error"].lower()
 
 
-def test_wait_for_results_returns_when_stable(tmp_path: Path):
-    from reanalysis_tool.opencode_runner import _wait_for_results
+def test_wait_for_quiescence_returns_when_stable(tmp_path: Path):
+    from reanalysis_tool.opencode_runner import _wait_for_quiescence
 
-    target = tmp_path / "results.json"
-    target.write_text("[]", encoding="utf-8")
-    # File already present and unchanged, so it should settle quickly.
-    assert _wait_for_results(target, timeout=10, stable_for=0.1, poll=0.02) is True
+    (tmp_path / "output").mkdir()
+    (tmp_path / "output" / "results.json").write_text("[]", encoding="utf-8")
+    assert _wait_for_quiescence(tmp_path, timeout=10, stable_for=0.1, poll=0.02) is True
 
 
-def test_wait_for_results_times_out_when_missing(tmp_path: Path):
-    from reanalysis_tool.opencode_runner import _wait_for_results
+def test_wait_for_quiescence_ignores_runner_owned_files(tmp_path: Path):
+    from reanalysis_tool.opencode_runner import _wait_for_quiescence
 
-    missing = tmp_path / "nope.json"
-    assert _wait_for_results(missing, timeout=0.3, stable_for=0.1, poll=0.02) is False
+    (tmp_path / "output").mkdir()
+    # Runner-owned files should not count as agent activity.
+    (tmp_path / "output" / "opencode_stdout.txt").write_text("x", encoding="utf-8")
+    (tmp_path / "output" / "run_result.json").write_text("{}", encoding="utf-8")
+    assert _wait_for_quiescence(tmp_path, timeout=10, stable_for=0.1, poll=0.02) is True
