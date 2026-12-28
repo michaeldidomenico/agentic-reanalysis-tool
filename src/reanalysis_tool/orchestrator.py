@@ -30,6 +30,11 @@ TASK_INSTRUCTIONS = """\
 You are executing ONE independent analysis of the same dataset and plan.
 Multiple runs like yours exist in parallel -- each may make different choices.
 
+## Workspace
+Work ONLY inside this workspace directory. Do NOT explore the surrounding
+repository, its source code, or other runs. Do NOT ask questions or request
+clarification -- make the best defensible choice and proceed.
+
 ## Authority: the plan
 The analysis plan is the source of truth.
 - Anything the plan states **explicitly** MUST be followed exactly.
@@ -105,12 +110,13 @@ def _prepare_workspace(
     archetype_id: str,
     schema_summary: dict[str, Any],
     plan_extraction_text: str,
+    spec: AnalysisSpec | None,
 ) -> AnalysisSpec | None:
     """Populate an isolated workspace with everything an agent needs.
 
-    Returns the extracted AnalysisSpec, or None when extraction is unavailable
-    (no API key, model error, etc.).  A missing spec is NOT fatal: the agent can
-    still work from ``plan_text.md``.
+    ``spec`` is extracted ONCE per batch (see :func:`run_with_agents`) and written
+    into every workspace. A missing spec is NOT fatal: the agent can still work
+    from ``plan_text.md``.
     """
     # Copy raw inputs (symlink to avoid duplicating large datasets)
     raw_src = Path(config.input.raw_data_dir)
@@ -143,16 +149,11 @@ def _prepare_workspace(
     # Sampling temperature for the analyst agent (non-zero enables variability)
     _write_opencode_config(workspace, config.llm.provider, config.llm.temperature)
 
-    # Optional canonical spec extraction
-    try:
-        spec, _ = extract_analysis_spec(
-            config, plan_extraction_text, schema_summary,
-            data_profile="", plan_id=plan_id, spec_id=archetype_id,
-        )
-        save_spec(spec, workspace)
-        return spec
-    except Exception:  # noqa: BLE001 - spec extraction is best-effort
-        return None
+    # Write the shared canonical spec (advisory), labeled per run.
+    if spec is not None:
+        labeled = spec.model_copy(update={"spec_id": archetype_id or spec.spec_id})
+        save_spec(labeled, workspace)
+    return spec
 
 
 def _run_worker(
@@ -162,15 +163,16 @@ def _run_worker(
     archetype_id: str,
     schema_summary: dict[str, Any],
     plan_extraction_text: str,
+    spec: AnalysisSpec | None,
     runner,
 ) -> dict[str, Any]:
     """Prepare a workspace, then invoke the external runner."""
     t0 = time.time()
     workspace.mkdir(parents=True, exist_ok=True)
 
-    spec = _prepare_workspace(
+    _prepare_workspace(
         config, workspace, plan_id, archetype_id,
-        schema_summary, plan_extraction_text,
+        schema_summary, plan_extraction_text, spec,
     )
 
     try:
@@ -216,6 +218,18 @@ def run_with_agents(
     plan_extraction_text = _extract_text(plan_file) if plan_file else ""
     plan_id = plan_file.stem if plan_file else "unknown"
 
+    # Extract the canonical spec ONCE for the whole batch. It is deterministic
+    # (temperature 0) and derived from the shared plan + schema, so per-run
+    # extraction only added ~30s and an LLM call to every run's critical path.
+    spec: AnalysisSpec | None = None
+    try:
+        spec, _ = extract_analysis_spec(
+            config, plan_extraction_text, schema_summary,
+            data_profile="", plan_id=plan_id, spec_id="shared",
+        )
+    except Exception:  # noqa: BLE001 - spec extraction is best-effort
+        spec = None
+
     max_workers = workers or min(len(workspaces), 8) or 1
     futures = []
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
@@ -224,7 +238,7 @@ def run_with_agents(
                 _run_worker,
                 config, ws, plan_id, arch,
                 schema_summary, plan_extraction_text,
-                runner,
+                spec, runner,
             )
             futures.append(fut)
 

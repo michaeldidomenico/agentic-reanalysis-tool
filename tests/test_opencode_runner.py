@@ -100,3 +100,20 @@ def test_wait_for_quiescence_ignores_runner_owned_files(tmp_path: Path):
     (tmp_path / "output" / "opencode_stdout.txt").write_text("x", encoding="utf-8")
     (tmp_path / "output" / "run_result.json").write_text("{}", encoding="utf-8")
     assert _wait_for_quiescence(tmp_path, timeout=10, stable_for=0.1, poll=0.02) is True
+
+
+def test_run_prompt_inlines_absolute_workspace_paths(tmp_path: Path):
+    from reanalysis_tool.opencode_runner import _build_run_prompt
+
+    ws = tmp_path / "run_0001"
+    (ws / "work").mkdir(parents=True)
+    prompt = _build_run_prompt(ws, has_spec=False)
+    assert str(ws.resolve()) in prompt
+    assert str((ws / "plan_text.md").resolve()) in prompt
+    assert "Do NOT explore the surrounding repository" in prompt
+    assert "Do NOT ask questions" in prompt
+    assert "analysis_spec.json" not in prompt  # not advertised when absent
+
+    (ws / "work" / "analysis_spec.json").write_text("{}", encoding="utf-8")
+    prompt_with_spec = _build_run_prompt(ws, has_spec=True)
+    assert "analysis_spec.json" in prompt_with_spec

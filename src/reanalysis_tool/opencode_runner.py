@@ -35,30 +35,53 @@ DEFAULT_AGENT = "AgentManager"
 DEFAULT_RUN_TIMEOUT = 1800
 
 # The OpenCode process can return before the agent finishes flushing its
-# artifacts. Wait until results.json stops changing before finalizing.
-SETTLE_TIMEOUT = 180
+# artifacts. Wait for workspace quiescence, but do not burn the full budget
+# on a run that never writes results (OpenCode blocks for foreground work).
+SETTLE_TIMEOUT = 60
 SETTLE_STABLE_FOR = 3.0
 
-RUN_PROMPT = """\
-Execute the per-run reanalysis task defined in `TASK.md` in this workspace.
+def _build_run_prompt(workspace: Path, has_spec: bool) -> str:
+    """Build the per-run prompt with absolute paths baked in.
+
+    OpenCode resolves the session working directory to the *repository* root, not
+    the run workspace, so agents otherwise waste steps hunting for their inputs
+    and exploring the surrounding repo. Inlining absolute paths removes that.
+    """
+    ws = workspace.resolve()
+    plan = ws / "plan_text.md"
+    schema = ws / "work" / "compact_schema.json"
+    raw = ws / "input" / "raw_data"
+    spec_line = (
+        f"- Canonical spec (advisory, one reading of the plan): `{ws / 'work' / 'analysis_spec.json'}`\n"
+        if has_spec else ""
+    )
+    return f"""\
+Execute the per-run reanalysis task. Your workspace is:
+
+    {ws}
+
+Work ONLY inside that directory. Do NOT explore the surrounding repository, its
+source code, or other runs -- everything you need is here:
+- `{plan}` -- the full analysis plan. Read it ONCE.
+- `{schema}` -- deterministic column metadata; verify column names against it.
+{spec_line}- `{raw}` -- the raw data files.
+- `{ws / 'TASK.md'}` -- full task instructions.
 
 You are ONE independent analyst of a shared dataset and analysis plan. Other runs
 exist in parallel and may interpret the plan differently -- make your own
 defensible choices and document them.
 
-Read `TASK.md` first, then the plan text and (if present) the analysis
-specification it points to. Load the raw data from `input/raw_data/`, run the
-analysis, and write the required artifacts:
-
-- `output/results.json` -- a JSON array of result objects.
-- `output/generated_code.py` -- the final executed analysis script.
-- `work/DECISIONS.md` -- every methodological choice you made.
+Deliverables (write them here):
+- `{ws / 'output' / 'results.json'}` -- a JSON array of result objects.
+- `{ws / 'output' / 'generated_code.py'}` -- the final executed analysis script.
+- `{ws / 'work' / 'DECISIONS.md'}` -- every methodological choice you made.
 
 Rules:
-- Keep every file operation inside this workspace.
+- Keep every file operation inside {ws}.
 - Each result object must contain: outcome, estimate, standard_error, p_value,
   n_analytic, confidence_interval, model_summary, estimand, decision_notes.
 - Use real columns from the data; never invent column names.
+- Do NOT ask questions or request clarification -- make the best defensible choice.
 - Stop once the artifacts are written.
 """
 
@@ -232,8 +255,10 @@ def run_opencode(
         result["error"] = "opencode binary not found on PATH."
         return _finalize(result, start, output_dir)
 
+    has_spec = (workspace / "work" / "analysis_spec.json").exists()
     cmd = _build_command(
-        binary, agent or DEFAULT_AGENT, model, RUN_PROMPT, standalone, extra_args,
+        binary, agent or DEFAULT_AGENT, model,
+        _build_run_prompt(workspace, has_spec), standalone, extra_args,
     )
     run_env = env if env is not None else os.environ.copy()
 

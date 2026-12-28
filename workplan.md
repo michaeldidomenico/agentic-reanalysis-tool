@@ -1134,3 +1134,42 @@ Fixes:
 
 Verified: `reanalysis synthesize` now completes on the A/B artifact that
 previously crashed, counting the bare-array run correctly. Suite: 83 passed.
+
+
+### 3.4.10 Speed Wins: Path Clarity, Shared Spec, Faster Failure
+
+**Date:** 2026-12-28
+**Branch:** `opencode-implementation`
+
+Per-run timing showed two avoidable costs on the critical path.
+
+**1. Agents did not know their workspace.** OpenCode resolves the session working
+directory to the *repository* root, not the run workspace, so agents burned steps
+searching for `TASK.md`, exploring the repo, and even reading the harness source
+(`opencode_runner.py`, `conformance.py`, ...). One run fired the `question` tool
+asking where it was.
+
+Fix: `opencode_runner._build_run_prompt()` bakes the **absolute workspace and
+input paths** into every run prompt, and instructs the agent to stay in the
+workspace, not explore the repository, and not ask questions. The same
+instruction was added to `TASK.md`.
+
+**2. Spec extraction ran once per run.** `extract_analysis_spec()` (16-41 s, one
+LLM call each) is deterministic and derived from the shared plan + schema, yet it
+sat on every run's critical path.
+
+Fix: `orchestrator.run_with_agents()` now extracts the canonical spec **once per
+batch** and writes it (labeled per run) into every workspace. Saves ~30 s/run and
+one LLM call per run.
+
+**3. Failure settle timeout.** `SETTLE_TIMEOUT` dropped 180 s -> 60 s. OpenCode
+blocks for foreground work, so the quiescence wait is a safety net; a run that
+never writes results no longer holds a worker for three minutes.
+
+#### Verification
+
+- `run_with_agents` with a stub runner over 3 workspaces calls the extractor
+  **exactly once**; every workspace receives `analysis_spec.json`.
+- `_build_run_prompt` contains the absolute workspace path and the
+  stay-in-workspace / no-questions rules.
+- Suite: 84 passed.
