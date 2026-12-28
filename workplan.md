@@ -1173,3 +1173,21 @@ never writes results no longer holds a worker for three minutes.
 - `_build_run_prompt` contains the absolute workspace path and the
   stay-in-workspace / no-questions rules.
 - Suite: 84 passed.
+
+**Measured: quick wins + shared service vs baseline** (3 runs, 3 workers, deepseek, same config):
+
+| | Baseline (standalone, old) | Now (shared, quick wins) |
+|---|---|---|
+| Per-run time | 219-238 s | 142-233 s (avg ~176 s) |
+| Steps / run | 30-36 | 16-21 |
+| Tokens / run | 106-126 k | 62-94 k |
+| Cost / run | $0.042 | $0.021 |
+| Accepted | 3/3 | 2/3 |
+| Batch wall | 4 m 53 s | 5 m 03 s |
+
+Path clarity removed the waste: no repo/source reads, no sibling reads, no
+`question` calls, no `File not found` lookups. Cost and step count roughly halved.
+The batch wall clock was flat (short batch dominated by the slowest run), but on a
+saturated job throughput scales with per-run time. Peak memory at 3 workers
+(shared service) was ~2.0 GB. `--standalone` is now opt-in (`--standalone`);
+the shared service is the default, and isolating its effect needs a dedicated A/B.

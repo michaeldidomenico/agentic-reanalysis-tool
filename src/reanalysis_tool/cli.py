@@ -178,9 +178,11 @@ def inventory(config_path: str | None) -> None:
               help="Analyst sampling temperature (default: from config; non-zero enables variability)")
 @click.option("--conformance/--no-conformance", default=True,
               help="Reject runs whose code contradicts an explicit plan requirement")
+@click.option("--standalone/--shared", default=False,
+              help="Run each agent on a private server instead of the shared service")
 def run(config_path: str | None, n_runs: int | None, workers: int,
         agent: str | None, model: str | None, run_timeout: int,
-        temperature: float | None, conformance: bool) -> None:
+        temperature: float | None, conformance: bool, standalone: bool) -> None:
     """Stage 2: execute isolated analysis runs with OpenCode agents."""
     cfg = _find_config(config_path)
     config = load_config(str(cfg))
@@ -204,7 +206,7 @@ def run(config_path: str | None, n_runs: int | None, workers: int,
     def runner(workspace: Path, spec) -> dict:
         return run_opencode(
             workspace, spec, agent=agent, model=model, timeout=run_timeout,
-            config=config, conformance=conformance,
+            config=config, conformance=conformance, standalone=standalone,
         )
 
     results = run_with_agents(
@@ -249,16 +251,17 @@ def synthesize(config_path: str | None) -> None:
 @click.option("--run-timeout", default=DEFAULT_RUN_TIMEOUT, show_default=True, type=int)
 @click.option("--temperature", default=None, type=float)
 @click.option("--conformance/--no-conformance", default=True)
+@click.option("--standalone/--shared", default=False)
 def run_all(config_path: str | None, n_runs: int | None, workers: int,
             agent: str | None, model: str | None, run_timeout: int,
-            temperature: float | None, conformance: bool) -> None:
+            temperature: float | None, conformance: bool, standalone: bool) -> None:
     """Execute all stages in order."""
     ctx = click.get_current_context()
     cfg = _find_config(config_path)
     ctx.invoke(inventory, config_path=str(cfg))
     ctx.invoke(run, config_path=str(cfg), n_runs=n_runs, workers=workers,
                agent=agent, model=model, run_timeout=run_timeout,
-               temperature=temperature, conformance=conformance)
+               temperature=temperature, conformance=conformance, standalone=standalone)
     ctx.invoke(synthesize, config_path=str(cfg))
 
 

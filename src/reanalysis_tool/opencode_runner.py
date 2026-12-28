@@ -219,7 +219,7 @@ def run_opencode(
     model: str | None = None,
     timeout: int = DEFAULT_RUN_TIMEOUT,
     opencode_bin: str | None = None,
-    standalone: bool = True,
+    standalone: bool = False,
     extra_args: tuple[str, ...] = (),
     env: dict[str, str] | None = None,
     settle_timeout: float = SETTLE_TIMEOUT,
