@@ -5,7 +5,7 @@ import ast
 import math
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 # ---------------------------------------------------------------------------
 # Pydantic-enforced result schemas
@@ -30,6 +30,16 @@ class ResultRecord(BaseModel):
     estimand: str = ""
     decision_notes: list[str] = []
     standardized_effect: StandardizedEffect | None = None
+
+    @field_validator("decision_notes", mode="before")
+    @classmethod
+    def _coerce_decision_notes(cls, value: object) -> object:
+        """Accept a bare string (or null) and normalize to a list of strings."""
+        if value is None:
+            return []
+        if isinstance(value, str):
+            return [value]
+        return value
 
     def check_finite(self) -> tuple[bool, str]:
         for field_name in ("estimate", "standard_error", "p_value"):

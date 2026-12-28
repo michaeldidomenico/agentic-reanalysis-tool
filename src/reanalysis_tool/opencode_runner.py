@@ -34,6 +34,11 @@ DEFAULT_AGENT = "AgentManager"
 # Wall-clock budget for one agent session (planning + execution + debug).
 DEFAULT_RUN_TIMEOUT = 1800
 
+# The OpenCode process can return before the agent finishes flushing its
+# artifacts. Wait until results.json stops changing before finalizing.
+SETTLE_TIMEOUT = 180
+SETTLE_STABLE_FOR = 3.0
+
 RUN_PROMPT = """\
 Execute the per-run reanalysis task defined in `TASK.md` in this workspace.
 
@@ -70,6 +75,7 @@ def _build_command(
     if standalone:
         cmd.append("--standalone")
     cmd.append("--auto")
+    cmd += ["--format", "json"]
     if agent:
         cmd += ["--agent", agent]
     if model:
@@ -77,6 +83,72 @@ def _build_command(
     cmd += list(extra_args)
     cmd.append(prompt)
     return cmd
+
+
+def _wait_for_results(
+    results_path: Path,
+    timeout: float = SETTLE_TIMEOUT,
+    stable_for: float = SETTLE_STABLE_FOR,
+    poll: float = 1.0,
+) -> bool:
+    """Wait until *results_path* exists and stops changing, or until timeout.
+
+    Returns True if the file exists when this returns.
+    """
+    deadline = time.time() + timeout
+    last_sig: tuple[int, int] | None = None
+    stable_since: float | None = None
+
+    while time.time() < deadline:
+        sig: tuple[int, int] | None = None
+        if results_path.exists():
+            st = results_path.stat()
+            sig = (st.st_size, st.st_mtime_ns)
+        if sig is not None and sig == last_sig:
+            if stable_since is None:
+                stable_since = time.time()
+            elif time.time() - stable_since >= stable_for:
+                return True
+        else:
+            stable_since = None
+        last_sig = sig
+        time.sleep(poll)
+
+    return results_path.exists()
+
+
+def _parse_opencode_usage(stdout: str) -> dict[str, Any]:
+    """Sum cost/tokens from ``opencode run --format json`` NDJSON events."""
+    cost = 0.0
+    prompt_tokens = 0
+    completion_tokens = 0
+    reasoning_tokens = 0
+    steps = 0
+    for line in stdout.splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if event.get("type") != "step_finish":
+            continue
+        part = event.get("part") or {}
+        cost += float(part.get("cost") or 0.0)
+        tokens = part.get("tokens") or {}
+        prompt_tokens += int(tokens.get("input") or 0)
+        completion_tokens += int(tokens.get("output") or 0)
+        reasoning_tokens += int(tokens.get("reasoning") or 0)
+        steps += 1
+    return {
+        "cost": round(cost, 6),
+        "prompt_tokens": prompt_tokens,
+        "completion_tokens": completion_tokens,
+        "reasoning_tokens": reasoning_tokens,
+        "total_tokens": prompt_tokens + completion_tokens + reasoning_tokens,
+        "steps": steps,
+    }
 
 
 def _write_wrapper(output_dir: Path, result: dict[str, Any]) -> None:
@@ -97,6 +169,8 @@ def run_opencode(
     standalone: bool = True,
     extra_args: tuple[str, ...] = (),
     env: dict[str, str] | None = None,
+    settle_timeout: float = SETTLE_TIMEOUT,
+    settle_stable_for: float = SETTLE_STABLE_FOR,
 ) -> dict[str, Any]:
     """Run one OpenCode agent session inside *workspace* and normalize results.
 
@@ -143,10 +217,21 @@ def run_opencode(
         result["error"] = f"Failed to launch opencode: {exc}"
         return _finalize(result, start, output_dir)
 
-    (output_dir / "opencode_stdout.txt").write_text(proc.stdout or "", encoding="utf-8")
+    stdout_text = proc.stdout or ""
+    (output_dir / "opencode_stdout.txt").write_text(stdout_text, encoding="utf-8")
     (output_dir / "opencode_stderr.txt").write_text(proc.stderr or "", encoding="utf-8")
 
+    usage = _parse_opencode_usage(stdout_text)
+    result["llm_usage"] = usage
+    result["llm_cost"] = usage["cost"]
+    result["llm_tokens"] = usage["total_tokens"]
+    result["llm_calls"] = usage["steps"]
+
     results_path = output_dir / "results.json"
+    # The process may exit before the agent finishes writing; wait for the
+    # artifact to settle so we normalize the agent's final output.
+    _wait_for_results(results_path, timeout=settle_timeout, stable_for=settle_stable_for)
+
     if not results_path.exists():
         result["error"] = (
             f"Agent exited {proc.returncode} without writing output/results.json."

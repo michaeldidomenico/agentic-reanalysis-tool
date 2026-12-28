@@ -32,7 +32,7 @@ def test_normalizes_bare_array_to_wrapper(tmp_path: Path):
     (ws / "output" / "results.json").write_text(json.dumps(VALID_ARRAY), encoding="utf-8")
 
     # /bin/true exits 0 without touching the pre-seeded results.json.
-    result = run_opencode(ws, None, opencode_bin="/bin/true", timeout=10)
+    result = run_opencode(ws, None, opencode_bin="/bin/true", timeout=10, settle_stable_for=0.05)
 
     assert result["validation_status"] == "accepted"
     assert result["run_id"] == "run_0001"
@@ -48,14 +48,15 @@ def test_accepts_wrapper_shape(tmp_path: Path):
     wrapper = {"validation_status": "accepted", "primary_results": VALID_ARRAY}
     (ws / "output" / "results.json").write_text(json.dumps(wrapper), encoding="utf-8")
 
-    result = run_opencode(ws, None, opencode_bin="/bin/true", timeout=10)
+    result = run_opencode(ws, None, opencode_bin="/bin/true", timeout=10, settle_stable_for=0.05)
     assert result["validation_status"] == "accepted"
     assert len(result["primary_results"]) == 1
 
 
 def test_missing_results_is_failed_execution(tmp_path: Path):
     ws = _workspace(tmp_path)
-    result = run_opencode(ws, None, opencode_bin="/bin/true", timeout=10)
+    result = run_opencode(ws, None, opencode_bin="/bin/true", timeout=10,
+                          settle_timeout=0.2)
     assert result["validation_status"] == "failed_execution"
     assert "results.json" in result["error"]
 
@@ -63,7 +64,7 @@ def test_missing_results_is_failed_execution(tmp_path: Path):
 def test_invalid_json_is_failed_execution(tmp_path: Path):
     ws = _workspace(tmp_path)
     (ws / "output" / "results.json").write_text("not json", encoding="utf-8")
-    result = run_opencode(ws, None, opencode_bin="/bin/true", timeout=10)
+    result = run_opencode(ws, None, opencode_bin="/bin/true", timeout=10, settle_stable_for=0.05)
     assert result["validation_status"] == "failed_execution"
     assert "valid JSON" in result["error"]
 
@@ -72,7 +73,7 @@ def test_bad_estimate_is_rejected(tmp_path: Path):
     ws = _workspace(tmp_path)
     bad = [dict(VALID_ARRAY[0], estimate=float("nan"))]
     (ws / "output" / "results.json").write_text(json.dumps(bad), encoding="utf-8")
-    result = run_opencode(ws, None, opencode_bin="/bin/true", timeout=10)
+    result = run_opencode(ws, None, opencode_bin="/bin/true", timeout=10, settle_stable_for=0.05)
     assert result["validation_status"] == "rejected"
 
 
@@ -81,3 +82,19 @@ def test_missing_binary_is_failed_execution(tmp_path: Path):
     result = run_opencode(ws, None, opencode_bin="/nonexistent/opencode", timeout=10)
     assert result["validation_status"] == "failed_execution"
     assert "launch" in result["error"].lower()
+
+
+def test_wait_for_results_returns_when_stable(tmp_path: Path):
+    from reanalysis_tool.opencode_runner import _wait_for_results
+
+    target = tmp_path / "results.json"
+    target.write_text("[]", encoding="utf-8")
+    # File already present and unchanged, so it should settle quickly.
+    assert _wait_for_results(target, timeout=10, stable_for=0.1, poll=0.02) is True
+
+
+def test_wait_for_results_times_out_when_missing(tmp_path: Path):
+    from reanalysis_tool.opencode_runner import _wait_for_results
+
+    missing = tmp_path / "nope.json"
+    assert _wait_for_results(missing, timeout=0.3, stable_for=0.1, poll=0.02) is False

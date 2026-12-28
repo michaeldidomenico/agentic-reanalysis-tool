@@ -246,3 +246,35 @@ res = smf.ols("y ~ x", data=df).fit()
 
         findings = audit_spec_vs_code({"estimands": []}, "")
         assert any(f.severity == "critical" for f in findings)
+
+
+def test_decision_notes_string_is_coerced_to_list():
+    from reanalysis_tool.result_validator import validate_run_output
+
+    records, err = validate_run_output([{
+        "outcome": "y",
+        "estimate": 0.5,
+        "standard_error": 0.1,
+        "p_value": 0.01,
+        "n_analytic": 100,
+        "confidence_interval": [0.3, 0.7],
+        "decision_notes": "complete case analysis",
+    }])
+    assert err == ""
+    assert records[0].decision_notes == ["complete case analysis"]
+
+
+def test_decision_notes_null_is_coerced_to_empty_list():
+    from reanalysis_tool.result_validator import validate_run_output
+
+    records, err = validate_run_output([{
+        "outcome": "y",
+        "estimate": 0.5,
+        "standard_error": 0.1,
+        "p_value": 0.01,
+        "n_analytic": 100,
+        "confidence_interval": [0.3, 0.7],
+        "decision_notes": None,
+    }])
+    assert err == ""
+    assert records[0].decision_notes == []
