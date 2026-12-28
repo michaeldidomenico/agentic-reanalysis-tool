@@ -1241,3 +1241,32 @@ singletons. Re-running synthesis resolves everything from the registry
 
 Decisions are intentionally **not** normalized: free-text `decision_notes` are
 preserved verbatim so analyst discretion is not flattened into categories.
+
+### 3.4.12 Canonicalization v2: Name-First, Spec-Validated, Run-Level
+
+**Date:** 2026-12-28
+**Branch:** `opencode-implementation`
+
+The 30-run summary counted 35 "1-week" results for 30 runs. Diagnosis: the plan
+defines *overlapping* outcomes (primary "one week" == secondary "week 1"), so runs
+report the same estimand twice with identical values, and the aggregator counted
+results instead of runs. A second bug: scanning `outcome`+`estimand` together let
+an incidental covariate phrase ("controlling for baseline energy use") trip the
+`baseline` window rule and steal a run's true windows.
+
+Fixes:
+- **Name-first window extraction.** The window comes from the variable *name*
+  (`outcome`); the `estimand` description is used only when the name lacks a
+  window. `baseline` is matched last so it cannot override an explicit period.
+- **Spec validation.** `build_spec_index()` derives the plan's canonical construct
+  and window set from `analysis_spec.json`; `unify_with_spec()` maps generic
+  energy constructs (e.g. `kwh`) onto the spec's canonical construct so label
+  variants for the same estimand merge, and tags each group `plan` vs
+  `exploratory`.
+- **Run-level aggregation.** One observation per `(run, canonical key)`; duplicates
+  are dropped and counted. Counts can no longer exceed the number of runs.
+
+Result on the 30 runs: 16 groups; `avg_daily_kwh|1 week` = **28 runs** (+1 in
+`total_kwh|1 week` = **29/29 accepted**), 10 duplicate results dropped, `|1 week`
+and `|8 week` classified as plan outcomes. No point estimates are ever used for
+grouping or dedup -- only the analyst's text.

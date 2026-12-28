@@ -11,7 +11,12 @@ from typing import Any
 import pandas as pd
 
 from reanalysis_tool.config import Config
-from reanalysis_tool.outcome_registry import REGISTRY_FILENAME, OutcomeRegistry
+from reanalysis_tool.outcome_registry import (
+    REGISTRY_FILENAME,
+    OutcomeRegistry,
+    build_spec_index,
+    unify_with_spec,
+)
 
 _KNOWN_RAW_COLS = {
     "apartment_id", "development", "bedrooms", "treatment", "sqft",
@@ -564,6 +569,18 @@ def _load_data_inventory(config: Config) -> dict[str, Any]:
     return {}
 
 
+def _load_spec_index(runs_root: Path) -> dict[str, Any] | None:
+    """Load the plan's canonical construct/windows from a shared analysis spec."""
+    for run_dir in sorted(runs_root.iterdir()):
+        spec_path = run_dir / "work" / "analysis_spec.json"
+        if spec_path.exists():
+            try:
+                return build_spec_index(json.loads(spec_path.read_text(encoding="utf-8")))
+            except (json.JSONDecodeError, OSError):
+                continue
+    return None
+
+
 def _clean_primary_results(records: Any) -> list[dict[str, Any]]:
     """Coerce records into the shape the aggregator expects.
 
@@ -673,17 +690,24 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
     data_inventory_loaded = _load_data_inventory(config)
     raw_data_dir = Path(config.input.raw_data_dir)
     registry = OutcomeRegistry(Path(config.output.ai_work_dir) / REGISTRY_FILENAME)
+    spec_index = _load_spec_index(runs_root)
 
     estimates_by_outcome: dict[str, list[float]] = defaultdict(list)
     standardized_effects_by_outcome: dict[str, list[float]] = defaultdict(list)
     standardized_details_by_outcome: dict[str, list[dict[str, Any]]] = defaultdict(list)
     outcome_display_names: dict[str, str] = {}
     outcome_metadata: dict[str, dict[str, Any]] = {}
+    group_classification: dict[str, str] = {}
+    group_duplicates: dict[str, int] = defaultdict(int)
     # run_contributions[canonical][run_id] = [estimates...]
     run_contributions: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
 
     for r in accepted:
         run_dir_name = r.get("_run_dir", "unknown")
+        # One observation per (run, canonical estimand). The plan defines
+        # overlapping outcomes -- primary "one week" IS secondary "week 1" -- so a
+        # run may legitimately report the same estimand twice; dedupe by key.
+        per_run: dict[str, tuple[float, str, dict[str, Any]]] = {}
 
         for result in r.get("primary_results", []):
             est = result.get("estimate")
@@ -692,15 +716,25 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
             if est is None or (isinstance(est, float) and (math.isnan(est) or abs(est) == float("inf"))):
                 continue
 
-            # Post-hoc label canonicalization (registry + deterministic rules).
-            canonical = registry.resolve(raw_outcome)
+            # Plain-language canonicalization: variable name first, estimand text
+            # as fallback; then validate/unify against the analysis spec.
+            base_key = registry.resolve(raw_outcome, result.get("estimand") or "")
+            canonical, classification = unify_with_spec(base_key, spec_index)
 
+            if canonical in per_run:
+                group_duplicates[canonical] += 1
+                continue
+            per_run[canonical] = (est, raw_outcome, result)
+            group_classification.setdefault(canonical, classification)
+
+        for canonical, (est, raw_outcome, result) in per_run.items():
             estimates_by_outcome[canonical].append(est)
             run_contributions[canonical][run_dir_name].append(est)
             outcome_display_names.setdefault(canonical, raw_outcome)
             meta = outcome_metadata.setdefault(canonical, {
                 "source_column": canonical.split("|")[0],
                 "transformation": _transformation_label(canonical),
+                "classification": group_classification.get(canonical, "exploratory"),
                 "raw_outcome_names": [],
             })
             if raw_outcome not in meta["raw_outcome_names"]:
@@ -737,6 +771,9 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
         outcome_summaries[canonical] = {
             "display_name": display,
             "count": len(estimates),
+            "runs": len(rc),
+            "duplicates_dropped": group_duplicates.get(canonical, 0),
+            "classification": group_classification.get(canonical, "exploratory"),
             "mean_estimate": mean,
             "std_estimate": std,
             "median_estimate": _median(estimates),
@@ -774,6 +811,9 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
         },
         "outcome_mapping": {
             "canonical_groups": len(outcome_summaries),
+            "plan_groups": sum(1 for k in outcome_summaries if group_classification.get(k) == "plan"),
+            "exploratory_groups": sum(1 for k in outcome_summaries if group_classification.get(k) != "plan"),
+            "results_deduplicated": sum(group_duplicates.values()),
             "resolved_from_registry": registry.stats["mapped"],
             "newly_normalized": registry.stats["normalized"],
             "unmapped": registry.stats["unmapped"],
