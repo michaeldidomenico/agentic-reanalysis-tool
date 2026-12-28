@@ -1208,3 +1208,36 @@ service uses **~40% less RAM** at the same concurrency (each private server cost
 ~600 MB). So the default is shared — justified by memory headroom (more workers),
 not latency. The lenient validator was exercised in the wild: one run was accepted
 with a malformed secondary record dropped.
+
+### 3.4.11 Post-Hoc Outcome-Label Canonicalization
+
+**Date:** 2026-12-28
+**Branch:** `opencode-implementation`
+
+The 30-run test exposed that `estimates_by_outcome` fragmented into **127 groups
+(111 singletons)** because runs name the same estimand differently, so the
+synthesizer could not aggregate the primary effect across runs.
+
+**Approach (post-hoc only).** A new `outcome_registry.py` maps each verbatim
+`outcome` string to a stable canonical key (`construct|window`, e.g.
+`avg_daily_kwh|1 week`). It combines a deterministic normalizer (regexes for the
+observation window and the outcome construct) with an append-only alias registry
+(`ai_work/outcome_registry.jsonl`). The registry is a *synthesis-time* artifact:
+it is never written into a run workspace and never shown to an analyst, so it
+cannot bias any run. The verbatim label is preserved alongside the canonical key
+in every group.
+
+**Race conditions.** Runs never touch the registry; synthesis is single-writer
+(append-only JSONL), so no locking is needed. `outcome_mapping` is reported in
+`summary.json` (groups, resolved-from-registry, newly-normalized, unmapped).
+
+**Result on the 30 runs:** 127 groups -> **19**; the primary estimands now combine
+**32** (1-week) and **26** (8-week) results instead of scattering across
+singletons. Re-running synthesis resolves everything from the registry
+(`newly_normalized: 0`).
+
+**Also fixed:** `total_llm_usage` in the summary was always zero (it read a legacy
+`audit_log.json`); it now reads `llm_usage` from the run result.
+
+Decisions are intentionally **not** normalized: free-text `decision_notes` are
+preserved verbatim so analyst discretion is not flattened into categories.

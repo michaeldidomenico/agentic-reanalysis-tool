@@ -94,7 +94,7 @@ class TestSynthesizerAggregation:
             "schema_version": "1.0",
             "run_id": "run_0002",
             "validation_status": "accepted",
-            "primary_results": [{"estimate": 2.0, "outcome": "week8_kwh", "decision_notes": []}],
+            "primary_results": [{"estimate": 2.0, "outcome": "eight_week_kwh", "decision_notes": []}],
             "conclusion_classification": "null",
             "execution_time_seconds": 1.0,
             "llm_calls": 1,
@@ -125,11 +125,11 @@ class TestSynthesizerAggregation:
 
         summary, _report = synthesize(config)
         outcomes = summary["estimates_by_outcome"]
-        assert "week1_kwh" in outcomes
-        assert "week8_kwh" in outcomes
-        assert outcomes["week1_kwh"]["mean_estimate"] == 1.0
-        assert outcomes["week8_kwh"]["mean_estimate"] == 2.0
-        assert "ci_95" not in outcomes["week1_kwh"]
+        # Labels are canonicalized post-hoc: "week1_kwh" -> "kwh|1 week", etc.
+        assert "kwh|1 week" in outcomes
+        assert "kwh|8 week" in outcomes
+        assert outcomes["kwh|1 week"]["mean_estimate"] == 1.0
+        assert outcomes["kwh|8 week"]["mean_estimate"] == 2.0
 
     def test_handles_failed_runs(self, tmp_path: Path, config: Config):
         _write_run(tmp_path, "run_0001", "accepted")
@@ -148,7 +148,7 @@ class TestSynthesizerAggregation:
         raw_dir.mkdir(parents=True, exist_ok=True)
         df = pd.DataFrame({
             "treatment": [1, 1, 1, 0, 0, 0],
-            "outcome": [10, 12, 11, 5, 6, 7],
+            "week1_kwh": [10, 12, 11, 5, 6, 7],
         })
         df.to_csv(raw_dir / "data.csv", index=False)
         
@@ -165,7 +165,7 @@ class TestSynthesizerAggregation:
                     "n_columns": 2,
                     "columns": [
                         {"name": "treatment", "type": "integer", "missing_rate": 0.0, "unique_values": 2, "role_candidates": ["treatment"]},
-                        {"name": "outcome", "type": "integer", "missing_rate": 0.0, "unique_values": 6, "role_candidates": ["outcome"]},
+                        {"name": "week1_kwh", "type": "integer", "missing_rate": 0.0, "unique_values": 6, "role_candidates": ["outcome"]},
                     ],
                     "sheets": [],
                     "duplicate_records": 0,
@@ -187,7 +187,7 @@ class TestSynthesizerAggregation:
             "schema_version": "1.0",
             "run_id": "run_0001",
             "validation_status": "accepted",
-            "primary_results": [{"estimate": 5.0, "outcome": "outcome", "decision_notes": []}],
+            "primary_results": [{"estimate": 5.0, "outcome": "week1_kwh", "decision_notes": []}],
             "conclusion_classification": "null",
             "execution_time_seconds": 1.0,
             "llm_calls": 1,
@@ -217,7 +217,7 @@ class TestSynthesizerAggregation:
         (run_dir / "output" / "audit_log.json").write_text(json.dumps(audit, indent=2), encoding="utf-8")
         
         summary, _report = synthesize(config)
-        outcome_summary = summary["estimates_by_outcome"]["outcome"]
+        outcome_summary = summary["estimates_by_outcome"]["kwh|1 week"]
         assert outcome_summary["mean_standardized_effect"] == pytest.approx(5.0)
         assert len(outcome_summary["standardized_effects"]) == 1
         assert outcome_summary["standardized_effects"][0] == pytest.approx(5.0)

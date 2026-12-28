@@ -11,6 +11,7 @@ from typing import Any
 import pandas as pd
 
 from reanalysis_tool.config import Config
+from reanalysis_tool.outcome_registry import REGISTRY_FILENAME, OutcomeRegistry
 
 _KNOWN_RAW_COLS = {
     "apartment_id", "development", "bedrooms", "treatment", "sqft",
@@ -650,17 +651,20 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
                     "choice": note,
                 })
 
-        audit_path = run_dir / "output" / "audit_log.json"
-        if audit_path.exists():
-            try:
-                audit = json.loads(audit_path.read_text(encoding="utf-8"))
-                usage = audit.get("llm_usage") or {}
-                total_prompt_tokens += usage.get("prompt_tokens", 0)
-                total_completion_tokens += usage.get("completion_tokens", 0)
-                total_tokens += usage.get("total_tokens", 0)
-                total_cost += usage.get("cost", 0.0)
-            except json.JSONDecodeError:
-                continue
+        # Cost/usage lives on the run result; fall back to a legacy audit log.
+        usage = data.get("llm_usage") or {}
+        if not usage:
+            audit_path = run_dir / "output" / "audit_log.json"
+            if audit_path.exists():
+                try:
+                    audit = json.loads(audit_path.read_text(encoding="utf-8"))
+                    usage = audit.get("llm_usage") or {}
+                except (json.JSONDecodeError, OSError):
+                    usage = {}
+        total_prompt_tokens += usage.get("prompt_tokens", 0)
+        total_completion_tokens += usage.get("completion_tokens", 0)
+        total_tokens += usage.get("total_tokens", 0)
+        total_cost += usage.get("cost", 0.0)
 
     accepted = [r for r in results if r.get("validation_status") == "accepted"]
     rejected = [r for r in results if r.get("validation_status") in ("rejected", "failed_execution")]
@@ -668,6 +672,7 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
     valid_columns = _get_valid_columns(config)
     data_inventory_loaded = _load_data_inventory(config)
     raw_data_dir = Path(config.input.raw_data_dir)
+    registry = OutcomeRegistry(Path(config.output.ai_work_dir) / REGISTRY_FILENAME)
 
     estimates_by_outcome: dict[str, list[float]] = defaultdict(list)
     standardized_effects_by_outcome: dict[str, list[float]] = defaultdict(list)
@@ -679,24 +684,16 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
 
     for r in accepted:
         run_dir_name = r.get("_run_dir", "unknown")
-        code_path = Path(config.output.ai_work_dir) / "runs" / run_dir_name / "output" / "generated_code.py"
-        code_text = ""
-        if code_path.exists():
-            try:
-                code_text = code_path.read_text(encoding="utf-8")
-            except OSError:
-                pass
 
-        for result_idx, result in enumerate(r.get("primary_results", [])):
+        for result in r.get("primary_results", []):
             est = result.get("estimate")
             raw_outcome = result.get("outcome") or "unspecified"
 
             if est is None or (isinstance(est, float) and (math.isnan(est) or abs(est) == float("inf"))):
                 continue
 
-            canonical = _classify_outcome_from_code(code_text, raw_outcome, valid_columns, result_index=result_idx)
-            if canonical is None:
-                canonical = raw_outcome
+            # Post-hoc label canonicalization (registry + deterministic rules).
+            canonical = registry.resolve(raw_outcome)
 
             estimates_by_outcome[canonical].append(est)
             run_contributions[canonical][run_dir_name].append(est)
@@ -710,8 +707,8 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
                 meta["raw_outcome_names"].append(raw_outcome)
 
             se = result.get("standardized_effect")
-            if se is None:
-                se = _compute_cohens_d(data_inventory_loaded, raw_data_dir, canonical)
+            if se is None and raw_outcome in valid_columns:
+                se = _compute_cohens_d(data_inventory_loaded, raw_data_dir, raw_outcome)
             if se is not None:
                 if isinstance(se, dict):
                     se_val = se.get("value")
@@ -720,6 +717,8 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
                 if se_val is not None:
                     standardized_effects_by_outcome[canonical].append(se_val)
                     standardized_details_by_outcome[canonical].append(se if isinstance(se, dict) else {"value": se_val})
+
+    registry.flush()
 
     outcome_summaries = {}
     for canonical, estimates in estimates_by_outcome.items():
@@ -772,6 +771,13 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
             "total_tokens": total_tokens,
             "estimated_cost": round(total_cost, 6),
             "currency": "USD",
+        },
+        "outcome_mapping": {
+            "canonical_groups": len(outcome_summaries),
+            "resolved_from_registry": registry.stats["mapped"],
+            "newly_normalized": registry.stats["normalized"],
+            "unmapped": registry.stats["unmapped"],
+            "unmapped_labels": registry.unmapped_labels()[:25],
         },
         "decision_audit_summary": _summarize_decisions(decision_audits),
         "run_decisions": dict(run_decisions),
