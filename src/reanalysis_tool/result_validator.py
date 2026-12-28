@@ -41,6 +41,20 @@ class ResultRecord(BaseModel):
             return [value]
         return value
 
+    @field_validator("outcome", "model_summary", "estimand", mode="before")
+    @classmethod
+    def _coerce_text_fields(cls, value: object) -> str:
+        """Coerce non-string metadata (numbers, null, dicts) to a string.
+
+        Agents occasionally emit e.g. a numeric ``model_summary``; that should not
+        fail schema validation for an otherwise-valid result.
+        """
+        if value is None:
+            return ""
+        if isinstance(value, str):
+            return value
+        return str(value)
+
     def check_finite(self) -> tuple[bool, str]:
         for field_name in ("estimate", "standard_error", "p_value"):
             val = getattr(self, field_name)

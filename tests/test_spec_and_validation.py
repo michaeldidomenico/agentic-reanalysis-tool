@@ -299,3 +299,15 @@ def test_lenient_validator_all_invalid_returns_empty():
     records, dropped = validate_run_output_lenient({"outcome": "y", "estimate": None})
     assert records == []
     assert dropped
+
+
+def test_non_string_metadata_is_coerced():
+    from reanalysis_tool.result_validator import validate_run_output_lenient
+
+    rec = {"outcome": "y", "estimate": 0.5, "standard_error": 0.1, "p_value": 0.01,
+           "n_analytic": 100, "confidence_interval": [0.3, 0.7],
+           "model_summary": {"formula": "y ~ x"}, "estimand": 42}
+    records, dropped = validate_run_output_lenient([rec])
+    assert dropped == []
+    assert records[0].model_summary == "{'formula': 'y ~ x'}"
+    assert records[0].estimand == "42"
