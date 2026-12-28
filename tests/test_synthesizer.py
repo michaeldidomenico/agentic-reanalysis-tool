@@ -221,3 +221,44 @@ class TestSynthesizerAggregation:
         assert outcome_summary["mean_standardized_effect"] == pytest.approx(5.0)
         assert len(outcome_summary["standardized_effects"]) == 1
         assert outcome_summary["standardized_effects"][0] == pytest.approx(5.0)
+
+
+def _report_config() -> Config:
+    return Config(
+        schema_version="1.0", project_name="rep",
+        input=InputConfig(analysis_plan_dir="/p", raw_data_dir="/r", metadata_dir="/m"),
+        output=OutputConfig(ai_work_dir="/tmp/ai"),
+        researcher_simulation=ResearcherSimulationConfig(),
+        llm=LLMConfig(provider="openrouter", plan_model="m", code_model="m"),
+        execution=ExecutionConfig(), validation=ValidationConfig(),
+    )
+
+
+def test_build_report_has_distributions_themes_and_outliers():
+    from reanalysis_tool.synthesizer import _build_report
+
+    rc = {f"run_{i:04d}": [v] for i, v in enumerate([-4.0, -4.1, -4.1, -4.1, -4.1, -8.0], 1)}
+    summary = {
+        "total_runs": 6, "accepted_runs": 6, "rejected_runs": 0, "acceptance_rate": 1.0,
+        "total_llm_usage": {"estimated_cost": 0.12, "total_tokens": 5000},
+        "estimates_by_outcome": {
+            "avg_daily_kwh|1 week": {
+                "count": 6, "runs": 6, "mean_estimate": -4.73, "std_estimate": 1.45,
+                "median_estimate": -4.1, "raw_estimates": [-4.0, -4.1, -4.1, -4.1, -4.1, -8.0],
+                "classification": "plan", "duplicates_dropped": 2, "run_contributions": rc,
+            }
+        },
+        "run_decisions": {
+            run: [{"decision_point": "Agent choice", "choice": "used HC2 robust standard errors"}]
+            for run in rc
+        },
+        "rejection_reasons": [],
+    }
+    report = _build_report(summary, _report_config(), [])
+    assert "Primary Outcome Distributions" in report
+    assert "```" in report                     # histogram fenced block
+    assert "avg_daily_kwh|1 week" in report
+    assert "Outlier runs" in report and "run_0006" in report
+    assert "Decision Audit" in report
+    assert "HC2 robust standard errors" in report
+    assert "Nearly all runs" in report

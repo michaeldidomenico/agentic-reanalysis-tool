@@ -4,6 +4,7 @@ from __future__ import annotations
 import ast
 import json
 import math
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -844,65 +845,231 @@ def _get_valid_columns(config: Config) -> set[str]:
     return columns
 
 
+_DECISION_THEMES: dict[str, str] = {
+    "HC2 robust standard errors": r"hc2",
+    "HC0/HC1 robust standard errors": r"hc[01]\b",
+    "Non-robust / classical SEs": r"non[-\s]?robust|classical|homoske",
+    "Clustered standard errors": r"cluster",
+    "Complete-case / listwise deletion": (
+        r"complete[-\s]case|listwise|dropna|drop(ped|ping)?\s+rows|dropped\s+\d+\s+rows"
+    ),
+    "Imputation of missing values": r"imput",
+    "Baseline covariate adjustment": r"baseline",
+    "Block / fixed effects": r"fixed effect|\bblock|strata|C\(",
+    "ITT framing": r"\bitt\b|intent[-\s]to[-\s]treat",
+    "Coverage threshold (>= 75%)": r"75\s*%|coverage",
+    "Endpoint extrapolation (T/T*)": r"extrapolat|\bt\s*/\s*t|rescal|scal(e|ed|ing) by",
+    "Sensitivity / robustness checks": r"sensitiv|robustness",
+    "Multiple-comparison adjustment": r"multipl(e|icity)|bonferroni|holm|\bfdr\b",
+    "Sensor / malfunction exclusion": r"is_valid|malfunction|sensor",
+    "Log / nonlinear transform": r"\blog\b|box[-\s]cox|logarith",
+    "Outlier trim / winsorize": r"winsor|trim|outlier",
+}
+
+
+def _text_histogram(values: list[float], bins: int = 12, width: int = 40) -> list[str]:
+    """A dependency-free horizontal histogram of estimates."""
+    if not values:
+        return ["  (no estimates)"]
+    lo, hi = min(values), max(values)
+    if hi <= lo:
+        return [f"  all {len(values)} run(s) at {lo:+.4f}"]
+    step = (hi - lo) / bins
+    counts = [0] * bins
+    for v in values:
+        counts[min(int((v - lo) / step), bins - 1)] += 1
+    peak = max(counts)
+    out = []
+    for i, c in enumerate(counts):
+        a = lo + i * step
+        bar = "#" * round(width * c / peak)
+        out.append(f"  {a:+.4f} |{bar:<{width}}| {c}")
+    return out
+
+
+def _run_estimates(est_summary: dict[str, Any]) -> dict[str, float]:
+    rc = est_summary.get("run_contributions", {}) or {}
+    return {run: vals[0] for run, vals in rc.items() if vals}
+
+
+def _outlier_runs(est_summary: dict[str, Any], z: float = 2.0) -> list[tuple[str, float, float]]:
+    """Runs whose estimate is more than *z* std devs from the group mean."""
+    pairs = _run_estimates(est_summary)
+    if len(pairs) < 5:
+        return []
+    vals = list(pairs.values())
+    mean = sum(vals) / len(vals)
+    sd = (sum((v - mean) ** 2 for v in vals) / len(vals)) ** 0.5
+    if sd == 0:
+        return []
+    hits = [(run, v, (v - mean) / sd) for run, v in pairs.items() if abs(v - mean) > z * sd]
+    return sorted(hits, key=lambda item: -abs(item[2]))
+
+
+def _decision_theme_counts(run_decisions: dict[str, Any]) -> tuple[int, list[tuple[str, int]]]:
+    counts: Counter[str] = Counter()
+    n_runs = 0
+    for items in run_decisions.values():
+        n_runs += 1
+        blob = " ".join(str(i.get("choice", "")) for i in items).lower()
+        for theme, pattern in _DECISION_THEMES.items():
+            if re.search(pattern, blob):
+                counts[theme] += 1
+    return n_runs, counts.most_common()
+
+
+def _snippet(text: str, limit: int = 240) -> str:
+    text = " ".join(str(text).split())
+    return text if len(text) <= limit else text[: limit - 1] + "\u2026"
+
+
 def _build_report(summary: dict[str, Any], config: Config, accepted: list[dict[str, Any]]) -> str:
-    lines = [
+    est_by = summary.get("estimates_by_outcome", {})
+    run_decisions: dict[str, Any] = summary.get("run_decisions", {})
+    n_accepted = summary["accepted_runs"] or 1
+    usage = summary.get("total_llm_usage", {})
+
+    lines: list[str] = [
         "# Synthesis Report",
         "",
         "## Overview",
         "",
         f"- **Project:** {config.project_name}",
-        f"- **Runs executed:** {summary['total_runs']} ({summary['accepted_runs']} accepted, {summary['rejected_runs']} rejected)",
+        (
+            f"- **Runs executed:** {summary['total_runs']} "
+            f"({summary['accepted_runs']} accepted, {summary['rejected_runs']} rejected)"
+        ),
         f"- **Acceptance rate:** {summary['acceptance_rate']:.1%}",
-        f"- **LLM cost:** ${summary['total_llm_usage']['estimated_cost']:.4f}",
-        "",
-        "## Estimates by Canonical Outcome",
+        (
+            f"- **LLM cost:** ${usage.get('estimated_cost', 0.0):.4f} "
+            f"(${usage.get('estimated_cost', 0.0) / n_accepted:.4f}/run), "
+            f"{usage.get('total_tokens', 0):,} tokens"
+        ),
         "",
     ]
 
-    for canonical, est_summary in summary.get("estimates_by_outcome", {}).items():
-        display = est_summary.get("display_name", canonical)
-        meta = est_summary.get("outcome_metadata", {})
-        source = meta.get("source_column", "unknown")
-        transform = meta.get("transformation", "unknown")
-        aliases = meta.get("raw_outcome_names", [])
+    # ---- Primary outcome distributions (histograms) ----
+    primaries = [
+        (k, v) for k, v in est_by.items()
+        if v.get("classification") == "plan" and v.get("runs", v.get("count", 0)) >= 5
+    ]
+    if primaries:
+        lines += ["## Primary Outcome Distributions", ""]
+        for key, es in sorted(primaries, key=lambda kv: -kv[1]["count"]):
+            vals = [v for v in es.get("raw_estimates", []) if v is not None]
+            lines.append(f"### {key}")
+            lines.append(
+                f"- **{es['count']} runs** | mean {es['mean_estimate']:+.4f} | "
+                f"median {es['median_estimate']:+.4f} | std {es['std_estimate']:.4f} | "
+                f"range [{min(vals):+.4f}, {max(vals):+.4f}]"
+            )
+            if es.get("duplicates_dropped"):
+                lines.append(f"- Duplicate results dropped: {es['duplicates_dropped']}")
+            lines.append("")
+            lines.append("```")
+            lines.extend(_text_histogram(vals))
+            lines.append("```")
+            outliers = _outlier_runs(es)
+            if outliers:
+                lines.append("")
+                lines.append("- **Outlier runs** (>2σ from the mean):")
+                for run, val, z in outliers:
+                    lines.append(f"  - `{run}` {val:+.4f} ({z:+.1f}σ)")
+            else:
+                lines.append("")
+                lines.append("- No outlier runs (>2σ).")
+            lines.append("")
 
-        lines.append(f"### {canonical}")
-        lines.append(f"- Display name: {display}")
-        lines.append(f"- Source column: {source}")
-        lines.append(f"- Transformation: {transform}")
-        if aliases:
-            lines.append(f"- Run outcome names: {", ".join(aliases)}")
-        lines.append(f"- Count: {est_summary['count']}")
-        if est_summary["mean_estimate"] is not None:
-            lines.append(f"- Mean: {est_summary['mean_estimate']:.4f}")
-            lines.append(f"- Std: {est_summary['std_estimate']:.4f}")
-            lines.append(f"- Median: {est_summary['median_estimate']:.4f}")
+    # ---- All canonical outcomes ----
+    lines += ["## All Canonical Outcomes", "",
+              "| Outcome | Runs | Mean | Std | Median | Class |", "|---|---:|---:|---:|---:|---|"]
+    for key, es in sorted(est_by.items(), key=lambda kv: -kv[1]["count"]):
+        mean = f"{es['mean_estimate']:+.4f}" if es["mean_estimate"] is not None else "-"
+        std = f"{es['std_estimate']:.4f}" if es.get("std_estimate") is not None else "-"
+        med = f"{es['median_estimate']:+.4f}" if es.get("median_estimate") is not None else "-"
+        lines.append(
+            f"| {key} | {es['count']} | {mean} | {std} | {med} | {es.get('classification', '?')} |"
+        )
+    lines.append("")
+
+    # ---- Decision audit ----
+    lines += ["## Decision Audit", ""]
+    if not run_decisions:
+        lines.append("No decision notes captured.")
+    else:
+        n_runs, themes = _decision_theme_counts(run_decisions)
+        lines += [
+            (
+                f"Decision themes mentioned across **{n_runs} runs** "
+                "(keyword search over the analysts' own notes; most common first):"
+            ),
+            "",
+            "| Decision theme | Runs | Share |",
+            "|---|---:|---:|",
+        ]
+        for theme, c in themes:
+            lines.append(f"| {theme} | {c} | {c / n_runs:.0%} |")
+        lines.append("")
+        common = [t for t, c in themes if c / n_runs >= 0.75]
+        rare = [t for t, c in themes if c / n_runs <= 0.25]
+        if common:
+            lines.append(f"- **Nearly all runs** (\u2265 75%): {', '.join(common)}.")
+        if rare:
+            lines.append(f"- **Rare choices** (\u2264 25%): {', '.join(rare)}.")
         lines.append("")
 
-    lines.extend([
-        "## Decision Audit",
-        "",
-    ])
+        # decisions behind outlier estimates
+        outlier_blocks: list[str] = []
+        for key, es in est_by.items():
+            for run, val, z in _outlier_runs(es):
+                notes = [
+                    i.get("choice", "") for i in run_decisions.get(run, [])
+                    if i.get("choice")
+                ]
+                shown = notes[:2] if notes else ["(no decision notes recorded)"]
+                outlier_blocks.append(
+                    f"**`{run}` — {key} = {val:+.4f} ({z:+.1f}σ)**"
+                )
+                outlier_blocks.extend(f"  - {_snippet(n)}" for n in shown)
+                outlier_blocks.append("")
+        lines.append("### Decisions behind outlier estimates")
+        lines.append("")
+        if outlier_blocks:
+            lines.extend(outlier_blocks)
+        else:
+            lines.append("No outlier estimates found (>2σ within any outcome).")
+            lines.append("")
 
-    decision_points = summary.get("decision_audit_summary", {}).get("decision_points", [])
-    if decision_points:
-        lines.append("| Decision Point | Unique Choices | Choice Counts |")
-        lines.append("|----------------|----------------|---------------|")
-        for dp in decision_points:
-            lines.append(f"| {dp['decision_point']} | {dp['unique_choices']} | {dp['choice_counts']} |")
-    else:
-        lines.append("No decision audit entries captured.")
+        # most frequent verbatim decisions
+        per_run_first: Counter[str] = Counter()
+        for items in run_decisions.values():
+            seen: list[str] = []
+            for i in items:
+                c = i.get("choice", "")
+                if c and c not in seen:
+                    seen.append(c)
+            for c in seen:
+                per_run_first[c] += 1
+        repeated = [(c, n) for c, n in per_run_first.most_common() if n >= 2]
+        if repeated:
+            lines += ["### Decisions recorded verbatim by more than one run", "",
+                      "| Runs | Decision |", "|---:|---|"]
+            for choice, c in repeated[:5]:
+                lines.append(f"| {c} | {_snippet(choice, 220)} |")
+            lines.append("")
+        else:
+            lines += [
+                "*No decision text was repeated verbatim — each run documented its", 
+                "own choices. See the theme frequencies above for common vs. rare choices.*",
+                "",
+            ]
 
-    lines.extend([
-        "",
-        "## Rejection Reasons",
-        "",
-    ])
-
-    if summary["rejection_reasons"]:
-        for reason in summary["rejection_reasons"]:
-            lines.append(f"- {reason}")
+    # ---- Rejections ----
+    lines += ["## Rejection Reasons", ""]
+    if summary.get("rejection_reasons"):
+        lines.extend(f"- {r}" for r in summary["rejection_reasons"])
     else:
         lines.append("No rejection reasons.")
+    lines.append("")
 
     return "\n".join(lines)

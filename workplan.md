@@ -1270,3 +1270,29 @@ Result on the 30 runs: 16 groups; `avg_daily_kwh|1 week` = **28 runs** (+1 in
 `total_kwh|1 week` = **29/29 accepted**), 10 duplicate results dropped, `|1 week`
 and `|8 week` classified as plan outcomes. No point estimates are ever used for
 grouping or dedup -- only the analyst's text.
+
+### 3.4.13 Richer Synthesis Report
+
+**Date:** 2026-12-28
+**Branch:** `opencode-implementation`
+
+`final_report.md` now reads as a report rather than a data dump:
+
+- **Overview** adds per-run cost and total tokens.
+- **Primary Outcome Distributions** — for each plan-classified outcome with enough
+  runs: mean/median/std/range, a dependency-free **text histogram**, and any
+  **outlier runs** (>2 sigma from the mean).
+- **All Canonical Outcomes** — compact table (runs, mean, std, median, plan vs
+  exploratory).
+- **Decision Audit**, rewritten to be readable:
+  - a **decision-theme frequency table** (keyword search over the analysts' own
+    notes) with a plain-language "nearly all runs" (>=75%) vs "rare choices"
+    (<=25%) line;
+  - **decisions behind each outlier estimate** — the outlier run(s) and their
+    recorded decision notes;
+  - repeated verbatim decisions (only shown when more than one run recorded the
+    same text).
+- **Rejection Reasons**.
+
+No decisions are normalized into a taxonomy: themes are counted by searching the
+analysts' own words, and verbatim notes are preserved.
