@@ -102,3 +102,6 @@ examples/*/input/
 examples/*/ai_work/runs/*/input/
 examples/*/ai_work/runs/*/output/opencode_stdout.txt
 examples/*/ai_work/runs/*/output/opencode_stderr.txt
+
+# Derived data cache -- never tracked
+examples/**/.parquet_cache/
