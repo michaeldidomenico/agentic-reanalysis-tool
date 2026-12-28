@@ -1,0 +1,83 @@
+"""Unit tests for the OpenCode runner's result normalization (no API key)."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from reanalysis_tool.opencode_runner import run_opencode
+
+VALID_ARRAY = [
+    {
+        "outcome": "energy_kwh",
+        "estimate": -0.5,
+        "standard_error": 0.1,
+        "p_value": 0.01,
+        "n_analytic": 100,
+        "confidence_interval": [-0.7, -0.3],
+        "model_summary": "OLS with HC2",
+        "estimand": "ATE",
+        "decision_notes": ["complete case"],
+    }
+]
+
+
+def _workspace(tmp_path: Path) -> Path:
+    ws = tmp_path / "run_0001"
+    (ws / "output").mkdir(parents=True)
+    return ws
+
+
+def test_normalizes_bare_array_to_wrapper(tmp_path: Path):
+    ws = _workspace(tmp_path)
+    (ws / "output" / "results.json").write_text(json.dumps(VALID_ARRAY), encoding="utf-8")
+
+    # /bin/true exits 0 without touching the pre-seeded results.json.
+    result = run_opencode(ws, None, opencode_bin="/bin/true", timeout=10)
+
+    assert result["validation_status"] == "accepted"
+    assert result["run_id"] == "run_0001"
+    assert len(result["primary_results"]) == 1
+
+    on_disk = json.loads((ws / "output" / "results.json").read_text())
+    assert on_disk["validation_status"] == "accepted"
+    assert on_disk["primary_results"][0]["estimate"] == -0.5
+
+
+def test_accepts_wrapper_shape(tmp_path: Path):
+    ws = _workspace(tmp_path)
+    wrapper = {"validation_status": "accepted", "primary_results": VALID_ARRAY}
+    (ws / "output" / "results.json").write_text(json.dumps(wrapper), encoding="utf-8")
+
+    result = run_opencode(ws, None, opencode_bin="/bin/true", timeout=10)
+    assert result["validation_status"] == "accepted"
+    assert len(result["primary_results"]) == 1
+
+
+def test_missing_results_is_failed_execution(tmp_path: Path):
+    ws = _workspace(tmp_path)
+    result = run_opencode(ws, None, opencode_bin="/bin/true", timeout=10)
+    assert result["validation_status"] == "failed_execution"
+    assert "results.json" in result["error"]
+
+
+def test_invalid_json_is_failed_execution(tmp_path: Path):
+    ws = _workspace(tmp_path)
+    (ws / "output" / "results.json").write_text("not json", encoding="utf-8")
+    result = run_opencode(ws, None, opencode_bin="/bin/true", timeout=10)
+    assert result["validation_status"] == "failed_execution"
+    assert "valid JSON" in result["error"]
+
+
+def test_bad_estimate_is_rejected(tmp_path: Path):
+    ws = _workspace(tmp_path)
+    bad = [dict(VALID_ARRAY[0], estimate=float("nan"))]
+    (ws / "output" / "results.json").write_text(json.dumps(bad), encoding="utf-8")
+    result = run_opencode(ws, None, opencode_bin="/bin/true", timeout=10)
+    assert result["validation_status"] == "rejected"
+
+
+def test_missing_binary_is_failed_execution(tmp_path: Path):
+    ws = _workspace(tmp_path)
+    result = run_opencode(ws, None, opencode_bin="/nonexistent/opencode", timeout=10)
+    assert result["validation_status"] == "failed_execution"
+    assert "launch" in result["error"].lower()

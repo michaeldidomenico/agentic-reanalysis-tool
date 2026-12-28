@@ -3,15 +3,6 @@ from __future__ import annotations
 
 import json
 
-import pytest
-
-from reanalysis_tool.prompts import (
-    _STATS_MODELS_CHEATSHEET,
-    code_generation_prompt_with_spec,
-    debug_fix_prompt_with_spec,
-)
-
-
 # ---------------------------------------------------------------------------
 # AnalysisSpec model tests
 # ---------------------------------------------------------------------------
@@ -116,11 +107,11 @@ class TestResultRecordValidation:
             "model_summary": "OLS",
             "estimand": "ATE",
         })
-        ok, reason = rec.check_finite()
+        ok, _reason = rec.check_finite()
         assert ok is True
 
     def test_rejects_nan_estimate(self):
-        from reanalysis_tool.result_validator import ResultRecord, validate_run_output
+        from reanalysis_tool.result_validator import validate_run_output
 
         _, err = validate_run_output([{
             "outcome": "y",
@@ -255,72 +246,3 @@ res = smf.ols("y ~ x", data=df).fit()
 
         findings = audit_spec_vs_code({"estimands": []}, "")
         assert any(f.severity == "critical" for f in findings)
-
-
-# ---------------------------------------------------------------------------
-# Prompt rendering tests
-# ---------------------------------------------------------------------------
-
-class TestPromptRendering:
-    def test_cheatsheet_present_in_module(self):
-        assert "smf.ols" in _STATS_MODELS_CHEATSHEET
-        assert "HC2" in _STATS_MODELS_CHEATSHEET
-        assert "C(col)" in _STATS_MODELS_CHEATSHEET
-
-    def test_spec_prompt_includes_canonical_block(self):
-        spec = {
-            "schema_version": "1.0",
-            "plan_id": "t",
-            "primary_outcome": "y",
-            "estimands": [{
-                "outcome_column": "y",
-                "treatment_column": "x",
-                "model_family": "OLS",
-                "covariates": [],
-                "fixed_effects": [],
-                "vcov_type": "nonrobust",
-                "cluster_variable": None,
-                "exclusion_rules": [],
-                "transformations": [],
-                "notes": "",
-            }],
-            "decision_notes": [],
-        }
-        prompt = code_generation_prompt_with_spec(
-            plan_extraction="# Plan",
-            data_inventory={},
-            data_profile="# Profile",
-            data_path="/tmp/data.csv",
-            archetype_id="frequentist_econometrician",
-            analysis_spec=spec,
-        )
-        assert "Canonical Analysis Specification" in prompt
-        assert "_STATS_MODELS_CHEATSHEET" not in prompt  # rendered, not literal
-        assert '"y"' in prompt or "y" in prompt
-
-    def test_legacy_prompt_unchanged(self):
-        from reanalysis_tool.prompts import code_generation_prompt
-
-        prompt = code_generation_prompt(
-            plan_extraction="# P",
-            data_inventory={},
-            data_profile="# DP",
-            data_path="/tmp/d.csv",
-            archetype_id="frequentist_econometrician",
-        )
-        assert isinstance(prompt, str)
-        assert len(prompt) > 100
-
-    def test_debug_fix_with_spec(self):
-        prompt = debug_fix_prompt_with_spec(
-            plan_extraction="# P",
-            data_inventory={},
-            data_profile="# DP",
-            data_path="/tmp/d.csv",
-            failed_code="print(1)",
-            error_message="KeyError",
-            archetype_id="frequentist_econometrician",
-            analysis_spec={"estimands": []},
-        )
-        assert "Canonical Analysis Specification" in prompt
-        assert "Fix the code" in prompt

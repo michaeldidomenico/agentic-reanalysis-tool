@@ -31,6 +31,13 @@ This project is both a Python package and a runnable analysis project.
 4. Run `reanalysis run` to execute isolated analysis runs
 5. Run `reanalysis synthesize` to aggregate results
 
+### Execution engine
+- Each `reanalysis run` prepares isolated per-run workspaces (`orchestrator.py`) and
+  dispatches one OpenCode agent session per workspace (`opencode_runner.py`).
+- The OpenCode CLI must be on `PATH`; agents read a shared plan + raw data and write
+  `output/results.json`. Requires `OPENROUTER_API_KEY` (or an OpenCode-configured provider).
+- `synthesize` consumes the normalized `runs/*/output/results.json` wrappers.
+
 ### Project initialization
 Run `reanalysis init --path /path/to/new/project` to scaffold a new analysis project with the standard directory structure and `config.yaml`.
 

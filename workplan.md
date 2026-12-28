@@ -972,3 +972,72 @@ For each run:
 - Evaluate whether spec-audit warnings reduce specification drift across runs
 - Extend spec extraction to REPL system prompt for cell-by-cell constraint enforcement
 - Add dropped-observations log to results contract (per-stage attrition tracking)
+
+
+### 3.4.7 Architecture: OpenCode as the Run Harness
+
+**Date:** 2026-12-28
+**Branch:** `opencode-implementation`
+
+#### Motivation
+
+Earlier iterations executed each run with a Python-side direct-LLM loop
+(`executor.py`, `stepwise_runner.py`). That coupled the orchestration layer to a
+specific prompt pipeline and produced large, hard-to-audit execution code. The
+OpenCode harness replaces the in-process agent loop with one OpenCode agent
+session per run.
+
+#### Division of responsibility
+
+| Layer | Owns | Modules |
+|---|---|---|
+| Orchestration (Python) | Shared plan text, deterministic compact schema, isolated workspaces, fan-out, synthesis | `orchestrator.py`, `workspace.py`, `data_inventory.py`, `synthesizer.py` |
+| Execution (OpenCode) | Reading the plan, writing/executing analysis code, self-healing | `opencode_runner.py` (launcher only) |
+| Contracts | Canonical spec (optional), result schema, security scan | `spec_generator.py`, `result_validator.py`, `security_scanner.py` |
+
+#### Flow
+
+```
+reanalysis inventory  ->  ai_work/data_inventory.json
+reanalysis run        ->  for each run, in parallel:
+                            _prepare_workspace()  (shared plan + schema + data)
+                            opencode run --agent AgentManager --standalone --auto
+                            normalize output/results.json -> wrapper
+reanalysis synthesize ->  aggregate runs/*/output/results.json
+```
+
+#### Key decisions
+
+- **Runner seam.** `orchestrator.run_with_agents(config, workspaces, archetypes,
+  runner)` takes any `runner(workspace, spec)` callable. Production uses
+  `opencode_runner.run_opencode`; tests inject stubs.
+- **CLI subprocess, not HTTP.** Runs are launched with
+  `opencode run --standalone --auto`, matching `run-agent.sh`. `--standalone`
+  keeps each run on a private server so parallel runs cannot interfere.
+- **Canonical spec is optional.** When `OPENROUTER_API_KEY` is present the
+  orchestrator extracts and saves `work/analysis_spec.json` per run; when it is
+  absent the agent works from `plan_text.md` alone. Spec extraction is therefore
+  best-effort and never fatal.
+- **On-disk contract is owned by Python.** Whatever shape the agent emits, the
+  runner writes the canonical `output/results.json` wrapper (`primary_results`)
+  that the synthesizer consumes.
+- **A missing workspace never aborts the batch.** Runner exceptions are captured
+  and recorded as `failed_execution`.
+
+#### Legacy removal
+
+The direct-LLM execution path was deleted with the cutover:
+`executor.py`, `stepwise_runner.py`, `prompts.py`, `conformance.py`,
+`semantic_checker.py`, `analysis_kit.py`, `sample_data.py`, `parquet_converter.py`,
+`data_profiler.py`, and their obsolete tests. `security_scanner.py` and
+`result_validator.py` were retained and are now applied post-hoc by the runner.
+
+#### Status
+
+- Wiring complete: `reanalysis run` prepares workspaces and dispatches OpenCode;
+  `reanalysis synthesize` aggregates the normalized results.
+- Unit + integration suite: 64 passed.
+- Added `README.md` for researcher onboarding (own provider key, `opencode` on PATH).
+- Not yet exercised end-to-end with a live OpenCode agent in this session;
+  a stub-runner smoke test confirmed workspace prep, result normalization, and
+  synthesis on `examples/nycha_attempt2`.

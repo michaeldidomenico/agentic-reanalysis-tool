@@ -4,7 +4,6 @@ from __future__ import annotations
 import ast
 import json
 import math
-import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -289,19 +288,8 @@ def _resolve_df_subset_col(var_name: str, raw_cols: set[str]) -> str | None:
       df_week1 = df.dropna(subset=['week1_kwh', ...])
     and returns 'week1_kwh' if found in the subset columns.
     """
-    # Patterns that suggest a dataframe subset assignment:
-    #   x = df.dropna(subset=['col1', ...])
-    #   x = df[df['col'].notna()]
-    # We look for 'subset=[' followed by string literals that are raw cols.
-    subset_re = re.compile(
-        r"(?:\w+)\s*=\s*(?:\w+)\.dropna\(\s*subset\s*=\s*\[\s*"
-        r"([^\]]+)\s*\]"
-    )
-    # Also match: x = df.dropna(subset = [...])
-    subset_re2 = re.compile(
-        r"(?:\w+)\s*=\s*(?:\w+)\.dropna\([^)]*subset\s*=\s*\[\s*"
-        r"['\"]([^'\"]+)['\"]"
-    )
+    # Note: dataframe subset assignments (df.dropna(subset=[...])) are handled
+    # by the surrounding heuristics rather than by fixed regex patterns.
     # Simple heuristic: if var_name contains 'week1' → return week1_kwh
     # if it contains 'week8' → return week8_kwh
     lower = var_name.lower()
@@ -494,7 +482,7 @@ def _find_ith_func_call_for_outcome(
 def _make_canonical(source: str, divisor: float | None) -> str:
     if divisor is not None:
         if abs(divisor - round(divisor)) < 1e-9:
-            return f"{source}|divide_by_{int(round(divisor))}"
+            return f"{source}|divide_by_{round(divisor)}"
         return f"{source}|divide_by_{divisor}"
     return f"{source}|none"
 

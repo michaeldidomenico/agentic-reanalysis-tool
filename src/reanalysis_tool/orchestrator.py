@@ -1,0 +1,200 @@
+"""Thin orchestrator: prepare per-run workspaces, then delegate.
+
+The orchestrator owns everything that must be *identical* across runs (the
+analysis plan text, the compact data schema, the raw data symlinks) and creates
+one isolated workspace per run.  It then hands each workspace to a pluggable
+``runner``.  In production the runner is :mod:`reanalysis_tool.opencode_runner`,
+which dispatches an OpenCode agent; in tests it can be any callable.
+"""
+from __future__ import annotations
+
+import json
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+from typing import Any
+
+from reanalysis_tool.config import Config
+from reanalysis_tool.data_inventory import compact_schema_summary
+from reanalysis_tool.plan_parser import _extract_text
+from reanalysis_tool.spec_generator import AnalysisSpec, extract_analysis_spec, save_spec
+
+DATA_EXTENSIONS = {".csv", ".xlsx", ".xls", ".parquet", ".tsv", ".tab", ".txt"}
+
+
+# ── Instructions written into every run workspace ───────────────────────
+
+TASK_INSTRUCTIONS = """\
+# Per-Run Analysis Task
+
+You are executing ONE independent analysis of the same dataset and plan.
+Multiple runs like yours exist in parallel -- each may make different choices.
+
+## Your Inputs
+- `plan_text.md` -- the full analysis plan, extracted verbatim.
+- `work/compact_schema.json` -- deterministic column metadata for all raw data
+  files (names, dtypes, missing rates, sample values). Use these to verify your
+  code references real columns.
+- `work/analysis_spec.json` -- **optional**. If present, it is a canonical
+  analysis specification (outcome columns, model families, covariates, fixed
+  effects, exclusion rules, transformations). Follow it faithfully. If it is
+  absent, derive the analysis directly from `plan_text.md`.
+- `input/raw_data/` -- raw data files (CSV, Parquet, Excel).
+
+## What You Must Produce
+- `output/results.json` -- JSON array of result objects, one per estimand.
+  Every object must contain:
+    outcome, estimate, standard_error, p_value, n_analytic, confidence_interval,
+    model_summary, estimand, decision_notes
+- `output/generated_code.py` -- your final executed analysis script.
+- `work/DECISIONS.md` -- document every methodological choice not specified in
+  the analysis plan (missing data handling, covariate selection, SE type, etc.).
+
+## Execution Rules
+1. Read the plan (and the spec, if present). Every outcome_column, covariate, and
+   fixed effect MUST appear in your code with that EXACT name. Do NOT invent columns.
+2. Load data from `input/raw_data/`. Check actual column names match the plan/spec.
+3. Apply any exclusion rules BEFORE fitting models.
+4. Create derived outcome variables as described in the plan/spec transformations.
+5. Fit models using statsmodels (smf.ols or smf.logit) with the requested
+   variance estimator.
+6. Write results to `output/results.json` as a valid JSON array.
+7. If you get errors, diagnose them from the actual traceback and fix the issue.
+8. Common pitfalls:
+   - After exclusions, some categorical columns may collapse to 1 level -> drop
+     them from the formula or relax the filter.
+   - Outcome variables are often DERIVED (not raw columns) -> compute them first.
+   - Treatment must have BOTH levels (0 and 1) remaining after filtering.
+"""
+
+
+def _prepare_workspace(
+    config: Config,
+    workspace: Path,
+    plan_id: str,
+    archetype_id: str,
+    schema_summary: dict[str, Any],
+    plan_extraction_text: str,
+) -> AnalysisSpec | None:
+    """Populate an isolated workspace with everything an agent needs.
+
+    Returns the extracted AnalysisSpec, or None when extraction is unavailable
+    (no API key, model error, etc.).  A missing spec is NOT fatal: the agent can
+    still work from ``plan_text.md``.
+    """
+    # Copy raw inputs (symlink to avoid duplicating large datasets)
+    raw_src = Path(config.input.raw_data_dir)
+    raw_dst = workspace / "input" / "raw_data"
+    raw_dst.mkdir(parents=True, exist_ok=True)
+
+    if raw_src.exists():
+        for f in raw_src.iterdir():
+            if f.is_file() and f.suffix.lower() in DATA_EXTENSIONS:
+                target = raw_dst / f.name
+                if not target.exists():
+                    try:
+                        target.symlink_to(f.resolve())
+                    except (OSError, NotImplementedError):
+                        target.write_bytes(f.read_bytes())
+
+    # Plan text (verbatim, shared across runs)
+    (workspace / "input" / "analysis_plan").mkdir(parents=True, exist_ok=True)
+    (workspace / "plan_text.md").write_text(plan_extraction_text, encoding="utf-8")
+
+    # Compact schema (deterministic)
+    (workspace / "work").mkdir(parents=True, exist_ok=True)
+    (workspace / "work" / "compact_schema.json").write_text(
+        json.dumps(schema_summary, indent=2, default=str), encoding="utf-8",
+    )
+
+    # Instructions
+    (workspace / "TASK.md").write_text(TASK_INSTRUCTIONS, encoding="utf-8")
+
+    # Optional canonical spec extraction
+    try:
+        spec, _ = extract_analysis_spec(
+            config, plan_extraction_text, schema_summary,
+            data_profile="", plan_id=plan_id, spec_id=archetype_id,
+        )
+        save_spec(spec, workspace)
+        return spec
+    except Exception:  # noqa: BLE001 - spec extraction is best-effort
+        return None
+
+
+def _run_worker(
+    config: Config,
+    workspace: Path,
+    plan_id: str,
+    archetype_id: str,
+    schema_summary: dict[str, Any],
+    plan_extraction_text: str,
+    runner,
+) -> dict[str, Any]:
+    """Prepare a workspace, then invoke the external runner."""
+    t0 = time.time()
+    workspace.mkdir(parents=True, exist_ok=True)
+
+    spec = _prepare_workspace(
+        config, workspace, plan_id, archetype_id,
+        schema_summary, plan_extraction_text,
+    )
+
+    try:
+        result = runner(workspace, spec)
+    except Exception as exc:  # noqa: BLE001 - never let one run kill the batch
+        elapsed = round(time.time() - t0, 3)
+        result = {
+            "schema_version": "1.0",
+            "run_id": workspace.name,
+            "validation_status": "failed_execution",
+            "primary_results": [],
+            "conclusion_classification": "null",
+            "execution_time_seconds": elapsed,
+            "llm_calls": 0,
+            "llm_tokens": 0,
+            "llm_cost": 0.0,
+            "error": f"Runner raised: {exc}",
+        }
+
+    result.setdefault("run_id", workspace.name)
+    result.setdefault("schema_version", "1.0")
+    return result
+
+
+def run_with_agents(
+    config: Config,
+    workspaces: list[Path],
+    archetypes: list[str],
+    runner,
+    *,
+    workers: int | None = None,
+) -> list[dict[str, Any]]:
+    """Prepare all workspaces, then call *runner* for each in parallel.
+
+    ``runner`` receives ``(workspace: Path, spec: AnalysisSpec | None)`` and must
+    return a dict matching the standard results contract.
+    """
+    raw_dir = Path(config.input.raw_data_dir)
+    schema_summary = compact_schema_summary(raw_dir, max_rows=1000)
+
+    plan_dir = Path(config.input.analysis_plan_dir)
+    plan_file = next(plan_dir.glob("*"), None) if plan_dir.exists() else None
+    plan_extraction_text = _extract_text(plan_file) if plan_file else ""
+    plan_id = plan_file.stem if plan_file else "unknown"
+
+    max_workers = workers or min(len(workspaces), 8) or 1
+    futures = []
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        for ws, arch in zip(workspaces, archetypes):
+            fut = pool.submit(
+                _run_worker,
+                config, ws, plan_id, arch,
+                schema_summary, plan_extraction_text,
+                runner,
+            )
+            futures.append(fut)
+
+        results = [f.result() for f in as_completed(futures)]
+    results.sort(key=lambda r: r.get("run_id", ""))
+    return results

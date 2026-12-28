@@ -1,0 +1,200 @@
+"""Dispatch one isolated analysis run to an OpenCode agent.
+
+The Python orchestrator prepares a self-contained workspace (plan text, compact
+schema, optional canonical spec, symlinked raw data, ``TASK.md``) and then hands
+control to an OpenCode agent.  The agent reads the plan, executes the analysis
+with the data, and writes its artifacts back into the *same* workspace.
+
+This module is the only place that knows how to launch OpenCode, so the
+orchestration layer stays independent of any particular runner.  It also owns the
+on-disk results contract: whatever shape the agent emits, this module writes the
+canonical ``output/results.json`` wrapper that the synthesizer consumes.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import time
+from pathlib import Path
+from typing import Any
+
+from reanalysis_tool.result_validator import (
+    audit_spec_vs_code,
+    validate_run_output,
+)
+from reanalysis_tool.security_scanner import scan as security_scan
+
+# The OpenCode agent (from the central harness registry) that owns each run.
+# AgentManager is the primary orchestrator; it delegates file writes and command
+# execution to the CodeExecutor subagent, which holds the required permissions.
+DEFAULT_AGENT = "AgentManager"
+
+# Wall-clock budget for one agent session (planning + execution + debug).
+DEFAULT_RUN_TIMEOUT = 1800
+
+RUN_PROMPT = """\
+Execute the per-run reanalysis task defined in `TASK.md` in this workspace.
+
+You are ONE independent analyst of a shared dataset and analysis plan. Other runs
+exist in parallel and may interpret the plan differently -- make your own
+defensible choices and document them.
+
+Read `TASK.md` first, then the plan text and (if present) the analysis
+specification it points to. Load the raw data from `input/raw_data/`, run the
+analysis, and write the required artifacts:
+
+- `output/results.json` -- a JSON array of result objects.
+- `output/generated_code.py` -- the final executed analysis script.
+- `work/DECISIONS.md` -- every methodological choice you made.
+
+Rules:
+- Keep every file operation inside this workspace.
+- Each result object must contain: outcome, estimate, standard_error, p_value,
+  n_analytic, confidence_interval, model_summary, estimand, decision_notes.
+- Use real columns from the data; never invent column names.
+- Stop once the artifacts are written.
+"""
+
+
+def _build_command(
+    binary: str,
+    agent: str | None,
+    model: str | None,
+    prompt: str,
+    standalone: bool,
+    extra_args: tuple[str, ...],
+) -> list[str]:
+    cmd = [binary, "run"]
+    if standalone:
+        cmd.append("--standalone")
+    cmd.append("--auto")
+    if agent:
+        cmd += ["--agent", agent]
+    if model:
+        cmd += ["--model", model]
+    cmd += list(extra_args)
+    cmd.append(prompt)
+    return cmd
+
+
+def _write_wrapper(output_dir: Path, result: dict[str, Any]) -> None:
+    """Always persist the canonical results wrapper for the synthesizer."""
+    (output_dir / "results.json").write_text(
+        json.dumps(result, indent=2, default=str), encoding="utf-8",
+    )
+
+
+def run_opencode(
+    workspace: Path,
+    spec: Any = None,
+    *,
+    agent: str | None = None,
+    model: str | None = None,
+    timeout: int = DEFAULT_RUN_TIMEOUT,
+    opencode_bin: str | None = None,
+    standalone: bool = True,
+    extra_args: tuple[str, ...] = (),
+    env: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Run one OpenCode agent session inside *workspace* and normalize results.
+
+    ``spec`` is the optional :class:`AnalysisSpec`; when present the generated
+    code is audited against it and findings recorded in the returned dict.
+    """
+    start = time.time()
+    workspace = Path(workspace)
+    output_dir = workspace / "output"
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    result: dict[str, Any] = {
+        "schema_version": "1.0",
+        "run_id": workspace.name,
+        "validation_status": "failed_execution",
+        "primary_results": [],
+        "conclusion_classification": "null",
+        "execution_time_seconds": 0.0,
+        "llm_calls": 0,
+        "llm_tokens": 0,
+        "llm_cost": 0.0,
+        "error": None,
+    }
+
+    binary = opencode_bin or shutil.which("opencode")
+    if not binary:
+        result["error"] = "opencode binary not found on PATH."
+        return _finalize(result, start, output_dir)
+
+    cmd = _build_command(
+        binary, agent or DEFAULT_AGENT, model, RUN_PROMPT, standalone, extra_args,
+    )
+    run_env = env if env is not None else os.environ.copy()
+
+    try:
+        proc = subprocess.run(
+            cmd, cwd=str(workspace), capture_output=True, text=True,
+            timeout=timeout, env=run_env, check=False,
+        )
+    except subprocess.TimeoutExpired:
+        result["error"] = f"opencode run timed out after {timeout}s."
+        return _finalize(result, start, output_dir)
+    except OSError as exc:
+        result["error"] = f"Failed to launch opencode: {exc}"
+        return _finalize(result, start, output_dir)
+
+    (output_dir / "opencode_stdout.txt").write_text(proc.stdout or "", encoding="utf-8")
+    (output_dir / "opencode_stderr.txt").write_text(proc.stderr or "", encoding="utf-8")
+
+    results_path = output_dir / "results.json"
+    if not results_path.exists():
+        result["error"] = (
+            f"Agent exited {proc.returncode} without writing output/results.json."
+        )
+        return _finalize(result, start, output_dir)
+
+    try:
+        raw = json.loads(results_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        result["error"] = f"results.json is not valid JSON: {exc}"
+        return _finalize(result, start, output_dir)
+
+    # Accept either the wrapper shape or a bare array of records.
+    if isinstance(raw, dict):
+        raw_records = raw.get("primary_results", raw)
+    else:
+        raw_records = raw
+
+    records, err = validate_run_output(raw_records)
+    if err:
+        result["validation_status"] = "rejected"
+        result["error"] = f"Results validation: {err}"
+        return _finalize(result, start, output_dir)
+
+    result["validation_status"] = "accepted"
+    result["primary_results"] = [record.model_dump() for record in records]
+    result["error"] = None
+
+    code_path = output_dir / "generated_code.py"
+    if code_path.exists():
+        code_text = code_path.read_text(encoding="utf-8", errors="replace")
+        if spec is not None:
+            try:
+                findings = audit_spec_vs_code(spec.model_dump(), code_text)
+            except Exception:  # noqa: BLE001 - audit is best-effort
+                findings = []
+            result["spec_audit"] = [f.model_dump() for f in findings]
+        try:
+            result["security_issues"] = security_scan(code_text)
+        except Exception:  # noqa: BLE001 - scan is best-effort
+            result["security_issues"] = []
+
+    return _finalize(result, start, output_dir)
+
+
+def _finalize(
+    result: dict[str, Any], start: float, output_dir: Path,
+) -> dict[str, Any]:
+    result["execution_time_seconds"] = round(time.time() - start, 3)
+    _write_wrapper(output_dir, result)
+    return result

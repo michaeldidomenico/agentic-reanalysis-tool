@@ -32,9 +32,9 @@ def config() -> Config:
         schema_version="1.0",
         project_name="test",
         input=InputConfig(
-            analysis_plan_dir="examples/demo_project/input/analysis_plan",
-            raw_data_dir="examples/demo_project/input/raw_data",
-            metadata_dir="examples/demo_project/input/metadata",
+            analysis_plan_dir="examples/nycha_attempt1/analysis_plan",
+            raw_data_dir="examples/nycha_attempt1/raw_data",
+            metadata_dir="examples/nycha_attempt1/metadata",
         ),
         output=OutputConfig(ai_work_dir="/tmp/ai_work_test"),
         researcher_simulation=ResearcherSimulationConfig(),
@@ -54,14 +54,14 @@ class TestSupportedFormats:
         assert ".docx" in _PLAN_TEXT_EXTRACTORS
 
     def test_extract_text_dispatches_pdf(self):
-        path = Path("examples/demo_project/input/analysis_plan/1808-energy-use-feedback.pdf")
+        path = Path("examples/nycha_attempt1/analysis_plan/1808-energy-use-feedback.pdf")
         text = _extract_text(path)
         assert isinstance(text, str)
         assert len(text) > 1000
         assert "Analysis Plan" in text
 
     def test_extract_text_dispatches_docx(self):
-        path = Path("examples/demo_project/input/analysis_plan/1808-energy-use-feedback.docx")
+        path = Path("examples/nycha_attempt1/analysis_plan/1808-energy-use-feedback.docx")
         text = _extract_text(path)
         assert isinstance(text, str)
         assert len(text) > 1000
@@ -171,7 +171,7 @@ class TestStructureWithLlm:
 
 class TestParsePlan:
     def test_returns_fallback_when_llm_fails(self, tmp_path, config):
-        docx_src = Path("examples/demo_project/input/analysis_plan/1808-energy-use-feedback.docx")
+        docx_src = Path("examples/nycha_attempt1/analysis_plan/1808-energy-use-feedback.docx")
         docx_dst = tmp_path / "1808-energy-use-feedback.docx"
         docx_dst.write_bytes(docx_src.read_bytes())
 
@@ -184,7 +184,7 @@ class TestParsePlan:
         assert extraction.source_file.endswith(".docx")
 
     def test_parses_docx_successfully(self, tmp_path, config):
-        docx_src = Path("examples/demo_project/input/analysis_plan/1808-energy-use-feedback.docx")
+        docx_src = Path("examples/nycha_attempt1/analysis_plan/1808-energy-use-feedback.docx")
         docx_dst = tmp_path / "1808-energy-use-feedback.docx"
         docx_dst.write_bytes(docx_src.read_bytes())
 
@@ -205,8 +205,8 @@ class TestParsePlan:
         assert text == fake_extraction
 
     def test_raises_when_multiple_plan_files_present(self, tmp_path, config):
-        pdf_src = Path("examples/demo_project/input/analysis_plan/1808-energy-use-feedback.pdf")
-        docx_src = Path("examples/demo_project/input/analysis_plan/1808-energy-use-feedback.docx")
+        pdf_src = Path("examples/nycha_attempt1/analysis_plan/1808-energy-use-feedback.pdf")
+        docx_src = Path("examples/nycha_attempt1/analysis_plan/1808-energy-use-feedback.docx")
         (tmp_path / "1808-energy-use-feedback.pdf").write_bytes(pdf_src.read_bytes())
         (tmp_path / "1808-energy-use-feedback.docx").write_bytes(docx_src.read_bytes())
 
