@@ -240,7 +240,11 @@ mentions a column not present, note it in decision_notes and pick the closest ma
 3. If the plan is ambiguous about model family, default to "OLS" for continuous outcomes \
 and "logistic" for binary outcomes. Note ambiguity in decision_notes.
 4. If the plan mentions robust standard errors but doesn't specify which kind, use "HC2".
-5. Return ONLY valid JSON matching the provided JSON schema — no commentary."""
+5. Create **one separate estimand entry per distinct outcome or analysis** in the plan.
+   Even when multiple outcomes share the same model, covariates, and fixed effects,
+   each must be its own object in the estimands array. Never collapse multiple
+   outcomes into a single estimand or bury secondary outcomes in the notes field.
+6. Return ONLY valid JSON matching the provided JSON schema — no commentary."""
 
 
 def extract_analysis_spec(

@@ -33,12 +33,17 @@ from reanalysis_tool.result_validator import (
 )
 from reanalysis_tool.sample_data import create_sample_data
 from reanalysis_tool.security_scanner import scan as security_scan
+from reanalysis_tool.semantic_checker import semantic_check
 from reanalysis_tool.spec_generator import (
     AnalysisSpec,
     extract_analysis_spec,
     load_spec,
     save_spec,
 )
+
+
+SEMANTIC_CHECK_MAX_ITERATIONS = 12
+"""Maximum number of local debug rounds in the semantic-check stage (cost-free)."""
 
 
 def _extract_defined_names(code: str) -> set[str]:
@@ -305,6 +310,61 @@ def execute_run(
             else:
                 break
 
+        # ──────────────────────────────────────────────────────────────
+        # Stage A½: Semantic check (local, cost-free, up to N iterations)
+        # Executes the data-preparation portion of the code and validates
+        # that intermediate dataframes are non-empty, have variance, and
+        # contain all required columns before any model fitting occurs.
+        # ──────────────────────────────────────────────────────────────
+        semantic_errors: list[dict[str, Any]] = semantic_check(
+            code_str, sample_path, min_n=10, timeout=timeout,
+        )
+        critical_semantic = [f for f in semantic_errors if f["severity"] == "critical"]
+        if critical_semantic:
+            feedback_parts = [f["message"] for f in critical_semantic]
+            detail_parts = [f.get("detail", "") for f in critical_semantic if f.get("detail")]
+            last_error = "Semantic validation failed:\n" + "\n".join(feedback_parts)
+            if detail_parts:
+                last_error += "\nDetails: " + "\n".join(detail_parts)
+
+            # Local retry loop — up to SEMANTIC_CHECK_MAX_ITERATIONS, each iteration
+            # costs zero API credits (purely deterministic inspection + debug-fix LLM call).
+            semantic_iter = 0
+            while critical_semantic and semantic_iter < SEMANTIC_CHECK_MAX_ITERATIONS:
+                fix_code, fix_usage = _debug_fix(
+                    config, workspace, plan_extraction, data_inventory, data_profile,
+                    data_path, code_str, last_error, archetype_id, effective_debug_model,
+                    simplify=(semantic_iter >= 6),  # allow simplification after half the budget
+                    analysis_spec=analysis_spec,
+                )
+                llm_calls += 1
+                total_tokens += fix_usage.get("total_tokens", 0)
+                total_cost += fix_usage.get("cost", 0.0)
+                code_str = fix_code
+                code_path.write_text(code_str, encoding="utf-8")
+
+                if config.execution.security_scan:
+                    sec_issues = security_scan(code_str)
+                    if sec_issues:
+                        last_error = f"Security scan failed after semantic debug: {'; '.join(sec_issues)}"
+                        break
+
+                semantic_iter += 1
+                semantic_errors = semantic_check(
+                    code_str, sample_path, min_n=10, timeout=timeout,
+                )
+                critical_semantic = [f for f in semantic_errors if f["severity"] == "critical"]
+                if critical_semantic:
+                    feedback_parts = [f["message"] for f in critical_semantic]
+                    detail_parts = [f.get("detail", "") for f in critical_semantic if f.get("detail")]
+                    last_error = "Semantic validation failed:\n" + "\n".join(feedback_parts)
+                    if detail_parts:
+                        last_error += "\nDetails: " + "\n".join(detail_parts)
+
+            if critical_semantic:
+                # Exhausted semantic retries without resolving all critical findings
+                break
+
         # Stage B: conformance check against analysis plan
         conforms, conformance_feedback = check_conformance(
             config, workspace, plan_extraction, data_inventory, data_profile,
@@ -461,7 +521,7 @@ def execute_run(
             else:
                 break
 
-        # Success: sample passed, conforms, full run passed, validation passed
+        # Success: sample passed, conformance passed, semantic check passed, full run passed, validation passed
         final_code = code_str
         break
 
