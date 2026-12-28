@@ -117,3 +117,28 @@ def test_run_prompt_inlines_absolute_workspace_paths(tmp_path: Path):
     (ws / "work" / "analysis_spec.json").write_text("{}", encoding="utf-8")
     prompt_with_spec = _build_run_prompt(ws, has_spec=True)
     assert "analysis_spec.json" in prompt_with_spec
+
+
+def test_drops_invalid_secondary_but_keeps_valid(tmp_path: Path):
+    ws = _workspace(tmp_path)
+    bad = {"outcome": "secondary", "estimate": None, "standard_error": 0.1,
+           "p_value": 0.5, "n_analytic": 10, "confidence_interval": [0, 0]}
+    (ws / "output" / "results.json").write_text(
+        json.dumps(VALID_ARRAY + [bad]), encoding="utf-8",
+    )
+    result = run_opencode(ws, None, opencode_bin="/bin/true", timeout=10,
+                          settle_stable_for=0.05)
+    assert result["validation_status"] == "accepted"
+    assert len(result["primary_results"]) == 1
+    assert result["primary_results"][0]["outcome"] == "energy_kwh"
+    assert result["dropped_results"]  # the invalid record is recorded
+
+
+def test_all_records_invalid_is_rejected(tmp_path: Path):
+    ws = _workspace(tmp_path)
+    bad = {"outcome": "y", "estimate": None, "standard_error": 0.1, "p_value": 0.5,
+           "n_analytic": 10, "confidence_interval": [0, 0]}
+    (ws / "output" / "results.json").write_text(json.dumps([bad]), encoding="utf-8")
+    result = run_opencode(ws, None, opencode_bin="/bin/true", timeout=10,
+                          settle_stable_for=0.05)
+    assert result["validation_status"] == "rejected"

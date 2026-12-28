@@ -22,7 +22,7 @@ from typing import Any
 
 from reanalysis_tool.result_validator import (
     audit_spec_vs_code,
-    validate_run_output,
+    validate_run_output_lenient,
 )
 from reanalysis_tool.security_scanner import scan as security_scan
 
@@ -307,15 +307,19 @@ def run_opencode(
     else:
         raw_records = raw
 
-    records, err = validate_run_output(raw_records)
-    if err:
+    records, dropped = validate_run_output_lenient(raw_records)
+    if not records:
+        detail = "; ".join(dropped) if dropped else "no valid result records"
         result["validation_status"] = "rejected"
-        result["error"] = f"Results validation: {err}"
+        result["error"] = f"Results validation: {detail[:300]}"
         return _finalize(result, start, output_dir)
 
     result["validation_status"] = "accepted"
     result["primary_results"] = [record.model_dump() for record in records]
     result["error"] = None
+    if dropped:
+        # Malformed secondary outcomes are dropped, not fatal.
+        result["dropped_results"] = dropped
 
     code_path = output_dir / "generated_code.py"
     if code_path.exists():

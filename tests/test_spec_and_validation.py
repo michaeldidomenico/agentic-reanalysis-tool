@@ -278,3 +278,24 @@ def test_decision_notes_null_is_coerced_to_empty_list():
     }])
     assert err == ""
     assert records[0].decision_notes == []
+
+
+def test_lenient_validator_keeps_valid_drops_invalid():
+    from reanalysis_tool.result_validator import validate_run_output_lenient
+
+    good = {"outcome": "y", "estimate": 0.5, "standard_error": 0.1, "p_value": 0.01,
+            "n_analytic": 100, "confidence_interval": [0.3, 0.7]}
+    bad = {"outcome": "z", "estimate": None, "standard_error": 0.1, "p_value": 0.5,
+           "n_analytic": 10, "confidence_interval": [0, 0]}
+    records, dropped = validate_run_output_lenient([good, bad])
+    assert len(records) == 1
+    assert records[0].outcome == "y"
+    assert len(dropped) == 1
+
+
+def test_lenient_validator_all_invalid_returns_empty():
+    from reanalysis_tool.result_validator import validate_run_output_lenient
+
+    records, dropped = validate_run_output_lenient({"outcome": "y", "estimate": None})
+    assert records == []
+    assert dropped

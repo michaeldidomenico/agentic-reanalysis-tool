@@ -166,6 +166,40 @@ def audit_spec_vs_code(spec_dict: dict[str, Any], code_str: str) -> list[AuditFi
 # Post-execution validation helpers
 # ---------------------------------------------------------------------------
 
+def validate_run_output_lenient(
+    raw_output: Any,
+) -> tuple[list[ResultRecord], list[str]]:
+    """Per-record validation: keep valid records, drop invalid ones.
+
+    Unlike :func:`validate_run_output` (which rejects the whole run on the first
+    bad record), this lets a run survive a malformed *secondary* outcome while
+    still requiring at least one valid record. Returns ``(records, dropped)``
+    where ``dropped`` describes each record that was discarded.
+    """
+    if isinstance(raw_output, dict):
+        raw_output = [raw_output]
+
+    records: list[ResultRecord] = []
+    dropped: list[str] = []
+
+    if not isinstance(raw_output, list) or not raw_output:
+        return [], ["Empty or non-list result output."]
+
+    for i, item in enumerate(raw_output):
+        try:
+            record = ResultRecord.model_validate(item)
+        except Exception as exc:  # noqa: BLE001 - report and drop
+            dropped.append(f"Result[{i}] failed schema validation: {exc}")
+            continue
+        ok, reason = record.check_finite()
+        if not ok:
+            dropped.append(f"Result[{i}] sanity check: {reason}")
+            continue
+        records.append(record)
+
+    return records, dropped
+
+
 def validate_run_output(raw_output: Any) -> tuple[list[ResultRecord] | None, str]:
     """Validate raw stdout JSON against ResultRecord schema.
 
