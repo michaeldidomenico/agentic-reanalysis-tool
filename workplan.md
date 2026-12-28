@@ -1296,3 +1296,9 @@ grouping or dedup -- only the analyst's text.
 
 No decisions are normalized into a taxonomy: themes are counted by searching the
 analysts' own words, and verbatim notes are preserved.
+
+**Report follow-ups (3.4.13):** decision notes are now deduplicated per run
+(a run reuses the same note across its results), and each primary-outcome
+distribution also gets a **self-contained SVG histogram** written next to the
+report (`hist_<outcome>.svg`) and embedded with a Markdown image link -- no new
+dependencies. Near-identical notes are collapsed in the outlier context.

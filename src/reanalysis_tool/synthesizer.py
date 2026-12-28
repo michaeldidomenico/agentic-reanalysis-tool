@@ -661,8 +661,12 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
             continue
         results.append(data)
 
+        seen_notes: set[str] = set()
         for r in data.get("primary_results", []):
             for note in r.get("decision_notes", []):
+                if not note or note in seen_notes:
+                    continue
+                seen_notes.add(note)  # a run reuses the same note across its results
                 decision_audits.append({
                     "run_id": run_dir.name,
                     "decision_point": "Agent choice",
@@ -824,7 +828,23 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
         "run_decisions": dict(run_decisions),
     }
 
-    report = _build_report(summary, config, accepted)
+    hist_files: dict[str, str] = {}
+    synth_dir = Path(config.output.ai_work_dir) / "synthesis"
+    try:
+        synth_dir.mkdir(parents=True, exist_ok=True)
+        for key, es in outcome_summaries.items():
+            if es.get("classification") != "plan" or es.get("count", 0) < 5:
+                continue
+            values = [v for v in es.get("raw_estimates", []) if v is not None]
+            svg = _render_svg_histogram(values, key)
+            if svg:
+                fname = f"hist_{_slug_key(key)}.svg"
+                (synth_dir / fname).write_text(svg, encoding="utf-8")
+                hist_files[key] = fname
+    except OSError:
+        hist_files = {}
+
+    report = _build_report(summary, config, accepted, hist_files=hist_files)
     return summary, report
 
 
@@ -923,7 +943,70 @@ def _snippet(text: str, limit: int = 240) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "\u2026"
 
 
-def _build_report(summary: dict[str, Any], config: Config, accepted: list[dict[str, Any]]) -> str:
+def _xml_escape(text: str) -> str:
+    return (str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+
+
+def _slug_key(key: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_") or "outcome"
+
+
+def _render_svg_histogram(
+    values: list[float], title: str, bins: int = 12, width: int = 680, height: int = 300,
+) -> str:
+    """Return a self-contained SVG bar histogram (no external dependencies)."""
+    if not values:
+        return ""
+    lo, hi = min(values), max(values)
+    if hi <= lo:
+        counts = [len(values)]
+    else:
+        step = (hi - lo) / bins
+        counts = [0] * bins
+        for v in values:
+            counts[min(int((v - lo) / step), bins - 1)] += 1
+    peak = max(counts) or 1
+    left, top, bottom = 56, 40, height - 36
+    plot_w, plot_h = width - left - 20, bottom - top
+    parts = [
+        (
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+            'font-family="Helvetica, Arial, sans-serif">'
+        ),
+        f'<rect width="{width}" height="{height}" fill="#ffffff"/>',
+        (
+            f'<text x="{width / 2:.0f}" y="24" text-anchor="middle" font-size="15" '
+            f'font-weight="bold">{_xml_escape(title)}</text>'
+        ),
+    ]
+    bw = plot_w / len(counts)
+    for i, c in enumerate(counts):
+        h = plot_h * c / peak
+        parts.append(
+            f'<rect x="{left + i * bw:.1f}" y="{bottom - h:.1f}" '
+            f'width="{max(bw - 1, 1):.1f}" height="{h:.1f}" fill="#4f83cc"/>'
+        )
+    parts += [
+        f'<line x1="{left}" y1="{bottom}" x2="{width - 20}" y2="{bottom}" stroke="#333"/>',
+        f'<line x1="{left}" y1="{top}" x2="{left}" y2="{bottom}" stroke="#333"/>',
+        f'<text x="{left}" y="{bottom + 18}" font-size="11">{lo:+.4f}</text>',
+        f'<text x="{width - 20}" y="{bottom + 18}" text-anchor="end" font-size="11">{hi:+.4f}</text>',
+        f'<text x="{left - 6}" y="{top + 4}" text-anchor="end" font-size="11">{peak}</text>',
+        (
+            f'<text x="{left - 40}" y="{(top + bottom) / 2:.0f}" font-size="11" '
+            f'transform="rotate(-90 {left - 40} {(top + bottom) / 2:.0f})">runs</text>'
+        ),
+        "</svg>",
+    ]
+    return "\n".join(parts)
+
+
+def _build_report(
+    summary: dict[str, Any],
+    config: Config,
+    accepted: list[dict[str, Any]],
+    hist_files: dict[str, str] | None = None,
+) -> str:
     est_by = summary.get("estimates_by_outcome", {})
     run_decisions: dict[str, Any] = summary.get("run_decisions", {})
     n_accepted = summary["accepted_runs"] or 1
@@ -966,6 +1049,10 @@ def _build_report(summary: dict[str, Any], config: Config, accepted: list[dict[s
             if es.get("duplicates_dropped"):
                 lines.append(f"- Duplicate results dropped: {es['duplicates_dropped']}")
             lines.append("")
+            image = (hist_files or {}).get(key)
+            if image:
+                lines.append(f"![{key} distribution]({image})")
+                lines.append("")
             lines.append("```")
             lines.extend(_text_histogram(vals))
             lines.append("```")
@@ -1022,11 +1109,12 @@ def _build_report(summary: dict[str, Any], config: Config, accepted: list[dict[s
         outlier_blocks: list[str] = []
         for key, es in est_by.items():
             for run, val, z in _outlier_runs(es):
-                notes = [
-                    i.get("choice", "") for i in run_decisions.get(run, [])
-                    if i.get("choice")
-                ]
-                shown = notes[:2] if notes else ["(no decision notes recorded)"]
+                uniq: dict[str, str] = {}
+                for i in run_decisions.get(run, []):
+                    choice = i.get("choice", "")
+                    if choice:
+                        uniq.setdefault(choice[:120], choice)
+                shown = list(uniq.values())[:2] or ["(no decision notes recorded)"]
                 outlier_blocks.append(
                     f"**`{run}` — {key} = {val:+.4f} ({z:+.1f}σ)**"
                 )
