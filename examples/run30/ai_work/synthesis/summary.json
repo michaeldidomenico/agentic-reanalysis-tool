@@ -1,0 +1,1573 @@
+{
+  "schema_version": "1.0",
+  "total_runs": 30,
+  "accepted_runs": 29,
+  "rejected_runs": 1,
+  "acceptance_rate": 0.9666666666666667,
+  "rejection_reasons": [
+    "Results validation: Result[0] failed schema validation: 1 validation error for ResultRecord\nconfidence_interval\n  Input should be a valid list [type=list_type, input_value={'level': 0.95, 'lower': ...079, 'upper': -4.043252}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_typ"
+  ],
+  "estimates_by_outcome": {
+    "avg_daily_kwh|1 week": {
+      "display_name": "Primary (RQ1): average daily energy use, one week after first letter (Aug 22-28, 2018)",
+      "count": 28,
+      "runs": 28,
+      "duplicates_dropped": 8,
+      "classification": "plan",
+      "mean_estimate": -4.246589195300749,
+      "std_estimate": 0.025967810442361534,
+      "median_estimate": -4.240746999567585,
+      "raw_estimates": [
+        -4.243781589590635,
+        -4.2407469995675795,
+        -4.2335123953295035,
+        -4.225421462998451,
+        -4.2407469995675875,
+        -4.2407469995675795,
+        -4.2407469995675795,
+        -4.244483753890442,
+        -4.240747,
+        -4.239481,
+        -4.233512,
+        -4.243781589590652,
+        -4.240746999567582,
+        -4.239481,
+        -4.225421462998465,
+        -4.243781589590652,
+        -4.242665,
+        -4.338376162911345,
+        -4.2407469995675795,
+        -4.244483753890461,
+        -4.240747,
+        -4.234610648763139,
+        -4.2407469995675795,
+        -4.338417158783776,
+        -4.244483753890458,
+        -4.244084,
+        -4.244483753890442,
+        -4.23351239532949
+      ],
+      "outcome_metadata": {
+        "source_column": "avg_daily_kwh",
+        "transformation": "1 week",
+        "classification": "plan",
+        "raw_outcome_names": [
+          "Primary (RQ1): average daily energy use, one week after first letter (Aug 22-28, 2018)",
+          "average_daily_energy_kwh__one_week",
+          "average_daily_energy_use_kwh",
+          "Average daily energy use, one week after expected receipt of the first letter (Aug 22-28, 2018)",
+          "average daily energy use (kWh/day), one week after first letter (Aug 22-28, 2018)",
+          "avg_daily_kwh_one_week",
+          "average_daily_energy_use_one_week",
+          "one_week_daily",
+          "average daily energy use (one_week)",
+          "average_daily_energy_use_1week",
+          "average daily energy use (kWh/day) during the one-week outcome period (Aug 22-28, 2018)",
+          "average daily energy use (kWh/day), one_week",
+          "one_week_avg_daily",
+          "avg_daily_energy_kwh_one_week",
+          "one_week_average_daily_energy_kwh",
+          "week1_energy",
+          "one_week_energy",
+          "Average daily energy use (kWh/day), one-week outcome period (2018-08-22 to 2018-08-28)",
+          "average daily energy use (kWh/day) during the one week (Aug 22-28, 2018)",
+          "Average daily energy use (kWh/day), one-week period (Aug 22-28, 2018)",
+          "Average daily energy use (kWh/day), One-week outcome period (2018-08-22 to 2018-08-28, 7 days)",
+          "Average daily energy use (kWh/day), one week (2018-08-22 to 2018-08-28)"
+        ]
+      },
+      "run_contributions": {
+        "run_0001": [
+          -4.243781589590635
+        ],
+        "run_0002": [
+          -4.2407469995675795
+        ],
+        "run_0003": [
+          -4.2335123953295035
+        ],
+        "run_0004": [
+          -4.225421462998451
+        ],
+        "run_0005": [
+          -4.2407469995675875
+        ],
+        "run_0006": [
+          -4.2407469995675795
+        ],
+        "run_0007": [
+          -4.2407469995675795
+        ],
+        "run_0008": [
+          -4.244483753890442
+        ],
+        "run_0009": [
+          -4.240747
+        ],
+        "run_0010": [
+          -4.239481
+        ],
+        "run_0011": [
+          -4.233512
+        ],
+        "run_0012": [
+          -4.243781589590652
+        ],
+        "run_0013": [
+          -4.240746999567582
+        ],
+        "run_0014": [
+          -4.239481
+        ],
+        "run_0015": [
+          -4.225421462998465
+        ],
+        "run_0016": [
+          -4.243781589590652
+        ],
+        "run_0017": [
+          -4.242665
+        ],
+        "run_0018": [
+          -4.338376162911345
+        ],
+        "run_0019": [
+          -4.2407469995675795
+        ],
+        "run_0022": [
+          -4.244483753890461
+        ],
+        "run_0023": [
+          -4.240747
+        ],
+        "run_0024": [
+          -4.234610648763139
+        ],
+        "run_0025": [
+          -4.2407469995675795
+        ],
+        "run_0026": [
+          -4.338417158783776
+        ],
+        "run_0027": [
+          -4.244483753890458
+        ],
+        "run_0028": [
+          -4.244084
+        ],
+        "run_0029": [
+          -4.244483753890442
+        ],
+        "run_0030": [
+          -4.23351239532949
+        ]
+      },
+      "standardized_effects": [],
+      "mean_standardized_effect": null,
+      "std_standardized_effect": null,
+      "median_standardized_effect": null
+    },
+    "avg_daily_kwh|8 week": {
+      "display_name": "Primary (RQ2): average daily energy use, eight weeks after first letter (Aug 22-Oct 16, 2018)",
+      "count": 27,
+      "runs": 27,
+      "duplicates_dropped": 1,
+      "classification": "plan",
+      "mean_estimate": -4.11648498618833,
+      "std_estimate": 0.03438834276104109,
+      "median_estimate": -4.110255257860752,
+      "raw_estimates": [
+        -4.11738106854081,
+        -4.110255257860752,
+        -4.10469436883424,
+        -4.099183509888658,
+        -4.110255257860755,
+        -4.110255257860751,
+        -4.110255257860752,
+        -4.112547247700121,
+        -4.110255,
+        -4.107529,
+        -4.104694,
+        -4.117381068540828,
+        -4.110255257860752,
+        -4.107529,
+        -4.099183509888674,
+        -4.117381068540828,
+        -4.112149,
+        -4.110255257860752,
+        -4.112547247700138,
+        -4.110255,
+        -4.108294208853456,
+        -4.110255257860752,
+        -4.290365659337407,
+        -4.112547247700134,
+        -4.112149,
+        -4.112547247700121,
+        -4.104694368834225
+      ],
+      "outcome_metadata": {
+        "source_column": "avg_daily_kwh",
+        "transformation": "8 week",
+        "classification": "plan",
+        "raw_outcome_names": [
+          "Primary (RQ2): average daily energy use, eight weeks after first letter (Aug 22-Oct 16, 2018)",
+          "average_daily_energy_kwh__eight_week",
+          "average_daily_energy_use_kwh",
+          "Average daily energy use, eight weeks after expected receipt of the first letter (Aug 22-Oct 16, 2018)",
+          "average daily energy use (kWh/day), eight weeks after first letter (Aug 22 - Oct 16, 2018)",
+          "avg_daily_kwh_eight_week",
+          "average_daily_energy_use_eight_week",
+          "eight_week_daily",
+          "average daily energy use (eight_week)",
+          "average_daily_energy_use_8week",
+          "average daily energy use (kWh/day) during the eight-week outcome period (Aug 22 - Oct 16, 2018)",
+          "average daily energy use (kWh/day), eight_week",
+          "eight_week_avg_daily",
+          "avg_daily_energy_kwh_eight_week",
+          "eight_week_average_daily_energy_kwh",
+          "eight_week_energy",
+          "Average daily energy use (kWh/day), eight-week outcome period (2018-08-22 to 2018-10-16)",
+          "average daily energy use (kWh/day) during the eight weeks (Aug 22-Oct 16, 2018)",
+          "Average daily energy use (kWh/day), eight-week period (Aug 22-Oct 16, 2018)",
+          "Average daily energy use (kWh/day), Eight-week outcome period (2018-08-22 to 2018-10-16, 56 days)",
+          "Average daily energy use (kWh/day), eight weeks (2018-08-22 to 2018-10-16)"
+        ]
+      },
+      "run_contributions": {
+        "run_0001": [
+          -4.11738106854081
+        ],
+        "run_0002": [
+          -4.110255257860752
+        ],
+        "run_0003": [
+          -4.10469436883424
+        ],
+        "run_0004": [
+          -4.099183509888658
+        ],
+        "run_0005": [
+          -4.110255257860755
+        ],
+        "run_0006": [
+          -4.110255257860751
+        ],
+        "run_0007": [
+          -4.110255257860752
+        ],
+        "run_0008": [
+          -4.112547247700121
+        ],
+        "run_0009": [
+          -4.110255
+        ],
+        "run_0010": [
+          -4.107529
+        ],
+        "run_0011": [
+          -4.104694
+        ],
+        "run_0012": [
+          -4.117381068540828
+        ],
+        "run_0013": [
+          -4.110255257860752
+        ],
+        "run_0014": [
+          -4.107529
+        ],
+        "run_0015": [
+          -4.099183509888674
+        ],
+        "run_0016": [
+          -4.117381068540828
+        ],
+        "run_0017": [
+          -4.112149
+        ],
+        "run_0019": [
+          -4.110255257860752
+        ],
+        "run_0022": [
+          -4.112547247700138
+        ],
+        "run_0023": [
+          -4.110255
+        ],
+        "run_0024": [
+          -4.108294208853456
+        ],
+        "run_0025": [
+          -4.110255257860752
+        ],
+        "run_0026": [
+          -4.290365659337407
+        ],
+        "run_0027": [
+          -4.112547247700134
+        ],
+        "run_0028": [
+          -4.112149
+        ],
+        "run_0029": [
+          -4.112547247700121
+        ],
+        "run_0030": [
+          -4.104694368834225
+        ]
+      },
+      "standardized_effects": [],
+      "mean_standardized_effect": null,
+      "std_standardized_effect": null,
+      "median_standardized_effect": null
+    },
+    "avg_daily_kwh|day 1": {
+      "display_name": "Secondary: average daily energy use, first day after first letter (Aug 22, 2018)",
+      "count": 5,
+      "runs": 5,
+      "duplicates_dropped": 0,
+      "classification": "exploratory",
+      "mean_estimate": -4.150254135916887,
+      "std_estimate": 0.004770362673547309,
+      "median_estimate": -4.154149120729623,
+      "raw_estimates": [
+        -4.144411658697771,
+        -4.154149120729623,
+        -4.154149120729623,
+        -4.144411658697792,
+        -4.154149120729623
+      ],
+      "outcome_metadata": {
+        "source_column": "avg_daily_kwh",
+        "transformation": "day 1",
+        "classification": "exploratory",
+        "raw_outcome_names": [
+          "Secondary: average daily energy use, first day after first letter (Aug 22, 2018)",
+          "average_daily_energy_kwh__day_1",
+          "average_daily_energy_use_first_day",
+          "average daily energy use (kWh/day), first_day",
+          "avg_daily_energy_kwh_first_day"
+        ]
+      },
+      "run_contributions": {
+        "run_0001": [
+          -4.144411658697771
+        ],
+        "run_0002": [
+          -4.154149120729623
+        ],
+        "run_0007": [
+          -4.154149120729623
+        ],
+        "run_0012": [
+          -4.144411658697792
+        ],
+        "run_0025": [
+          -4.154149120729623
+        ]
+      },
+      "standardized_effects": [],
+      "mean_standardized_effect": null,
+      "std_standardized_effect": null,
+      "median_standardized_effect": null
+    },
+    "avg_daily_kwh|week 2": {
+      "display_name": "Secondary: average daily energy use, week 2 (Aug 29-Sep 04, 2018)",
+      "count": 13,
+      "runs": 13,
+      "duplicates_dropped": 0,
+      "classification": "exploratory",
+      "mean_estimate": -4.075559947165706,
+      "std_estimate": 0.005107560729138063,
+      "median_estimate": -4.073363021460002,
+      "raw_estimates": [
+        -4.084067052557467,
+        -4.069288241584175,
+        -4.073363021460002,
+        -4.073363021459999,
+        -4.073363,
+        -4.080902,
+        -4.069288,
+        -4.080902,
+        -4.084067052557485,
+        -4.073363,
+        -4.075512340975449,
+        -4.075512340975436,
+        -4.06928824158416
+      ],
+      "outcome_metadata": {
+        "source_column": "avg_daily_kwh",
+        "transformation": "week 2",
+        "classification": "exploratory",
+        "raw_outcome_names": [
+          "Secondary: average daily energy use, week 2 (Aug 29-Sep 04, 2018)",
+          "average_daily_energy_use_kwh",
+          "average daily energy use (kWh/day), study week 2",
+          "avg_daily_kwh_week_2",
+          "average daily energy use (week2)",
+          "average_daily_energy_use_week2",
+          "average daily energy use (kWh/day) during the week-2 sub-period (Aug 29 - Sep 4, 2018)",
+          "avg_daily_energy_kwh_week_2",
+          "week_2_average_daily_energy_kwh",
+          "Average daily energy use (kWh/day), week2 (2018-08-29 to 2018-09-05)",
+          "Average daily energy use (kWh/day), week 2 (2018-08-29 to 2018-09-04)",
+          "average_daily_energy_use_week_02"
+        ]
+      },
+      "run_contributions": {
+        "run_0001": [
+          -4.084067052557467
+        ],
+        "run_0003": [
+          -4.069288241584175
+        ],
+        "run_0005": [
+          -4.073363021460002
+        ],
+        "run_0006": [
+          -4.073363021459999
+        ],
+        "run_0009": [
+          -4.073363
+        ],
+        "run_0010": [
+          -4.080902
+        ],
+        "run_0011": [
+          -4.069288
+        ],
+        "run_0014": [
+          -4.080902
+        ],
+        "run_0016": [
+          -4.084067052557485
+        ],
+        "run_0023": [
+          -4.073363
+        ],
+        "run_0027": [
+          -4.075512340975449
+        ],
+        "run_0029": [
+          -4.075512340975436
+        ],
+        "run_0030": [
+          -4.06928824158416
+        ]
+      },
+      "standardized_effects": [],
+      "mean_standardized_effect": null,
+      "std_standardized_effect": null,
+      "median_standardized_effect": null
+    },
+    "avg_daily_kwh|week 3": {
+      "display_name": "Secondary: average daily energy use, week 3 (Sep 05-Sep 11, 2018)",
+      "count": 11,
+      "runs": 11,
+      "duplicates_dropped": 0,
+      "classification": "exploratory",
+      "mean_estimate": -4.161418826199678,
+      "std_estimate": 0.004311617452809486,
+      "median_estimate": -4.161258973852744,
+      "raw_estimates": [
+        -4.167551627644801,
+        -4.154708746497972,
+        -4.161258973852744,
+        -4.161258973852742,
+        -4.158726,
+        -4.158726,
+        -4.1675516276448175,
+        -4.161259,
+        -4.164928696102721,
+        -4.1649286961027085,
+        -4.154708746497956
+      ],
+      "outcome_metadata": {
+        "source_column": "avg_daily_kwh",
+        "transformation": "week 3",
+        "classification": "exploratory",
+        "raw_outcome_names": [
+          "Secondary: average daily energy use, week 3 (Sep 05-Sep 11, 2018)",
+          "average_daily_energy_use_kwh",
+          "average daily energy use (kWh/day), study week 3",
+          "avg_daily_kwh_week_3",
+          "average_daily_energy_use_week3",
+          "avg_daily_energy_kwh_week_3",
+          "week_3_average_daily_energy_kwh",
+          "Average daily energy use (kWh/day), week3 (2018-09-05 to 2018-09-12)",
+          "Average daily energy use (kWh/day), week 3 (2018-09-05 to 2018-09-11)",
+          "average_daily_energy_use_week_03"
+        ]
+      },
+      "run_contributions": {
+        "run_0001": [
+          -4.167551627644801
+        ],
+        "run_0003": [
+          -4.154708746497972
+        ],
+        "run_0005": [
+          -4.161258973852744
+        ],
+        "run_0006": [
+          -4.161258973852742
+        ],
+        "run_0010": [
+          -4.158726
+        ],
+        "run_0014": [
+          -4.158726
+        ],
+        "run_0016": [
+          -4.1675516276448175
+        ],
+        "run_0023": [
+          -4.161259
+        ],
+        "run_0027": [
+          -4.164928696102721
+        ],
+        "run_0029": [
+          -4.1649286961027085
+        ],
+        "run_0030": [
+          -4.154708746497956
+        ]
+      },
+      "standardized_effects": [],
+      "mean_standardized_effect": null,
+      "std_standardized_effect": null,
+      "median_standardized_effect": null
+    },
+    "avg_daily_kwh|week 4": {
+      "display_name": "Secondary: average daily energy use, week 4 (Sep 12-Sep 18, 2018)",
+      "count": 11,
+      "runs": 11,
+      "duplicates_dropped": 0,
+      "classification": "exploratory",
+      "mean_estimate": -4.106863849588544,
+      "std_estimate": 0.005893268960709649,
+      "median_estimate": -4.10444212604367,
+      "raw_estimates": [
+        -4.118755791412559,
+        -4.101438177262594,
+        -4.104442126043672,
+        -4.10444212604367,
+        -4.10353,
+        -4.10353,
+        -4.118755791412571,
+        -4.104442,
+        -4.107364078018177,
+        -4.107364078018163,
+        -4.1014381772625805
+      ],
+      "outcome_metadata": {
+        "source_column": "avg_daily_kwh",
+        "transformation": "week 4",
+        "classification": "exploratory",
+        "raw_outcome_names": [
+          "Secondary: average daily energy use, week 4 (Sep 12-Sep 18, 2018)",
+          "average_daily_energy_use_kwh",
+          "average daily energy use (kWh/day), study week 4",
+          "avg_daily_kwh_week_4",
+          "average_daily_energy_use_week4",
+          "avg_daily_energy_kwh_week_4",
+          "week_4_average_daily_energy_kwh",
+          "Average daily energy use (kWh/day), week4 (2018-09-12 to 2018-09-19)",
+          "Average daily energy use (kWh/day), week 4 (2018-09-12 to 2018-09-18)",
+          "average_daily_energy_use_week_04"
+        ]
+      },
+      "run_contributions": {
+        "run_0001": [
+          -4.118755791412559
+        ],
+        "run_0003": [
+          -4.101438177262594
+        ],
+        "run_0005": [
+          -4.104442126043672
+        ],
+        "run_0006": [
+          -4.10444212604367
+        ],
+        "run_0010": [
+          -4.10353
+        ],
+        "run_0014": [
+          -4.10353
+        ],
+        "run_0016": [
+          -4.118755791412571
+        ],
+        "run_0023": [
+          -4.104442
+        ],
+        "run_0027": [
+          -4.107364078018177
+        ],
+        "run_0029": [
+          -4.107364078018163
+        ],
+        "run_0030": [
+          -4.1014381772625805
+        ]
+      },
+      "standardized_effects": [],
+      "mean_standardized_effect": null,
+      "std_standardized_effect": null,
+      "median_standardized_effect": null
+    },
+    "avg_daily_kwh|week 5": {
+      "display_name": "Secondary: average daily energy use, week 5 (Sep 19-Sep 25, 2018)",
+      "count": 11,
+      "runs": 11,
+      "duplicates_dropped": 0,
+      "classification": "exploratory",
+      "mean_estimate": -4.09367548798949,
+      "std_estimate": 0.0062217416623612356,
+      "median_estimate": -4.095039013732376,
+      "raw_estimates": [
+        -4.1032880799294436,
+        -4.089461657265885,
+        -4.095039013732383,
+        -4.095039013732376,
+        -4.083943,
+        -4.083943,
+        -4.103288079929458,
+        -4.095039,
+        -4.0959639330144935,
+        -4.095963933014481,
+        -4.08946165726587
+      ],
+      "outcome_metadata": {
+        "source_column": "avg_daily_kwh",
+        "transformation": "week 5",
+        "classification": "exploratory",
+        "raw_outcome_names": [
+          "Secondary: average daily energy use, week 5 (Sep 19-Sep 25, 2018)",
+          "average_daily_energy_use_kwh",
+          "average daily energy use (kWh/day), study week 5",
+          "avg_daily_kwh_week_5",
+          "average_daily_energy_use_week5",
+          "avg_daily_energy_kwh_week_5",
+          "week_5_average_daily_energy_kwh",
+          "Average daily energy use (kWh/day), week5 (2018-09-19 to 2018-09-26)",
+          "Average daily energy use (kWh/day), week 5 (2018-09-19 to 2018-09-25)",
+          "average_daily_energy_use_week_05"
+        ]
+      },
+      "run_contributions": {
+        "run_0001": [
+          -4.1032880799294436
+        ],
+        "run_0003": [
+          -4.089461657265885
+        ],
+        "run_0005": [
+          -4.095039013732383
+        ],
+        "run_0006": [
+          -4.095039013732376
+        ],
+        "run_0010": [
+          -4.083943
+        ],
+        "run_0014": [
+          -4.083943
+        ],
+        "run_0016": [
+          -4.103288079929458
+        ],
+        "run_0023": [
+          -4.095039
+        ],
+        "run_0027": [
+          -4.0959639330144935
+        ],
+        "run_0029": [
+          -4.095963933014481
+        ],
+        "run_0030": [
+          -4.08946165726587
+        ]
+      },
+      "standardized_effects": [],
+      "mean_standardized_effect": null,
+      "std_standardized_effect": null,
+      "median_standardized_effect": null
+    },
+    "avg_daily_kwh|week 6": {
+      "display_name": "Secondary: average daily energy use, week 6 (Sep 26-Oct 02, 2018)",
+      "count": 11,
+      "runs": 11,
+      "duplicates_dropped": 0,
+      "classification": "exploratory",
+      "mean_estimate": -4.044842446786418,
+      "std_estimate": 0.0036497489814812287,
+      "median_estimate": -4.045568222101762,
+      "raw_estimates": [
+        -4.0496826561959764,
+        -4.04036777829617,
+        -4.045568222101762,
+        -4.045568222101762,
+        -4.040376,
+        -4.040376,
+        -4.049682656195992,
+        -4.045568,
+        -4.0478548007313915,
+        -4.047854800731379,
+        -4.040367778296156
+      ],
+      "outcome_metadata": {
+        "source_column": "avg_daily_kwh",
+        "transformation": "week 6",
+        "classification": "exploratory",
+        "raw_outcome_names": [
+          "Secondary: average daily energy use, week 6 (Sep 26-Oct 02, 2018)",
+          "average_daily_energy_use_kwh",
+          "average daily energy use (kWh/day), study week 6",
+          "avg_daily_kwh_week_6",
+          "average_daily_energy_use_week6",
+          "avg_daily_energy_kwh_week_6",
+          "week_6_average_daily_energy_kwh",
+          "Average daily energy use (kWh/day), week6 (2018-09-26 to 2018-10-03)",
+          "Average daily energy use (kWh/day), week 6 (2018-09-26 to 2018-10-02)",
+          "average_daily_energy_use_week_06"
+        ]
+      },
+      "run_contributions": {
+        "run_0001": [
+          -4.0496826561959764
+        ],
+        "run_0003": [
+          -4.04036777829617
+        ],
+        "run_0005": [
+          -4.045568222101762
+        ],
+        "run_0006": [
+          -4.045568222101762
+        ],
+        "run_0010": [
+          -4.040376
+        ],
+        "run_0014": [
+          -4.040376
+        ],
+        "run_0016": [
+          -4.049682656195992
+        ],
+        "run_0023": [
+          -4.045568
+        ],
+        "run_0027": [
+          -4.0478548007313915
+        ],
+        "run_0029": [
+          -4.047854800731379
+        ],
+        "run_0030": [
+          -4.040367778296156
+        ]
+      },
+      "standardized_effects": [],
+      "mean_standardized_effect": null,
+      "std_standardized_effect": null,
+      "median_standardized_effect": null
+    },
+    "avg_daily_kwh|week 7": {
+      "display_name": "Secondary: average daily energy use, week 7 (Oct 03-Oct 09, 2018)",
+      "count": 11,
+      "runs": 11,
+      "duplicates_dropped": 0,
+      "classification": "exploratory",
+      "mean_estimate": -4.090790072092736,
+      "std_estimate": 0.0040965120397037005,
+      "median_estimate": -4.092261083103543,
+      "raw_estimates": [
+        -4.092261083103526,
+        -4.085325913510145,
+        -4.092839486704985,
+        -4.092839486704977,
+        -4.086075,
+        -4.086075,
+        -4.092261083103543,
+        -4.092839,
+        -4.096424413191407,
+        -4.0964244131913885,
+        -4.085325913510131
+      ],
+      "outcome_metadata": {
+        "source_column": "avg_daily_kwh",
+        "transformation": "week 7",
+        "classification": "exploratory",
+        "raw_outcome_names": [
+          "Secondary: average daily energy use, week 7 (Oct 03-Oct 09, 2018)",
+          "average_daily_energy_use_kwh",
+          "average daily energy use (kWh/day), study week 7",
+          "avg_daily_kwh_week_7",
+          "average_daily_energy_use_week7",
+          "avg_daily_energy_kwh_week_7",
+          "week_7_average_daily_energy_kwh",
+          "Average daily energy use (kWh/day), week7 (2018-10-03 to 2018-10-10)",
+          "Average daily energy use (kWh/day), week 7 (2018-10-03 to 2018-10-09)",
+          "average_daily_energy_use_week_07"
+        ]
+      },
+      "run_contributions": {
+        "run_0001": [
+          -4.092261083103526
+        ],
+        "run_0003": [
+          -4.085325913510145
+        ],
+        "run_0005": [
+          -4.092839486704985
+        ],
+        "run_0006": [
+          -4.092839486704977
+        ],
+        "run_0010": [
+          -4.086075
+        ],
+        "run_0014": [
+          -4.086075
+        ],
+        "run_0016": [
+          -4.092261083103543
+        ],
+        "run_0023": [
+          -4.092839
+        ],
+        "run_0027": [
+          -4.096424413191407
+        ],
+        "run_0029": [
+          -4.0964244131913885
+        ],
+        "run_0030": [
+          -4.085325913510131
+        ]
+      },
+      "standardized_effects": [],
+      "mean_standardized_effect": null,
+      "std_standardized_effect": null,
+      "median_standardized_effect": null
+    },
+    "avg_daily_kwh|week 8": {
+      "display_name": "Secondary: average daily energy use, week 8 (Oct 10-Oct 16, 2018)",
+      "count": 13,
+      "runs": 13,
+      "duplicates_dropped": 0,
+      "classification": "exploratory",
+      "mean_estimate": -4.08666302270838,
+      "std_estimate": 0.058994910329189215,
+      "median_estimate": -4.068613963653576,
+      "raw_estimates": [
+        -4.079519974625991,
+        -4.063391084874853,
+        -4.068613963653576,
+        -4.0686139636535685,
+        -4.067084,
+        -4.067084,
+        -4.079519974626006,
+        -4.290362838081027,
+        -4.068614,
+        -4.068613963653569,
+        -4.070905223582759,
+        -4.070905223582741,
+        -4.063391084874839
+      ],
+      "outcome_metadata": {
+        "source_column": "avg_daily_kwh",
+        "transformation": "week 8",
+        "classification": "exploratory",
+        "raw_outcome_names": [
+          "Secondary: average daily energy use, week 8 (Oct 10-Oct 16, 2018)",
+          "average_daily_energy_use_kwh",
+          "average daily energy use (kWh/day), study week 8",
+          "avg_daily_kwh_week_8",
+          "average_daily_energy_use_week8",
+          "avg_daily_energy_kwh_week_8",
+          "week_8_average_daily_energy_kwh",
+          "week8_energy",
+          "Average daily energy use (kWh/day), week8 (2018-10-10 to 2018-10-17)",
+          "avg_daily_energy_kwh_last_week_of_eight",
+          "Average daily energy use (kWh/day), week 8 (2018-10-10 to 2018-10-16)",
+          "average_daily_energy_use_week_08"
+        ]
+      },
+      "run_contributions": {
+        "run_0001": [
+          -4.079519974625991
+        ],
+        "run_0003": [
+          -4.063391084874853
+        ],
+        "run_0005": [
+          -4.068613963653576
+        ],
+        "run_0006": [
+          -4.0686139636535685
+        ],
+        "run_0010": [
+          -4.067084
+        ],
+        "run_0014": [
+          -4.067084
+        ],
+        "run_0016": [
+          -4.079519974626006
+        ],
+        "run_0018": [
+          -4.290362838081027
+        ],
+        "run_0023": [
+          -4.068614
+        ],
+        "run_0025": [
+          -4.068613963653569
+        ],
+        "run_0027": [
+          -4.070905223582759
+        ],
+        "run_0029": [
+          -4.070905223582741
+        ],
+        "run_0030": [
+          -4.063391084874839
+        ]
+      },
+      "standardized_effects": [],
+      "mean_standardized_effect": null,
+      "std_standardized_effect": null,
+      "median_standardized_effect": null
+    },
+    "avg_daily_kwh|weeks 2 to 8": {
+      "display_name": "average_daily_energy_kwh__weeks_2_8",
+      "count": 4,
+      "runs": 4,
+      "duplicates_dropped": 0,
+      "classification": "exploratory",
+      "mean_estimate": -4.090234765343457,
+      "std_estimate": 0.002300605343702158,
+      "median_estimate": -4.091563020457942,
+      "raw_estimates": [
+        -4.091563020457942,
+        -4.091563020457942,
+        -4.08625,
+        -4.091563020457942
+      ],
+      "outcome_metadata": {
+        "source_column": "avg_daily_kwh",
+        "transformation": "weeks 2 to 8",
+        "classification": "exploratory",
+        "raw_outcome_names": [
+          "average_daily_energy_kwh__weeks_2_8",
+          "average_daily_energy_use_weeks_2_to_8",
+          "average daily energy use (kWh/day) during the weeks 2-8 (Aug 29 - Oct 16, 2018)",
+          "weeks_2_8_energy"
+        ]
+      },
+      "run_contributions": {
+        "run_0002": [
+          -4.091563020457942
+        ],
+        "run_0007": [
+          -4.091563020457942
+        ],
+        "run_0011": [
+          -4.08625
+        ],
+        "run_0019": [
+          -4.091563020457942
+        ]
+      },
+      "standardized_effects": [],
+      "mean_standardized_effect": null,
+      "std_standardized_effect": null,
+      "median_standardized_effect": null
+    },
+    "avg_daily_kwh|weeks 1 to 4": {
+      "display_name": "weeks_1_4_daily",
+      "count": 1,
+      "runs": 1,
+      "duplicates_dropped": 0,
+      "classification": "exploratory",
+      "mean_estimate": -4.147488368102773,
+      "std_estimate": 0.0,
+      "median_estimate": -4.147488368102773,
+      "raw_estimates": [
+        -4.147488368102773
+      ],
+      "outcome_metadata": {
+        "source_column": "avg_daily_kwh",
+        "transformation": "weeks 1 to 4",
+        "classification": "exploratory",
+        "raw_outcome_names": [
+          "weeks_1_4_daily"
+        ]
+      },
+      "run_contributions": {
+        "run_0008": [
+          -4.147488368102773
+        ]
+      },
+      "standardized_effects": [],
+      "mean_standardized_effect": null,
+      "std_standardized_effect": null,
+      "median_standardized_effect": null
+    },
+    "avg_daily_kwh|weeks 5 to 8": {
+      "display_name": "weeks_5_8_daily",
+      "count": 2,
+      "runs": 2,
+      "duplicates_dropped": 0,
+      "classification": "exploratory",
+      "mean_estimate": -4.079510892847383,
+      "std_estimate": 0.0016985604412576016,
+      "median_estimate": -4.079510892847383,
+      "raw_estimates": [
+        -4.077812332406125,
+        -4.08120945328864
+      ],
+      "outcome_metadata": {
+        "source_column": "avg_daily_kwh",
+        "transformation": "weeks 5 to 8",
+        "classification": "exploratory",
+        "raw_outcome_names": [
+          "weeks_5_8_daily",
+          "average daily energy use (kWh/day), late_4wk"
+        ]
+      },
+      "run_contributions": {
+        "run_0008": [
+          -4.077812332406125
+        ],
+        "run_0012": [
+          -4.08120945328864
+        ]
+      },
+      "standardized_effects": [],
+      "mean_standardized_effect": null,
+      "std_standardized_effect": null,
+      "median_standardized_effect": null
+    },
+    "total_kwh|1 week": {
+      "display_name": "cumulative_kwh",
+      "count": 1,
+      "runs": 1,
+      "duplicates_dropped": 0,
+      "classification": "plan",
+      "mean_estimate": -4.244084,
+      "std_estimate": 0.0,
+      "median_estimate": -4.244084,
+      "raw_estimates": [
+        -4.244084
+      ],
+      "outcome_metadata": {
+        "source_column": "total_kwh",
+        "transformation": "1 week",
+        "classification": "plan",
+        "raw_outcome_names": [
+          "cumulative_kwh"
+        ]
+      },
+      "run_contributions": {
+        "run_0020": [
+          -4.244084
+        ]
+      },
+      "standardized_effects": [
+        -0.2777
+      ],
+      "mean_standardized_effect": -0.2777,
+      "std_standardized_effect": 0.0,
+      "median_standardized_effect": -0.2777
+    },
+    "total_kwh|8 week": {
+      "display_name": "cumulative_kwh",
+      "count": 1,
+      "runs": 1,
+      "duplicates_dropped": 1,
+      "classification": "plan",
+      "mean_estimate": -4.112149,
+      "std_estimate": 0.0,
+      "median_estimate": -4.112149,
+      "raw_estimates": [
+        -4.112149
+      ],
+      "outcome_metadata": {
+        "source_column": "total_kwh",
+        "transformation": "8 week",
+        "classification": "plan",
+        "raw_outcome_names": [
+          "cumulative_kwh"
+        ]
+      },
+      "run_contributions": {
+        "run_0020": [
+          -4.112149
+        ]
+      },
+      "standardized_effects": [
+        -0.2777
+      ],
+      "mean_standardized_effect": -0.2777,
+      "std_standardized_effect": 0.0,
+      "median_standardized_effect": -0.2777
+    },
+    "total_kwh|week 4": {
+      "display_name": "cumulative_kwh",
+      "count": 1,
+      "runs": 1,
+      "duplicates_dropped": 0,
+      "classification": "exploratory",
+      "mean_estimate": -4.106968,
+      "std_estimate": 0.0,
+      "median_estimate": -4.106968,
+      "raw_estimates": [
+        -4.106968
+      ],
+      "outcome_metadata": {
+        "source_column": "total_kwh",
+        "transformation": "week 4",
+        "classification": "exploratory",
+        "raw_outcome_names": [
+          "cumulative_kwh"
+        ]
+      },
+      "run_contributions": {
+        "run_0020": [
+          -4.106968
+        ]
+      },
+      "standardized_effects": [
+        -0.2777
+      ],
+      "mean_standardized_effect": -0.2777,
+      "std_standardized_effect": 0.0,
+      "median_standardized_effect": -0.2777
+    }
+  },
+  "total_llm_usage": {
+    "prompt_tokens": 1048291,
+    "completion_tokens": 313115,
+    "total_tokens": 1869457,
+    "estimated_cost": 0.572691,
+    "currency": "USD"
+  },
+  "outcome_mapping": {
+    "canonical_groups": 16,
+    "plan_groups": 4,
+    "exploratory_groups": 12,
+    "results_deduplicated": 10,
+    "resolved_from_registry": 161,
+    "newly_normalized": 0,
+    "unmapped": 0,
+    "unmapped_labels": []
+  },
+  "decision_audit_summary": {
+    "total_decisions": 66,
+    "decision_points": [
+      {
+        "decision_point": "Agent choice",
+        "unique_choices": 66,
+        "choice_counts": {
+          "ITT effect of assignment to the energy-feedback letter group on average daily energy use (kWh/day). OLS with HC2 heteroskedasticity-robust SE; covariate baseline_energy_use = mean daily energy over Aug 1-14, 2018 (day-level, missing days imputed by same-bedrooms/same-development mean); fixed effects = development x bedroom-block interaction (the plan's randomization block). baseline_imputed_indicator included only if non-constant (here: yes). Invalid sensor readings (is_valid==0) excluded; endpoints use nearest valid readings; units with <75% outcome coverage excluded (none were). Two-tailed test; 95% CI. No multiple-comparison adjustment (plan).": 1,
+          "Endpoint/extrapolation method to build aggregate period energy from cumulative 15-min readings (t0*=first valid reading >= period start; t1*=latest valid reading <= period end; Y = Y* x T/T*). Invalid readings (is_valid==0) treated as missing and excluded. 75%-completeness sample rule applied on T*/T. Baseline covariate (baseline_energy_use) = average daily kWh (Aug 1-14) computed with the same endpoint method. Block fixed effects = development x bedroom group (randomisation strata). baseline_imputed_indicator is constant in this dataset and therefore dropped from the fitted model. HC2 robust SE. Two-tailed tests; no multiplicity adjustment (first week nested in eight weeks; two planned tests). Reported p-values come from the t distribution; extremely small p-values underflow to 0.0 and should be read as p < 1e-300.": 1,
+          "Primary RQ1. Baseline covariate = Aug 1-14 average daily use. Units excluded for <75% observed outcome window: 0. Singleton block cells dropped: 1 observation(s). Missing-baseline indicator = variables flagged in baseline endpoint extrapolation (3 unit(s) = 1).": 1,
+          "Primary RQ2. Baseline covariate = Aug 1-14 average daily use. Units excluded for <75% observed outcome window: 0. Singleton block cells dropped: 1 observation(s). Missing-baseline indicator = variables flagged in baseline endpoint extrapolation (3 unit(s) = 1).": 1,
+          "Secondary by-week estimand. Units excluded for <75% observed outcome window: 0. Singleton block cells dropped: 1 observation(s). Missing-baseline indicator = variables flagged in baseline endpoint extrapolation (3 unit(s) = 1).": 1,
+          "Endpoint-difference energy use: Y*=cum(t1*)-cum(t0*) using the first valid reading at/after the period start and the last valid reading at/before the period end, extrapolated as Y=Y* x (T/T*); invalid (is_valid==0) readings excluded. Outcome = Y / days in period (one-week=7, eight-week=56). Baseline = mean of 14 daily values (Aug 1-14); a baseline day is missing when either 00:00 boundary reading is invalid, and is imputed with the same-(development x bedroom_block) mean (fallback: development mean, then overall day mean); baseline_imputed_indicator=1 if any of the 14 days was imputed. Fixed effects = development x bedroom-size-group interaction (the randomization block); baseline_imputed_indicator is included as a model covariate rather than as a third blocking factor because it is nested in the randomization block (avoids rank deficiency). HC2 heteroskedasticity-robust SEs (plan-explicit). 95% two-sided CIs. No units failed the T*>=0.75T coverage rule, so the analytic sample equals all 196 units for both outcomes. No multiple-comparison adjustment (plan).": 1,
+          "Excluded unit-periods with endpoint coverage T*/T < 0.75 (none were excluded here). Invalid sensor readings (is_valid==0) treated as missing. Block FE = development x bedroom-size-group; the missing-baseline indicator was identically zero (no missing baseline day) and is absorbed by the intercept. See work/DECISIONS.md.": 1,
+          "Excluded is_valid==0 (sensor-malfunction) readings, treated as missing; endpoints = nearest valid reading at/after period start and at/before the day-after-last-day boundary; avg daily = (kWh(t1*)-kWh(t0*))/(t1*-t0*); 75% coverage rule applied (all 196 units pass). baseline_imputed_indicator constant (no unit missing a full baseline day) -> dropped as collinear. Block FE = development x bedroom_block. HC2 robust SE per plan. Secondary 'past eight weeks' outcome not estimable: data end Oct 16, 2018.": 1,
+          "Outcome derived from cumulative 15-min WEM readings via endpoint differencing (t*0 = first valid reading >= start; t*1 = last valid reading <= stop), span-scaled by T/T* per the plan's missing-endpoint rule and divided by days in the period. Invalid (is_valid==0) readings excluded before endpoint selection; analytic sample restricted to units with coverage T*/T >= 0.75 (all units retained). Block FE = development x bedroom block x missing-baseline indicator. No baseline imputation was required (all units had valid baseline coverage), so the missing-baseline indicator is constant and is absorbed by the block fixed effects; it is not entered separately to avoid perfect collinearity.": 1,
+          "PRIMARY (RQ1). Outcome = average daily kWh over the 7-day period (period total / 7). Period total via plan missing-endpoint rule: Y = (c(t1*) - c(t0*)) * (T / T*) with t0*=first valid reading >= Aug 22 00:00 and t1*=last valid reading < Aug 29 00:00; invalid sensor readings (is_valid==0) dropped. No unit has <75% period coverage, so all 196 units are retained. Covariates: baseline_energy_use + missing-baseline indicator; block FE = development x bedroom_block x missing-baseline (HC2).": 1,
+          "PRIMARY (RQ2). Outcome = average daily kWh over the 56-day period (period total / 56); identical model, covariates, block FE and HC2 SE as RQ1. All 196 units retained (>=75% period coverage).": 1,
+          "SECONDARY (exploratory; plan 'by week' short-period analysis). Average daily kWh over the first 28 days. Same model/SE as primary.": 1,
+          "SECONDARY (exploratory; plan 'by week' attenuation analysis). Average daily kWh over the final 28 days. Same model/SE as primary.": 1,
+          "ITT effect of letter assignment on average daily energy use (kWh/day). Energy computed from cumulative 15-min WEM odometer readings using the plan's endpoint/extrapolation procedure; HC2 robust SE; baseline energy and missing-baseline indicator included as covariates; block FE = development x bedroom-size group. See work/DECISIONS.md.": 1,
+          "OLS on unit-level average daily energy use (kWh/day). HC2 heteroskedasticity-robust SEs. Covariates: baseline average daily energy use and an indicator for imputed/missing baseline energy. Fixed effects: block = development x bedroom group x missing-baseline indicator (plan's block definition); the missing-baseline indicator is collinear with the block FE and is absorbed by it. Energy computed by endpoint differencing of cumulative_kwh with extrapolation for missing endpoints; readings with is_valid==0 treated as missing. No units were dropped by the 75%-coverage rule. Treatment has both levels (90 treated / 106 control). Two-tailed test.": 1,
+          "Derived outcome from endpoint cumulative-kWh differences with full-period scaling Y = Y* x (T/T*); invalid sensor readings treated as missing; units included only if T*/T >= 0.75. Baseline-missing indicator entered as a covariate (Z) rather than duplicated inside the block fixed effect, which would make the design rank-deficient. HC2 robust SEs per plan. significant at the 1% level (p < 0.01); no multiple-comparison adjustment (plan).": 1,
+          "Primary (RQ1). ITT effect of the first feedback letter on average daily energy use during the one-week outcome period (Aug 22-28, 2018). OLS with block fixed effects (development x bedroom group) and HC2 robust SE; baseline daily energy use (Aug 1-14, day-level, imputed per plan) and an imputed-baseline indicator as covariates. Invalid (is_valid==0) readings treated as missing; endpoints selected as first valid reading >= period start and last valid reading <= period stop, with T/T* rescaling for shortfall. Units with <75% of the period observed are excluded. Non-personalized-letter exclusions could not be applied (no letter-type field).": 1,
+          "Primary (RQ2). ITT effect of four feedback letters on average daily energy use during the eight-week outcome period (Aug 22-Oct 16, 2018). OLS with block fixed effects (development x bedroom group) and HC2 robust SE; baseline daily energy use (Aug 1-14, day-level, imputed per plan) and an imputed-baseline indicator as covariates. Invalid (is_valid==0) readings treated as missing; endpoints selected as first valid reading >= period start and last valid reading <= period stop, with T/T* rescaling for shortfall. Units with <75% of the period observed are excluded. Non-personalized-letter exclusions could not be applied (no letter-type field).": 1,
+          "Secondary (shorter period). ITT effect on energy use on the first full day after expected receipt (Aug 22). OLS with block fixed effects (development x bedroom group) and HC2 robust SE; baseline daily energy use (Aug 1-14, day-level, imputed per plan) and an imputed-baseline indicator as covariates. Invalid (is_valid==0) readings treated as missing; endpoints selected as first valid reading >= period start and last valid reading <= period stop, with T/T* rescaling for shortfall. Units with <75% of the period observed are excluded. Non-personalized-letter exclusions could not be applied (no letter-type field).": 1,
+          "Secondary / attenuation. ITT effect on average daily energy use during weeks 5-8 of the letters period (Sep 19-Oct 16, 2018). OLS with block fixed effects (development x bedroom group) and HC2 robust SE; baseline daily energy use (Aug 1-14, day-level, imputed per plan) and an imputed-baseline indicator as covariates. Invalid (is_valid==0) readings treated as missing; endpoints selected as first valid reading >= period start and last valid reading <= period stop, with T/T* rescaling for shortfall. Units with <75% of the period observed are excluded. Non-personalized-letter exclusions could not be applied (no letter-type field).": 1,
+          "Primary ITT effect (average daily kWh). Baseline energy is the Aug 1-14 average daily use; block FE = development x bedroom block; HC2 robust SEs per plan. Analytic sample n=196 (75% coverage rule applied; all units met it). Baseline-missing indicator had no variation and was dropped. The plan's exclusion of units mailed non-personalized letters could not be applied: the dataset contains no field identifying personalized vs non-personalized mailings. Result is interpretable as ITT.": 1,
+          "Primary ITT effect (average daily kWh). Baseline energy is the Aug 1-14 average daily use; block FE = development x bedroom block; HC2 robust SEs per plan. Analytic sample n=196 (75% coverage rule applied; all units met it). Baseline-missing indicator had no variation and was dropped. The plan's exclusion of units mailed more than two non-personalized letters could not be applied: no such field exists in the data. Result is interpretable as ITT.": 1,
+          "Outcome = average daily energy use (kWh/day) built from 15-min cumulative WEM readings: Y* = kWh(t1*)-kWh(t0*) over the observed span, extrapolated to the full period by T/T* (plan endpoint rule). Invalid readings (is_valid==0) treated as missing; t0*=first valid reading >= period start, t1*=last valid reading <= period end. Baseline covariate = baseline average daily energy use (Aug 1-14). Block FE = development x bedroom-size group x missing-baseline indicator (plan Table 2 + plan section Statistical Models); the missing-baseline indicator is carried by the block and only 3 units are flagged, so adding it again as a covariate is not identified and leaves the treatment estimate unchanged. Analytic sample keeps units with >=75% of the outcome period observed (196 units qualify). ITT coefficient on `treatment`; HC2 robust SE; two-tailed test; no multiple-comparison adjustment (plan). Plan's non-personalized-letter exclusions are not applicable: the raw data contain no letter-personalization field.": 1,
+          "Outcome = average daily energy use (kWh/day) built from 15-min cumulative WEM readings: Y* = kWh(t1*)-kWh(t0*) over the observed span, extrapolated to the full period by T/T* (plan endpoint rule). Invalid readings (is_valid==0) treated as missing; t0*=first valid reading >= period start, t1*=last valid reading <= period end. Baseline covariate = baseline average daily energy use (Aug 1-14). Block FE = development x bedroom-size group x missing-baseline indicator (plan Table 2 + plan section Statistical Models); the missing-baseline indicator is carried by the block and only 3 units are flagged, so adding it again as a covariate is not identified and leaves the treatment estimate unchanged. Analytic sample keeps units with >=75% of the outcome period observed (196 units qualify). ITT coefficient on `treatment`; HC2 robust SE; two-tailed test; no multiple-comparison adjustment (plan). Plan's non-personalized-letter exclusions are not applicable: the raw data contain no letter-personalization field. Exploratory weekly (attenuation) analysis.": 1,
+          "OLS with HC2 robust SEs per plan. Outcome derived from cumulative 15-min WEM readings via endpoint differences with T*/T rescaling; invalid readings (is_valid==0) treated as missing. Baseline is the mean of 14 daily (midnight-to-midnight) values; missing baseline days imputed with same-development/same-bedroom-block valid-unit means and flagged. Block FE = development x bedroom-size group. Units with <75% of the outcome period observed excluded.": 1,
+          "Primary research question 1. Outcome = (cum(t1*)-cum(t0*))*(7d/T*)/7 from cumulative_kwh (is_valid==0 readings excluded). Analytic sample = units with T*/T >= 0.75. Covariates: baseline_avg (implied baseline_energy_use) and baseline_missing (baseline_imputed_indicator); block FE = development x bedroom_block. HC2 SEs. Non-personalized-letter exclusion not identifiable in the raw data (no letter-type field) and therefore not applied -- see DECISIONS.md.": 1,
+          "Primary research question 2. Identical specification to the one-week model. Because the last observed reading is Oct 16 23:45, the endpoint t1* is that reading and the period total is rescaled by T/T* (56d / 55d23h45m). Analytic sample = units with T*/T >= 0.75.": 1,
+          "Secondary outcome (plan: energy use by week; attenuation over time). Each week is fitted separately with the primary model specification. Exploratory; no multiplicity adjustment.": 1,
+          "Primary confirmatory estimand (plan RQ1). 196 units met the 75% coverage rule; 1 singleton-block unit dropped, so n_analytic=195. Invalid sensor records (is_valid==0) dropped and treated as missing, per plan 'Data Exclusion'. Period energy = first valid reading at/after period start to last valid reading at/before period end, rescaled by T/T*; average daily use therefore equals observed kWh / observed days. Analytic sample restricted to units with >=75% of the outcome period observed (plan rule); all 196 units pass for both periods (min coverage 99.9%). Block FE = development x bedroom block x baseline-imputed indicator (plan); one unit was the sole member of its block (development 7, 3-bedroom) and therefore has no within-block treatment contrast and was excluded from estimation, leaving 195 units. The baseline-imputation indicator is constant zero in these data (no unit had <75% of any baseline day observed), so it is collinear with the intercept and is dropped; blocks reduce to development x bedroom block. Baseline covariate = mean of the 14 daily baseline rates (Aug 1-14). HC2 robust SEs with t-based 95% CI (df=residual df) as the plan requests HC2 and two-tailed tests. No multiple-comparison adjustment (plan). Point estimate is in kWh/day; a negative value means treated units used less energy.": 1,
+          "Primary confirmatory estimand (plan RQ2). 196 units met the 75% coverage rule; 1 singleton-block unit dropped, so n_analytic=195. Invalid sensor records (is_valid==0) dropped and treated as missing, per plan 'Data Exclusion'. Period energy = first valid reading at/after period start to last valid reading at/before period end, rescaled by T/T*; average daily use therefore equals observed kWh / observed days. Analytic sample restricted to units with >=75% of the outcome period observed (plan rule); all 196 units pass for both periods (min coverage 99.9%). Block FE = development x bedroom block x baseline-imputed indicator (plan); one unit was the sole member of its block (development 7, 3-bedroom) and therefore has no within-block treatment contrast and was excluded from estimation, leaving 195 units. The baseline-imputation indicator is constant zero in these data (no unit had <75% of any baseline day observed), so it is collinear with the intercept and is dropped; blocks reduce to development x bedroom block. Baseline covariate = mean of the 14 daily baseline rates (Aug 1-14). HC2 robust SEs with t-based 95% CI (df=residual df) as the plan requests HC2 and two-tailed tests. No multiple-comparison adjustment (plan). Point estimate is in kWh/day; a negative value means treated units used less energy.": 1,
+          "Plan-specified sensitivity ('the analytic sample will be adjusted such that the sample includes the same units for both primary research questions'). In these data every unit passes both coverage rules, so the common sample equals the primary sample (n_analytic=195) and the estimate is unchanged. Invalid sensor records (is_valid==0) dropped and treated as missing, per plan 'Data Exclusion'. Period energy = first valid reading at/after period start to last valid reading at/before period end, rescaled by T/T*; average daily use therefore equals observed kWh / observed days. Analytic sample restricted to units with >=75% of the outcome period observed (plan rule); all 196 units pass for both periods (min coverage 99.9%). Block FE = development x bedroom block x baseline-imputed indicator (plan); one unit was the sole member of its block (development 7, 3-bedroom) and therefore has no within-block treatment contrast and was excluded from estimation, leaving 195 units. The baseline-imputation indicator is constant zero in these data (no unit had <75% of any baseline day observed), so it is collinear with the intercept and is dropped; blocks reduce to development x bedroom block. Baseline covariate = mean of the 14 daily baseline rates (Aug 1-14). HC2 robust SEs with t-based 95% CI (df=residual df) as the plan requests HC2 and two-tailed tests. No multiple-comparison adjustment (plan). ": 1,
+          "Confirmatory primary analysis. Outcome = average daily energy use (kWh/day) from cumulative WEM readings; only is_valid==1 readings used. Baseline covariate (avg daily kWh during Aug 1-14) included. The imputed-baseline indicator was constant (every unit retained valid data on every baseline day) and was therefore dropped. Block fixed effects enter as C(development)*C(bedroom_block); the missing-baseline factor is absorbed by the constant indicator. HC2 heteroskedasticity-robust SEs; two-tailed tests. Energy is rescaled to the full period using each unit's observed rate to handle sporadic invalid intervals. n_analytic = units with >=75% valid one-week data.": 1,
+          "Confirmatory primary analysis. Outcome = average daily energy use (kWh/day) from cumulative WEM readings; only is_valid==1 readings used. Baseline covariate (avg daily kWh during Aug 1-14) included. The imputed-baseline indicator was constant (every unit retained valid data on every baseline day) and was therefore dropped. Block fixed effects enter as C(development)*C(bedroom_block); the missing-baseline factor is absorbed by the constant indicator. HC2 heteroskedasticity-robust SEs; two-tailed tests. Energy is rescaled to the full period using each unit's observed rate to handle sporadic invalid intervals. n_analytic = units with >=75% valid eight-week data.": 1,
+          "Primary RQ1. Outcome = average daily kWh over Aug 22-28 (7 days). Baseline energy use (Aug 1-14 avg daily kWh) and missing-baseline indicator as covariates; block fixed effects = development x bedroom-block. HC2 heteroskedasticity-robust SEs per plan. Invalid (stuck-meter) readings dropped; missing endpoints handled by the plan's t0*/t1* nearest-valid rule with T/T* rescaling. No unit failed the 75% completeness rule, so n=196. Treatment is a single random-assignment indicator; no non-personalized-letter indicator exists in the data, so all units retained.": 1,
+          "Primary RQ2. Outcome = average daily kWh over Aug 22 - Oct 16 (56 days). Same model, covariates and HC2 SEs as RQ1; baseline covariate Aug 1-14. Eight-week period covers all four mailings. Analytic sample identical to RQ1 (all units pass 75% rule). No multiple-comparison adjustment (plan: last week embedded in 8-week window; two planned tests).": 1,
+          "Exploratory only (not one of the two planned primary tests). Weeks 2-8 (Aug 29 - Oct 16, 49 days) excludes the first-week window of RQ1 to gauge attenuation of the letter effect after the first feedback week. Same model specification and HC2 SEs.": 1,
+          "Energy derived from cumulative 15-min WEM readings: Y* = kwh(t1*)-kwh(t0*) with t0* = first valid reading at/after period start, t1* = last valid reading strictly before period stop, rescaled Y = Y*(T/T*) and divided by period days (plan Table 1 / transformations). Readings flagged is_valid==0 (stuck duplicated odometer values) treated as missing and excluded before endpoint selection. No unit failed the 75% period-coverage rule (T* >= 0.75*T) in any primary period, so no unit was dropped for coverage; treatment retains both arms. Baseline covariate = mean of the 14 daily baseline averages (Aug 1-14); day-level imputation (same size/same building, else development) was coded but never triggered because every unit had valid baseline data on all 14 days, so baseline_imputed_indicator is constant 0 and was dropped from the design matrix (it is collinear with the intercept; its inclusion would make the design singular). Block FE = development x bedroom-size block (plan Table 2); units in single-unit blocks were retained (blocks of size 1 are absorbed but contribute no contrast). HC2 heteroskedasticity-robust SEs and two-tailed tests as the plan explicitly requires (the advisory spec's 'nonrobust' vcov was overridden by the plan's explicit HC2 requirement). Estimate is the ITT effect in kWh/day; negative = energy savings. Primary research question 1.": 1,
+          "Energy derived from cumulative 15-min WEM readings: Y* = kwh(t1*)-kwh(t0*) with t0* = first valid reading at/after period start, t1* = last valid reading strictly before period stop, rescaled Y = Y*(T/T*) and divided by period days (plan Table 1 / transformations). Readings flagged is_valid==0 (stuck duplicated odometer values) treated as missing and excluded before endpoint selection. No unit failed the 75% period-coverage rule (T* >= 0.75*T) in any primary period, so no unit was dropped for coverage; treatment retains both arms. Baseline covariate = mean of the 14 daily baseline averages (Aug 1-14); day-level imputation (same size/same building, else development) was coded but never triggered because every unit had valid baseline data on all 14 days, so baseline_imputed_indicator is constant 0 and was dropped from the design matrix (it is collinear with the intercept; its inclusion would make the design singular). Block FE = development x bedroom-size block (plan Table 2); units in single-unit blocks were retained (blocks of size 1 are absorbed but contribute no contrast). HC2 heteroskedasticity-robust SEs and two-tailed tests as the plan explicitly requires (the advisory spec's 'nonrobust' vcov was overridden by the plan's explicit HC2 requirement). Estimate is the ITT effect in kWh/day; negative = energy savings. Primary research question 2; one week of data is nested in the eight-week period, so no multiple-comparison adjustment is applied (plan, 'Inference Criteria').": 1,
+          "Energy derived from cumulative 15-min WEM readings: Y* = kwh(t1*)-kwh(t0*) with t0* = first valid reading at/after period start, t1* = last valid reading strictly before period stop, rescaled Y = Y*(T/T*) and divided by period days (plan Table 1 / transformations). Readings flagged is_valid==0 (stuck duplicated odometer values) treated as missing and excluded before endpoint selection. No unit failed the 75% period-coverage rule (T* >= 0.75*T) in any primary period, so no unit was dropped for coverage; treatment retains both arms. Baseline covariate = mean of the 14 daily baseline averages (Aug 1-14); day-level imputation (same size/same building, else development) was coded but never triggered because every unit had valid baseline data on all 14 days, so baseline_imputed_indicator is constant 0 and was dropped from the design matrix (it is collinear with the intercept; its inclusion would make the design singular). Block FE = development x bedroom-size block (plan Table 2); units in single-unit blocks were retained (blocks of size 1 are absorbed but contribute no contrast). HC2 heteroskedasticity-robust SEs and two-tailed tests as the plan explicitly requires (the advisory spec's 'nonrobust' vcov was overridden by the plan's explicit HC2 requirement). Estimate is the ITT effect in kWh/day; negative = energy savings. Secondary analysis of effect attenuation over time (plan, 'Exploratory Analysis'); exploratory, no multiplicity adjustment.": 1,
+          "Outcome = average daily energy use (kWh/day), Aug 22 - Aug 28, 2018, derived from cumulative 15-minute WEM readings via Y=cum(t1*)-cum(t0*) with the plan's endpoint substitution/extrapolation (avg daily = Y*/span_days). Invalid readings (is_valid==0) excluded. Excluded units with <75% outcome coverage (T*<0.75T) and singleton block cells. baseline_imputed_indicator is 1 for every unit (all units have malfunctioning-sensor baseline readings) so it is collinear with the intercept and dropped from the estimation formula; the block fixed effects therefore reduce to development x bedroom_block. Non-personalised-letter exclusion not applicable (no such field). Effect = -4.244 kWh/day vs control mean 21.083 (-20.1%). CI = [-4.444, -4.045], p = 0.": 1,
+          "Outcome = average daily energy use (kWh/day), Aug 22 - Oct 16, 2018, derived from cumulative 15-minute WEM readings via Y=cum(t1*)-cum(t0*) with the plan's endpoint substitution/extrapolation (avg daily = Y*/span_days). Invalid readings (is_valid==0) excluded. Excluded units with <75% outcome coverage (T*<0.75T) and singleton block cells. baseline_imputed_indicator is 1 for every unit (all units have malfunctioning-sensor baseline readings) so it is collinear with the intercept and dropped from the estimation formula; the block fixed effects therefore reduce to development x bedroom_block. Non-personalised-letter exclusion not applicable (no such field). Effect = -4.113 kWh/day vs control mean 20.637 (-19.9%). CI = [-4.302, -3.923], p = 0.": 1,
+          "PRIMARY RQ1. Y = (cum_kwh(2018-08-29 00:00) - cum_kwh(2018-08-22 00:00)) / 7; is_valid==0 treated as missing; endpoint extrapolation Y=Y*(T/T*). Units with <75% of the 7-day window observed excluded (none). Model: OLS with baseline average daily energy use (Aug 1-14) as covariate and development x bedroom-block fixed effects; HC2 robust SEs (plan text mandates HC2; the advisory spec's 'nonrobust' is overridden). No multiplicity adjustment.": 1,
+          "PRIMARY RQ2. Y = (cum_kwh(2018-10-17 00:00) - cum_kwh(2018-08-22 00:00)) / 56. Data end 2018-10-16 23:45, so the last valid reading proxies the 00:00 endpoint and Y is rescaled by T/T*. Same covariates, FE, exclusions and HC2 SEs as RQ1. One-week period is embedded in this window; per the plan no multiplicity adjustment is made.": 1,
+          "SECONDARY (exploratory, plan's 'by week' secondary outcome). Weekly average daily energy use inside the eight-week window; week 1 (2018-08-22..28) is the primary one-week estimand and is reported as RQ1. Same covariates, FE, exclusions and HC2 SEs. Purely exploratory; no confirmatory inference.": 1,
+          "Outcome derived from cumulative_kwh 15-min WEM readings via the plan endpoint rule (first valid reading >= t0, last valid reading <= t1; extrapolate total by T/T*). Invalid readings (is_valid==0) treated as missing. Analytic sample requires observed span >= 75% of the period. Baseline covariate = imputed-mean of 14 daily baseline values (Aug 1-14); missing baseline days imputed from same-bedrooms units in the same development and flagged by baseline_imputed_indicator. HC2 robust SE per plan. Block FE = randomization block (development x bedroom size group).": 1,
+          "Outcome = average daily energy use (kWh/day) for the one-week outcome period (Aug 22-28, 2018), derived from cumulative 15-min WEM readings with endpoint extrapolation Y=Y* x (T/T*) and divided by period days. Estimate is the ITT coefficient on 'treatment' (-20.16% of mean baseline use, 21.040 kWh/day). Invalid readings (is_valid==0) excluded and treated as missing before endpoint selection. Analytic sample restricted to units with >=75% outcome-period coverage; no unit was dropped (all coverage >99%). HC2 robust SE used per plan. Block FE = development x bedroom-size group x missing-baseline; the missing-baseline stratum was dropped from the formula because no unit had missing baseline data. Baseline average daily use included as a precision covariate.": 1,
+          "Outcome = average daily energy use (kWh/day) for the eight-week outcome period (Aug 22-Oct 16, 2018), derived from cumulative 15-min WEM readings with endpoint extrapolation Y=Y* x (T/T*) and divided by period days. Estimate is the ITT coefficient on 'treatment' (-19.54% of mean baseline use, 21.040 kWh/day). Invalid readings (is_valid==0) excluded and treated as missing before endpoint selection. Analytic sample restricted to units with >=75% outcome-period coverage; no unit was dropped (all coverage >99%). HC2 robust SE used per plan. Block FE = development x bedroom-size group x missing-baseline; the missing-baseline stratum was dropped from the formula because no unit had missing baseline data. Baseline average daily use included as a precision covariate.": 1,
+          "Outcome = average daily energy use (kWh/day) for the first day after expected receipt (Aug 22, 2018), derived from cumulative 15-min WEM readings with endpoint extrapolation Y=Y* x (T/T*) and divided by period days. Estimate is the ITT coefficient on 'treatment' (-19.74% of mean baseline use, 21.040 kWh/day). Invalid readings (is_valid==0) excluded and treated as missing before endpoint selection. Analytic sample restricted to units with >=75% outcome-period coverage; no unit was dropped (all coverage >99%). HC2 robust SE used per plan. Block FE = development x bedroom-size group x missing-baseline; the missing-baseline stratum was dropped from the formula because no unit had missing baseline data. Baseline average daily use included as a precision covariate.": 1,
+          "Outcome = average daily energy use (kWh/day) for the final week of the eight-week period (Oct 10-16, 2018), derived from cumulative 15-min WEM readings with endpoint extrapolation Y=Y* x (T/T*) and divided by period days. Estimate is the ITT coefficient on 'treatment' (-19.34% of mean baseline use, 21.040 kWh/day). Invalid readings (is_valid==0) excluded and treated as missing before endpoint selection. Analytic sample restricted to units with >=75% outcome-period coverage; no unit was dropped (all coverage >99%). HC2 robust SE used per plan. Block FE = development x bedroom-size group x missing-baseline; the missing-baseline stratum was dropped from the formula because no unit had missing baseline data. Baseline average daily use included as a precision covariate.": 1,
+          "Outcome derived from 15-min cumulative readings as mean valid increment x 96 (plan's Y = Y* x T/T* extrapolation). Sensor-invalid readings (is_valid==0) treated as missing and excluded from the mean; 0 unit(s) dropped by the >=75% completeness rule. Randomisation block fixed effects = development x bedroom group (7 x 4); the missing-baseline indicator has no variation (every baseline day observed for every unit) and is absorbed by the block FE. Unspecified by the plan and chosen here: HC2 SEs as stated; no additional outlier trimming beyond the is_valid flag; ITT coefficient is the treatment term.": 1,
+          "Primary outcome 1. Analytic sample = units with >=75% valid 15-min coverage of the one-week window (all 196 units qualify). Invalid sensor rows (is_valid==0) treated as missing. Cumulative-kWh endpoints taken at the first valid reading at/after 00:00 Aug 22 and last valid reading before 00:00 Aug 29; partial coverage scaled by T/T*. Baseline covariate = average daily kWh Aug 1-14. Block FE = development x bedroom_block interaction. HC2 heteroskedasticity-robust SEs per plan. No multiple-comparison adjustment (plan states none needed).": 1,
+          "Primary outcome 2. Same specification as primary outcome 1, with the eight-week window. Analytic sample = units with >=75% coverage of the eight-week window (all 196 units qualify). Baseline covariate and block FE identical across the two primary models.": 1,
+          "Secondary/exploratory 'by week' analysis explicitly anticipated by the plan (attenuation of effects over time). Same model specification, covariates, block FE and HC2 SEs as the primary models. These are exploratory and are not adjusted for multiple comparisons.": 1,
+          "Outcome constructed with the plan's endpoint rule (t0*=first valid reading at/after 00:00 on the first day, t1*=last valid reading before 00:00 on the day after the last day) and extrapolated as Y*=T/T* to a daily average in kWh/day. is_valid==0 records (3.5% of interval records; exactly the flat/zero-increment readings) were treated as missing, never as zero use; no other sensor exclusions were triggered because the cumulative series is monotone for every unit (no resets or negative increments). Coverage filter applied before fitting (T*>=75% of the period); no unit was excluded in this period (minimum coverage 0.9970). Baseline covariate = mean of 14 daily values with the plan's same-size/same-development daily imputation; no baseline day required imputation, so baseline_imputed_indicator is identically 0 and, being collinear with the intercept, is omitted from the design matrix (it is still constructed and checked in the code). Block = development x bedroom group per Table 2; the block never includes the missing-baseline indicator because the two would be perfectly collinear. 1 block(s) contain only one arm; those units contribute no within-block treatment contrast and are retained (the plan specifies no exclusion for them; their own dummy absorbs them). Two-tailed t-based p-value with model residual df. Sensitivity (not the primary specification): non-robust SE=0.0969 (p=3.95e-93); block-clustered SE=0.2187 (p=7.15e-84).": 1,
+          "Outcome constructed with the plan's endpoint rule (t0*=first valid reading at/after 00:00 on the first day, t1*=last valid reading before 00:00 on the day after the last day) and extrapolated as Y*=T/T* to a daily average in kWh/day. is_valid==0 records (3.5% of interval records; exactly the flat/zero-increment readings) were treated as missing, never as zero use; no other sensor exclusions were triggered because the cumulative series is monotone for every unit (no resets or negative increments). Coverage filter applied before fitting (T*>=75% of the period); no unit was excluded in this period (minimum coverage 0.9994). Baseline covariate = mean of 14 daily values with the plan's same-size/same-development daily imputation; no baseline day required imputation, so baseline_imputed_indicator is identically 0 and, being collinear with the intercept, is omitted from the design matrix (it is still constructed and checked in the code). Block = development x bedroom group per Table 2; the block never includes the missing-baseline indicator because the two would be perfectly collinear. 1 block(s) contain only one arm; those units contribute no within-block treatment contrast and are retained (the plan specifies no exclusion for them; their own dummy absorbs them). Two-tailed t-based p-value with model residual df. Sensitivity (not the primary specification): non-robust SE=0.0905 (p=1.39e-95); block-clustered SE=0.2242 (p=3.68e-75).": 1,
+          "Primary outcome computed by endpoint differencing of cumulative kWh (t1*-t0*) with linear extrapolation Y=Y*(T/T*), is_valid==0 readings treated as missing, HC2 robust SE, block FE = development x bedroom_block x baseline_missing. No unit failed the 75%-of-period completeness rule.": 1,
+          "Secondary week-by-week analysis (plan: shorter-period secondary outcomes). Same model/specification as the primary analysis.": 1,
+          "Primary research question 1. Period total from cumulative readings (Aug 22 00:00 to Aug 29 00:00), divided by 7 days; invalid sensor records dropped; endpoint extrapolation when coverage<100%; block FE = development x bedroom block; HC2 SE.": 1,
+          "Primary research question 2. Period total from cumulative readings (Aug 22 00:00 to Oct 17 00:00), divided by 56 days; data end Oct 16 23:45 so endpoints are extrapolated ~0.02%; invalid sensor records dropped; block FE = development x bedroom block; HC2 SE.": 1,
+          "Secondary/exploratory 'by week' outcome (week 2) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses.": 1,
+          "Secondary/exploratory 'by week' outcome (week 3) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses.": 1,
+          "Secondary/exploratory 'by week' outcome (week 4) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses.": 1,
+          "Secondary/exploratory 'by week' outcome (week 5) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses.": 1,
+          "Secondary/exploratory 'by week' outcome (week 6) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses.": 1,
+          "Secondary/exploratory 'by week' outcome (week 7) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses.": 1,
+          "Secondary/exploratory 'by week' outcome (week 8) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses.": 1
+        },
+        "runs": 66
+      }
+    ]
+  },
+  "run_decisions": {
+    "run_0001": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "ITT effect of assignment to the energy-feedback letter group on average daily energy use (kWh/day). OLS with HC2 heteroskedasticity-robust SE; covariate baseline_energy_use = mean daily energy over Aug 1-14, 2018 (day-level, missing days imputed by same-bedrooms/same-development mean); fixed effects = development x bedroom-block interaction (the plan's randomization block). baseline_imputed_indicator included only if non-constant (here: yes). Invalid sensor readings (is_valid==0) excluded; endpoints use nearest valid readings; units with <75% outcome coverage excluded (none were). Two-tailed test; 95% CI. No multiple-comparison adjustment (plan)."
+      }
+    ],
+    "run_0002": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Endpoint/extrapolation method to build aggregate period energy from cumulative 15-min readings (t0*=first valid reading >= period start; t1*=latest valid reading <= period end; Y = Y* x T/T*). Invalid readings (is_valid==0) treated as missing and excluded. 75%-completeness sample rule applied on T*/T. Baseline covariate (baseline_energy_use) = average daily kWh (Aug 1-14) computed with the same endpoint method. Block fixed effects = development x bedroom group (randomisation strata). baseline_imputed_indicator is constant in this dataset and therefore dropped from the fitted model. HC2 robust SE. Two-tailed tests; no multiplicity adjustment (first week nested in eight weeks; two planned tests). Reported p-values come from the t distribution; extremely small p-values underflow to 0.0 and should be read as p < 1e-300."
+      }
+    ],
+    "run_0003": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Primary RQ1. Baseline covariate = Aug 1-14 average daily use. Units excluded for <75% observed outcome window: 0. Singleton block cells dropped: 1 observation(s). Missing-baseline indicator = variables flagged in baseline endpoint extrapolation (3 unit(s) = 1)."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Primary RQ2. Baseline covariate = Aug 1-14 average daily use. Units excluded for <75% observed outcome window: 0. Singleton block cells dropped: 1 observation(s). Missing-baseline indicator = variables flagged in baseline endpoint extrapolation (3 unit(s) = 1)."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Secondary by-week estimand. Units excluded for <75% observed outcome window: 0. Singleton block cells dropped: 1 observation(s). Missing-baseline indicator = variables flagged in baseline endpoint extrapolation (3 unit(s) = 1)."
+      }
+    ],
+    "run_0004": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Endpoint-difference energy use: Y*=cum(t1*)-cum(t0*) using the first valid reading at/after the period start and the last valid reading at/before the period end, extrapolated as Y=Y* x (T/T*); invalid (is_valid==0) readings excluded. Outcome = Y / days in period (one-week=7, eight-week=56). Baseline = mean of 14 daily values (Aug 1-14); a baseline day is missing when either 00:00 boundary reading is invalid, and is imputed with the same-(development x bedroom_block) mean (fallback: development mean, then overall day mean); baseline_imputed_indicator=1 if any of the 14 days was imputed. Fixed effects = development x bedroom-size-group interaction (the randomization block); baseline_imputed_indicator is included as a model covariate rather than as a third blocking factor because it is nested in the randomization block (avoids rank deficiency). HC2 heteroskedasticity-robust SEs (plan-explicit). 95% two-sided CIs. No units failed the T*>=0.75T coverage rule, so the analytic sample equals all 196 units for both outcomes. No multiple-comparison adjustment (plan)."
+      }
+    ],
+    "run_0005": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Excluded unit-periods with endpoint coverage T*/T < 0.75 (none were excluded here). Invalid sensor readings (is_valid==0) treated as missing. Block FE = development x bedroom-size-group; the missing-baseline indicator was identically zero (no missing baseline day) and is absorbed by the intercept. See work/DECISIONS.md."
+      }
+    ],
+    "run_0006": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Excluded is_valid==0 (sensor-malfunction) readings, treated as missing; endpoints = nearest valid reading at/after period start and at/before the day-after-last-day boundary; avg daily = (kWh(t1*)-kWh(t0*))/(t1*-t0*); 75% coverage rule applied (all 196 units pass). baseline_imputed_indicator constant (no unit missing a full baseline day) -> dropped as collinear. Block FE = development x bedroom_block. HC2 robust SE per plan. Secondary 'past eight weeks' outcome not estimable: data end Oct 16, 2018."
+      }
+    ],
+    "run_0007": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Outcome derived from cumulative 15-min WEM readings via endpoint differencing (t*0 = first valid reading >= start; t*1 = last valid reading <= stop), span-scaled by T/T* per the plan's missing-endpoint rule and divided by days in the period. Invalid (is_valid==0) readings excluded before endpoint selection; analytic sample restricted to units with coverage T*/T >= 0.75 (all units retained). Block FE = development x bedroom block x missing-baseline indicator. No baseline imputation was required (all units had valid baseline coverage), so the missing-baseline indicator is constant and is absorbed by the block fixed effects; it is not entered separately to avoid perfect collinearity."
+      }
+    ],
+    "run_0008": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "PRIMARY (RQ1). Outcome = average daily kWh over the 7-day period (period total / 7). Period total via plan missing-endpoint rule: Y = (c(t1*) - c(t0*)) * (T / T*) with t0*=first valid reading >= Aug 22 00:00 and t1*=last valid reading < Aug 29 00:00; invalid sensor readings (is_valid==0) dropped. No unit has <75% period coverage, so all 196 units are retained. Covariates: baseline_energy_use + missing-baseline indicator; block FE = development x bedroom_block x missing-baseline (HC2)."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "PRIMARY (RQ2). Outcome = average daily kWh over the 56-day period (period total / 56); identical model, covariates, block FE and HC2 SE as RQ1. All 196 units retained (>=75% period coverage)."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "SECONDARY (exploratory; plan 'by week' short-period analysis). Average daily kWh over the first 28 days. Same model/SE as primary."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "SECONDARY (exploratory; plan 'by week' attenuation analysis). Average daily kWh over the final 28 days. Same model/SE as primary."
+      }
+    ],
+    "run_0009": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "ITT effect of letter assignment on average daily energy use (kWh/day). Energy computed from cumulative 15-min WEM odometer readings using the plan's endpoint/extrapolation procedure; HC2 robust SE; baseline energy and missing-baseline indicator included as covariates; block FE = development x bedroom-size group. See work/DECISIONS.md."
+      }
+    ],
+    "run_0010": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "OLS on unit-level average daily energy use (kWh/day). HC2 heteroskedasticity-robust SEs. Covariates: baseline average daily energy use and an indicator for imputed/missing baseline energy. Fixed effects: block = development x bedroom group x missing-baseline indicator (plan's block definition); the missing-baseline indicator is collinear with the block FE and is absorbed by it. Energy computed by endpoint differencing of cumulative_kwh with extrapolation for missing endpoints; readings with is_valid==0 treated as missing. No units were dropped by the 75%-coverage rule. Treatment has both levels (90 treated / 106 control). Two-tailed test."
+      }
+    ],
+    "run_0011": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Derived outcome from endpoint cumulative-kWh differences with full-period scaling Y = Y* x (T/T*); invalid sensor readings treated as missing; units included only if T*/T >= 0.75. Baseline-missing indicator entered as a covariate (Z) rather than duplicated inside the block fixed effect, which would make the design rank-deficient. HC2 robust SEs per plan. significant at the 1% level (p < 0.01); no multiple-comparison adjustment (plan)."
+      }
+    ],
+    "run_0012": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Primary (RQ1). ITT effect of the first feedback letter on average daily energy use during the one-week outcome period (Aug 22-28, 2018). OLS with block fixed effects (development x bedroom group) and HC2 robust SE; baseline daily energy use (Aug 1-14, day-level, imputed per plan) and an imputed-baseline indicator as covariates. Invalid (is_valid==0) readings treated as missing; endpoints selected as first valid reading >= period start and last valid reading <= period stop, with T/T* rescaling for shortfall. Units with <75% of the period observed are excluded. Non-personalized-letter exclusions could not be applied (no letter-type field)."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Primary (RQ2). ITT effect of four feedback letters on average daily energy use during the eight-week outcome period (Aug 22-Oct 16, 2018). OLS with block fixed effects (development x bedroom group) and HC2 robust SE; baseline daily energy use (Aug 1-14, day-level, imputed per plan) and an imputed-baseline indicator as covariates. Invalid (is_valid==0) readings treated as missing; endpoints selected as first valid reading >= period start and last valid reading <= period stop, with T/T* rescaling for shortfall. Units with <75% of the period observed are excluded. Non-personalized-letter exclusions could not be applied (no letter-type field)."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Secondary (shorter period). ITT effect on energy use on the first full day after expected receipt (Aug 22). OLS with block fixed effects (development x bedroom group) and HC2 robust SE; baseline daily energy use (Aug 1-14, day-level, imputed per plan) and an imputed-baseline indicator as covariates. Invalid (is_valid==0) readings treated as missing; endpoints selected as first valid reading >= period start and last valid reading <= period stop, with T/T* rescaling for shortfall. Units with <75% of the period observed are excluded. Non-personalized-letter exclusions could not be applied (no letter-type field)."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Secondary / attenuation. ITT effect on average daily energy use during weeks 5-8 of the letters period (Sep 19-Oct 16, 2018). OLS with block fixed effects (development x bedroom group) and HC2 robust SE; baseline daily energy use (Aug 1-14, day-level, imputed per plan) and an imputed-baseline indicator as covariates. Invalid (is_valid==0) readings treated as missing; endpoints selected as first valid reading >= period start and last valid reading <= period stop, with T/T* rescaling for shortfall. Units with <75% of the period observed are excluded. Non-personalized-letter exclusions could not be applied (no letter-type field)."
+      }
+    ],
+    "run_0013": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Primary ITT effect (average daily kWh). Baseline energy is the Aug 1-14 average daily use; block FE = development x bedroom block; HC2 robust SEs per plan. Analytic sample n=196 (75% coverage rule applied; all units met it). Baseline-missing indicator had no variation and was dropped. The plan's exclusion of units mailed non-personalized letters could not be applied: the dataset contains no field identifying personalized vs non-personalized mailings. Result is interpretable as ITT."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Primary ITT effect (average daily kWh). Baseline energy is the Aug 1-14 average daily use; block FE = development x bedroom block; HC2 robust SEs per plan. Analytic sample n=196 (75% coverage rule applied; all units met it). Baseline-missing indicator had no variation and was dropped. The plan's exclusion of units mailed more than two non-personalized letters could not be applied: no such field exists in the data. Result is interpretable as ITT."
+      }
+    ],
+    "run_0014": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Outcome = average daily energy use (kWh/day) built from 15-min cumulative WEM readings: Y* = kWh(t1*)-kWh(t0*) over the observed span, extrapolated to the full period by T/T* (plan endpoint rule). Invalid readings (is_valid==0) treated as missing; t0*=first valid reading >= period start, t1*=last valid reading <= period end. Baseline covariate = baseline average daily energy use (Aug 1-14). Block FE = development x bedroom-size group x missing-baseline indicator (plan Table 2 + plan section Statistical Models); the missing-baseline indicator is carried by the block and only 3 units are flagged, so adding it again as a covariate is not identified and leaves the treatment estimate unchanged. Analytic sample keeps units with >=75% of the outcome period observed (196 units qualify). ITT coefficient on `treatment`; HC2 robust SE; two-tailed test; no multiple-comparison adjustment (plan). Plan's non-personalized-letter exclusions are not applicable: the raw data contain no letter-personalization field."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Outcome = average daily energy use (kWh/day) built from 15-min cumulative WEM readings: Y* = kWh(t1*)-kWh(t0*) over the observed span, extrapolated to the full period by T/T* (plan endpoint rule). Invalid readings (is_valid==0) treated as missing; t0*=first valid reading >= period start, t1*=last valid reading <= period end. Baseline covariate = baseline average daily energy use (Aug 1-14). Block FE = development x bedroom-size group x missing-baseline indicator (plan Table 2 + plan section Statistical Models); the missing-baseline indicator is carried by the block and only 3 units are flagged, so adding it again as a covariate is not identified and leaves the treatment estimate unchanged. Analytic sample keeps units with >=75% of the outcome period observed (196 units qualify). ITT coefficient on `treatment`; HC2 robust SE; two-tailed test; no multiple-comparison adjustment (plan). Plan's non-personalized-letter exclusions are not applicable: the raw data contain no letter-personalization field. Exploratory weekly (attenuation) analysis."
+      }
+    ],
+    "run_0015": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "OLS with HC2 robust SEs per plan. Outcome derived from cumulative 15-min WEM readings via endpoint differences with T*/T rescaling; invalid readings (is_valid==0) treated as missing. Baseline is the mean of 14 daily (midnight-to-midnight) values; missing baseline days imputed with same-development/same-bedroom-block valid-unit means and flagged. Block FE = development x bedroom-size group. Units with <75% of the outcome period observed excluded."
+      }
+    ],
+    "run_0016": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Primary research question 1. Outcome = (cum(t1*)-cum(t0*))*(7d/T*)/7 from cumulative_kwh (is_valid==0 readings excluded). Analytic sample = units with T*/T >= 0.75. Covariates: baseline_avg (implied baseline_energy_use) and baseline_missing (baseline_imputed_indicator); block FE = development x bedroom_block. HC2 SEs. Non-personalized-letter exclusion not identifiable in the raw data (no letter-type field) and therefore not applied -- see DECISIONS.md."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Primary research question 2. Identical specification to the one-week model. Because the last observed reading is Oct 16 23:45, the endpoint t1* is that reading and the period total is rescaled by T/T* (56d / 55d23h45m). Analytic sample = units with T*/T >= 0.75."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Secondary outcome (plan: energy use by week; attenuation over time). Each week is fitted separately with the primary model specification. Exploratory; no multiplicity adjustment."
+      }
+    ],
+    "run_0017": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Primary confirmatory estimand (plan RQ1). 196 units met the 75% coverage rule; 1 singleton-block unit dropped, so n_analytic=195. Invalid sensor records (is_valid==0) dropped and treated as missing, per plan 'Data Exclusion'. Period energy = first valid reading at/after period start to last valid reading at/before period end, rescaled by T/T*; average daily use therefore equals observed kWh / observed days. Analytic sample restricted to units with >=75% of the outcome period observed (plan rule); all 196 units pass for both periods (min coverage 99.9%). Block FE = development x bedroom block x baseline-imputed indicator (plan); one unit was the sole member of its block (development 7, 3-bedroom) and therefore has no within-block treatment contrast and was excluded from estimation, leaving 195 units. The baseline-imputation indicator is constant zero in these data (no unit had <75% of any baseline day observed), so it is collinear with the intercept and is dropped; blocks reduce to development x bedroom block. Baseline covariate = mean of the 14 daily baseline rates (Aug 1-14). HC2 robust SEs with t-based 95% CI (df=residual df) as the plan requests HC2 and two-tailed tests. No multiple-comparison adjustment (plan). Point estimate is in kWh/day; a negative value means treated units used less energy."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Primary confirmatory estimand (plan RQ2). 196 units met the 75% coverage rule; 1 singleton-block unit dropped, so n_analytic=195. Invalid sensor records (is_valid==0) dropped and treated as missing, per plan 'Data Exclusion'. Period energy = first valid reading at/after period start to last valid reading at/before period end, rescaled by T/T*; average daily use therefore equals observed kWh / observed days. Analytic sample restricted to units with >=75% of the outcome period observed (plan rule); all 196 units pass for both periods (min coverage 99.9%). Block FE = development x bedroom block x baseline-imputed indicator (plan); one unit was the sole member of its block (development 7, 3-bedroom) and therefore has no within-block treatment contrast and was excluded from estimation, leaving 195 units. The baseline-imputation indicator is constant zero in these data (no unit had <75% of any baseline day observed), so it is collinear with the intercept and is dropped; blocks reduce to development x bedroom block. Baseline covariate = mean of the 14 daily baseline rates (Aug 1-14). HC2 robust SEs with t-based 95% CI (df=residual df) as the plan requests HC2 and two-tailed tests. No multiple-comparison adjustment (plan). Point estimate is in kWh/day; a negative value means treated units used less energy."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Plan-specified sensitivity ('the analytic sample will be adjusted such that the sample includes the same units for both primary research questions'). In these data every unit passes both coverage rules, so the common sample equals the primary sample (n_analytic=195) and the estimate is unchanged. Invalid sensor records (is_valid==0) dropped and treated as missing, per plan 'Data Exclusion'. Period energy = first valid reading at/after period start to last valid reading at/before period end, rescaled by T/T*; average daily use therefore equals observed kWh / observed days. Analytic sample restricted to units with >=75% of the outcome period observed (plan rule); all 196 units pass for both periods (min coverage 99.9%). Block FE = development x bedroom block x baseline-imputed indicator (plan); one unit was the sole member of its block (development 7, 3-bedroom) and therefore has no within-block treatment contrast and was excluded from estimation, leaving 195 units. The baseline-imputation indicator is constant zero in these data (no unit had <75% of any baseline day observed), so it is collinear with the intercept and is dropped; blocks reduce to development x bedroom block. Baseline covariate = mean of the 14 daily baseline rates (Aug 1-14). HC2 robust SEs with t-based 95% CI (df=residual df) as the plan requests HC2 and two-tailed tests. No multiple-comparison adjustment (plan). "
+      }
+    ],
+    "run_0018": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Confirmatory primary analysis. Outcome = average daily energy use (kWh/day) from cumulative WEM readings; only is_valid==1 readings used. Baseline covariate (avg daily kWh during Aug 1-14) included. The imputed-baseline indicator was constant (every unit retained valid data on every baseline day) and was therefore dropped. Block fixed effects enter as C(development)*C(bedroom_block); the missing-baseline factor is absorbed by the constant indicator. HC2 heteroskedasticity-robust SEs; two-tailed tests. Energy is rescaled to the full period using each unit's observed rate to handle sporadic invalid intervals. n_analytic = units with >=75% valid one-week data."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Confirmatory primary analysis. Outcome = average daily energy use (kWh/day) from cumulative WEM readings; only is_valid==1 readings used. Baseline covariate (avg daily kWh during Aug 1-14) included. The imputed-baseline indicator was constant (every unit retained valid data on every baseline day) and was therefore dropped. Block fixed effects enter as C(development)*C(bedroom_block); the missing-baseline factor is absorbed by the constant indicator. HC2 heteroskedasticity-robust SEs; two-tailed tests. Energy is rescaled to the full period using each unit's observed rate to handle sporadic invalid intervals. n_analytic = units with >=75% valid eight-week data."
+      }
+    ],
+    "run_0019": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Primary RQ1. Outcome = average daily kWh over Aug 22-28 (7 days). Baseline energy use (Aug 1-14 avg daily kWh) and missing-baseline indicator as covariates; block fixed effects = development x bedroom-block. HC2 heteroskedasticity-robust SEs per plan. Invalid (stuck-meter) readings dropped; missing endpoints handled by the plan's t0*/t1* nearest-valid rule with T/T* rescaling. No unit failed the 75% completeness rule, so n=196. Treatment is a single random-assignment indicator; no non-personalized-letter indicator exists in the data, so all units retained."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Primary RQ2. Outcome = average daily kWh over Aug 22 - Oct 16 (56 days). Same model, covariates and HC2 SEs as RQ1; baseline covariate Aug 1-14. Eight-week period covers all four mailings. Analytic sample identical to RQ1 (all units pass 75% rule). No multiple-comparison adjustment (plan: last week embedded in 8-week window; two planned tests)."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Exploratory only (not one of the two planned primary tests). Weeks 2-8 (Aug 29 - Oct 16, 49 days) excludes the first-week window of RQ1 to gauge attenuation of the letter effect after the first feedback week. Same model specification and HC2 SEs."
+      }
+    ],
+    "run_0020": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Energy derived from cumulative 15-min WEM readings: Y* = kwh(t1*)-kwh(t0*) with t0* = first valid reading at/after period start, t1* = last valid reading strictly before period stop, rescaled Y = Y*(T/T*) and divided by period days (plan Table 1 / transformations). Readings flagged is_valid==0 (stuck duplicated odometer values) treated as missing and excluded before endpoint selection. No unit failed the 75% period-coverage rule (T* >= 0.75*T) in any primary period, so no unit was dropped for coverage; treatment retains both arms. Baseline covariate = mean of the 14 daily baseline averages (Aug 1-14); day-level imputation (same size/same building, else development) was coded but never triggered because every unit had valid baseline data on all 14 days, so baseline_imputed_indicator is constant 0 and was dropped from the design matrix (it is collinear with the intercept; its inclusion would make the design singular). Block FE = development x bedroom-size block (plan Table 2); units in single-unit blocks were retained (blocks of size 1 are absorbed but contribute no contrast). HC2 heteroskedasticity-robust SEs and two-tailed tests as the plan explicitly requires (the advisory spec's 'nonrobust' vcov was overridden by the plan's explicit HC2 requirement). Estimate is the ITT effect in kWh/day; negative = energy savings. Primary research question 1."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Energy derived from cumulative 15-min WEM readings: Y* = kwh(t1*)-kwh(t0*) with t0* = first valid reading at/after period start, t1* = last valid reading strictly before period stop, rescaled Y = Y*(T/T*) and divided by period days (plan Table 1 / transformations). Readings flagged is_valid==0 (stuck duplicated odometer values) treated as missing and excluded before endpoint selection. No unit failed the 75% period-coverage rule (T* >= 0.75*T) in any primary period, so no unit was dropped for coverage; treatment retains both arms. Baseline covariate = mean of the 14 daily baseline averages (Aug 1-14); day-level imputation (same size/same building, else development) was coded but never triggered because every unit had valid baseline data on all 14 days, so baseline_imputed_indicator is constant 0 and was dropped from the design matrix (it is collinear with the intercept; its inclusion would make the design singular). Block FE = development x bedroom-size block (plan Table 2); units in single-unit blocks were retained (blocks of size 1 are absorbed but contribute no contrast). HC2 heteroskedasticity-robust SEs and two-tailed tests as the plan explicitly requires (the advisory spec's 'nonrobust' vcov was overridden by the plan's explicit HC2 requirement). Estimate is the ITT effect in kWh/day; negative = energy savings. Primary research question 2; one week of data is nested in the eight-week period, so no multiple-comparison adjustment is applied (plan, 'Inference Criteria')."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Energy derived from cumulative 15-min WEM readings: Y* = kwh(t1*)-kwh(t0*) with t0* = first valid reading at/after period start, t1* = last valid reading strictly before period stop, rescaled Y = Y*(T/T*) and divided by period days (plan Table 1 / transformations). Readings flagged is_valid==0 (stuck duplicated odometer values) treated as missing and excluded before endpoint selection. No unit failed the 75% period-coverage rule (T* >= 0.75*T) in any primary period, so no unit was dropped for coverage; treatment retains both arms. Baseline covariate = mean of the 14 daily baseline averages (Aug 1-14); day-level imputation (same size/same building, else development) was coded but never triggered because every unit had valid baseline data on all 14 days, so baseline_imputed_indicator is constant 0 and was dropped from the design matrix (it is collinear with the intercept; its inclusion would make the design singular). Block FE = development x bedroom-size block (plan Table 2); units in single-unit blocks were retained (blocks of size 1 are absorbed but contribute no contrast). HC2 heteroskedasticity-robust SEs and two-tailed tests as the plan explicitly requires (the advisory spec's 'nonrobust' vcov was overridden by the plan's explicit HC2 requirement). Estimate is the ITT effect in kWh/day; negative = energy savings. Secondary analysis of effect attenuation over time (plan, 'Exploratory Analysis'); exploratory, no multiplicity adjustment."
+      }
+    ],
+    "run_0022": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Outcome = average daily energy use (kWh/day), Aug 22 - Aug 28, 2018, derived from cumulative 15-minute WEM readings via Y=cum(t1*)-cum(t0*) with the plan's endpoint substitution/extrapolation (avg daily = Y*/span_days). Invalid readings (is_valid==0) excluded. Excluded units with <75% outcome coverage (T*<0.75T) and singleton block cells. baseline_imputed_indicator is 1 for every unit (all units have malfunctioning-sensor baseline readings) so it is collinear with the intercept and dropped from the estimation formula; the block fixed effects therefore reduce to development x bedroom_block. Non-personalised-letter exclusion not applicable (no such field). Effect = -4.244 kWh/day vs control mean 21.083 (-20.1%). CI = [-4.444, -4.045], p = 0."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Outcome = average daily energy use (kWh/day), Aug 22 - Oct 16, 2018, derived from cumulative 15-minute WEM readings via Y=cum(t1*)-cum(t0*) with the plan's endpoint substitution/extrapolation (avg daily = Y*/span_days). Invalid readings (is_valid==0) excluded. Excluded units with <75% outcome coverage (T*<0.75T) and singleton block cells. baseline_imputed_indicator is 1 for every unit (all units have malfunctioning-sensor baseline readings) so it is collinear with the intercept and dropped from the estimation formula; the block fixed effects therefore reduce to development x bedroom_block. Non-personalised-letter exclusion not applicable (no such field). Effect = -4.113 kWh/day vs control mean 20.637 (-19.9%). CI = [-4.302, -3.923], p = 0."
+      }
+    ],
+    "run_0023": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "PRIMARY RQ1. Y = (cum_kwh(2018-08-29 00:00) - cum_kwh(2018-08-22 00:00)) / 7; is_valid==0 treated as missing; endpoint extrapolation Y=Y*(T/T*). Units with <75% of the 7-day window observed excluded (none). Model: OLS with baseline average daily energy use (Aug 1-14) as covariate and development x bedroom-block fixed effects; HC2 robust SEs (plan text mandates HC2; the advisory spec's 'nonrobust' is overridden). No multiplicity adjustment."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "PRIMARY RQ2. Y = (cum_kwh(2018-10-17 00:00) - cum_kwh(2018-08-22 00:00)) / 56. Data end 2018-10-16 23:45, so the last valid reading proxies the 00:00 endpoint and Y is rescaled by T/T*. Same covariates, FE, exclusions and HC2 SEs as RQ1. One-week period is embedded in this window; per the plan no multiplicity adjustment is made."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "SECONDARY (exploratory, plan's 'by week' secondary outcome). Weekly average daily energy use inside the eight-week window; week 1 (2018-08-22..28) is the primary one-week estimand and is reported as RQ1. Same covariates, FE, exclusions and HC2 SEs. Purely exploratory; no confirmatory inference."
+      }
+    ],
+    "run_0024": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Outcome derived from cumulative_kwh 15-min WEM readings via the plan endpoint rule (first valid reading >= t0, last valid reading <= t1; extrapolate total by T/T*). Invalid readings (is_valid==0) treated as missing. Analytic sample requires observed span >= 75% of the period. Baseline covariate = imputed-mean of 14 daily baseline values (Aug 1-14); missing baseline days imputed from same-bedrooms units in the same development and flagged by baseline_imputed_indicator. HC2 robust SE per plan. Block FE = randomization block (development x bedroom size group)."
+      }
+    ],
+    "run_0025": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Outcome = average daily energy use (kWh/day) for the one-week outcome period (Aug 22-28, 2018), derived from cumulative 15-min WEM readings with endpoint extrapolation Y=Y* x (T/T*) and divided by period days. Estimate is the ITT coefficient on 'treatment' (-20.16% of mean baseline use, 21.040 kWh/day). Invalid readings (is_valid==0) excluded and treated as missing before endpoint selection. Analytic sample restricted to units with >=75% outcome-period coverage; no unit was dropped (all coverage >99%). HC2 robust SE used per plan. Block FE = development x bedroom-size group x missing-baseline; the missing-baseline stratum was dropped from the formula because no unit had missing baseline data. Baseline average daily use included as a precision covariate."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Outcome = average daily energy use (kWh/day) for the eight-week outcome period (Aug 22-Oct 16, 2018), derived from cumulative 15-min WEM readings with endpoint extrapolation Y=Y* x (T/T*) and divided by period days. Estimate is the ITT coefficient on 'treatment' (-19.54% of mean baseline use, 21.040 kWh/day). Invalid readings (is_valid==0) excluded and treated as missing before endpoint selection. Analytic sample restricted to units with >=75% outcome-period coverage; no unit was dropped (all coverage >99%). HC2 robust SE used per plan. Block FE = development x bedroom-size group x missing-baseline; the missing-baseline stratum was dropped from the formula because no unit had missing baseline data. Baseline average daily use included as a precision covariate."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Outcome = average daily energy use (kWh/day) for the first day after expected receipt (Aug 22, 2018), derived from cumulative 15-min WEM readings with endpoint extrapolation Y=Y* x (T/T*) and divided by period days. Estimate is the ITT coefficient on 'treatment' (-19.74% of mean baseline use, 21.040 kWh/day). Invalid readings (is_valid==0) excluded and treated as missing before endpoint selection. Analytic sample restricted to units with >=75% outcome-period coverage; no unit was dropped (all coverage >99%). HC2 robust SE used per plan. Block FE = development x bedroom-size group x missing-baseline; the missing-baseline stratum was dropped from the formula because no unit had missing baseline data. Baseline average daily use included as a precision covariate."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Outcome = average daily energy use (kWh/day) for the final week of the eight-week period (Oct 10-16, 2018), derived from cumulative 15-min WEM readings with endpoint extrapolation Y=Y* x (T/T*) and divided by period days. Estimate is the ITT coefficient on 'treatment' (-19.34% of mean baseline use, 21.040 kWh/day). Invalid readings (is_valid==0) excluded and treated as missing before endpoint selection. Analytic sample restricted to units with >=75% outcome-period coverage; no unit was dropped (all coverage >99%). HC2 robust SE used per plan. Block FE = development x bedroom-size group x missing-baseline; the missing-baseline stratum was dropped from the formula because no unit had missing baseline data. Baseline average daily use included as a precision covariate."
+      }
+    ],
+    "run_0026": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Outcome derived from 15-min cumulative readings as mean valid increment x 96 (plan's Y = Y* x T/T* extrapolation). Sensor-invalid readings (is_valid==0) treated as missing and excluded from the mean; 0 unit(s) dropped by the >=75% completeness rule. Randomisation block fixed effects = development x bedroom group (7 x 4); the missing-baseline indicator has no variation (every baseline day observed for every unit) and is absorbed by the block FE. Unspecified by the plan and chosen here: HC2 SEs as stated; no additional outlier trimming beyond the is_valid flag; ITT coefficient is the treatment term."
+      }
+    ],
+    "run_0027": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Primary outcome 1. Analytic sample = units with >=75% valid 15-min coverage of the one-week window (all 196 units qualify). Invalid sensor rows (is_valid==0) treated as missing. Cumulative-kWh endpoints taken at the first valid reading at/after 00:00 Aug 22 and last valid reading before 00:00 Aug 29; partial coverage scaled by T/T*. Baseline covariate = average daily kWh Aug 1-14. Block FE = development x bedroom_block interaction. HC2 heteroskedasticity-robust SEs per plan. No multiple-comparison adjustment (plan states none needed)."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Primary outcome 2. Same specification as primary outcome 1, with the eight-week window. Analytic sample = units with >=75% coverage of the eight-week window (all 196 units qualify). Baseline covariate and block FE identical across the two primary models."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Secondary/exploratory 'by week' analysis explicitly anticipated by the plan (attenuation of effects over time). Same model specification, covariates, block FE and HC2 SEs as the primary models. These are exploratory and are not adjusted for multiple comparisons."
+      }
+    ],
+    "run_0028": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Outcome constructed with the plan's endpoint rule (t0*=first valid reading at/after 00:00 on the first day, t1*=last valid reading before 00:00 on the day after the last day) and extrapolated as Y*=T/T* to a daily average in kWh/day. is_valid==0 records (3.5% of interval records; exactly the flat/zero-increment readings) were treated as missing, never as zero use; no other sensor exclusions were triggered because the cumulative series is monotone for every unit (no resets or negative increments). Coverage filter applied before fitting (T*>=75% of the period); no unit was excluded in this period (minimum coverage 0.9970). Baseline covariate = mean of 14 daily values with the plan's same-size/same-development daily imputation; no baseline day required imputation, so baseline_imputed_indicator is identically 0 and, being collinear with the intercept, is omitted from the design matrix (it is still constructed and checked in the code). Block = development x bedroom group per Table 2; the block never includes the missing-baseline indicator because the two would be perfectly collinear. 1 block(s) contain only one arm; those units contribute no within-block treatment contrast and are retained (the plan specifies no exclusion for them; their own dummy absorbs them). Two-tailed t-based p-value with model residual df. Sensitivity (not the primary specification): non-robust SE=0.0969 (p=3.95e-93); block-clustered SE=0.2187 (p=7.15e-84)."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Outcome constructed with the plan's endpoint rule (t0*=first valid reading at/after 00:00 on the first day, t1*=last valid reading before 00:00 on the day after the last day) and extrapolated as Y*=T/T* to a daily average in kWh/day. is_valid==0 records (3.5% of interval records; exactly the flat/zero-increment readings) were treated as missing, never as zero use; no other sensor exclusions were triggered because the cumulative series is monotone for every unit (no resets or negative increments). Coverage filter applied before fitting (T*>=75% of the period); no unit was excluded in this period (minimum coverage 0.9994). Baseline covariate = mean of 14 daily values with the plan's same-size/same-development daily imputation; no baseline day required imputation, so baseline_imputed_indicator is identically 0 and, being collinear with the intercept, is omitted from the design matrix (it is still constructed and checked in the code). Block = development x bedroom group per Table 2; the block never includes the missing-baseline indicator because the two would be perfectly collinear. 1 block(s) contain only one arm; those units contribute no within-block treatment contrast and are retained (the plan specifies no exclusion for them; their own dummy absorbs them). Two-tailed t-based p-value with model residual df. Sensitivity (not the primary specification): non-robust SE=0.0905 (p=1.39e-95); block-clustered SE=0.2242 (p=3.68e-75)."
+      }
+    ],
+    "run_0029": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Primary outcome computed by endpoint differencing of cumulative kWh (t1*-t0*) with linear extrapolation Y=Y*(T/T*), is_valid==0 readings treated as missing, HC2 robust SE, block FE = development x bedroom_block x baseline_missing. No unit failed the 75%-of-period completeness rule."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Secondary week-by-week analysis (plan: shorter-period secondary outcomes). Same model/specification as the primary analysis."
+      }
+    ],
+    "run_0030": [
+      {
+        "decision_point": "Agent choice",
+        "choice": "Primary research question 1. Period total from cumulative readings (Aug 22 00:00 to Aug 29 00:00), divided by 7 days; invalid sensor records dropped; endpoint extrapolation when coverage<100%; block FE = development x bedroom block; HC2 SE."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Primary research question 2. Period total from cumulative readings (Aug 22 00:00 to Oct 17 00:00), divided by 56 days; data end Oct 16 23:45 so endpoints are extrapolated ~0.02%; invalid sensor records dropped; block FE = development x bedroom block; HC2 SE."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Secondary/exploratory 'by week' outcome (week 2) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Secondary/exploratory 'by week' outcome (week 3) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Secondary/exploratory 'by week' outcome (week 4) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Secondary/exploratory 'by week' outcome (week 5) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Secondary/exploratory 'by week' outcome (week 6) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Secondary/exploratory 'by week' outcome (week 7) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses."
+      },
+      {
+        "decision_point": "Agent choice",
+        "choice": "Secondary/exploratory 'by week' outcome (week 8) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses."
+      }
+    ]
+  }
+}

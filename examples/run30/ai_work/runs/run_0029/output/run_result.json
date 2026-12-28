@@ -1,0 +1,250 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0029",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "Average daily energy use (kWh/day), one week (2018-08-22 to 2018-08-28)",
+      "estimate": -4.244483753890442,
+      "standard_error": 0.10184453468201843,
+      "p_value": 1e-300,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.444095373889439,
+        -4.044872133891445
+      ],
+      "model_summary": "OLS: one_week_daily ~ treatment + baseline_daily + C(block_id); HC2 robust SE; n=196; R2=0.9870; t=-41.7; block FE = development x bedroom_block x baseline_missing. p reported with 1e-300 floor when it underflows.",
+      "estimand": "ITT effect of energy-feedback letters on average daily energy use during the one week (2018-08-22 to 2018-08-28) period.",
+      "decision_notes": [
+        "Primary outcome computed by endpoint differencing of cumulative kWh (t1*-t0*) with linear extrapolation Y=Y*(T/T*), is_valid==0 readings treated as missing, HC2 robust SE, block FE = development x bedroom_block x baseline_missing. No unit failed the 75%-of-period completeness rule."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), eight weeks (2018-08-22 to 2018-10-16)",
+      "estimate": -4.112547247700121,
+      "standard_error": 0.09681773656738228,
+      "p_value": 1e-300,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.302306524436877,
+        -3.9227879709633653
+      ],
+      "model_summary": "OLS: eight_week_daily ~ treatment + baseline_daily + C(block_id); HC2 robust SE; n=196; R2=0.9883; t=-42.5; block FE = development x bedroom_block x baseline_missing. p reported with 1e-300 floor when it underflows.",
+      "estimand": "ITT effect of energy-feedback letters on average daily energy use during the eight weeks (2018-08-22 to 2018-10-16) period.",
+      "decision_notes": [
+        "Primary outcome computed by endpoint differencing of cumulative kWh (t1*-t0*) with linear extrapolation Y=Y*(T/T*), is_valid==0 readings treated as missing, HC2 robust SE, block FE = development x bedroom_block x baseline_missing. No unit failed the 75%-of-period completeness rule."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), week 1 (2018-08-22 to 2018-08-28)",
+      "estimate": -4.244483753890442,
+      "standard_error": 0.10184453468201843,
+      "p_value": 1e-300,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.444095373889439,
+        -4.044872133891445
+      ],
+      "model_summary": "OLS: week1_daily ~ treatment + baseline_daily + C(block_id); HC2 robust SE; n=196; R2=0.9870; t=-41.7; block FE = development x bedroom_block x baseline_missing. p reported with 1e-300 floor when it underflows.",
+      "estimand": "Secondary ITT effect of energy-feedback letters on average daily energy use during week 1 (2018-08-22 to 2018-08-28).",
+      "decision_notes": [
+        "Secondary week-by-week analysis (plan: shorter-period secondary outcomes). Same model/specification as the primary analysis."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), week 2 (2018-08-29 to 2018-09-04)",
+      "estimate": -4.075512340975436,
+      "standard_error": 0.10677075284312125,
+      "p_value": 1e-300,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.2847791711501815,
+        -3.866245510800691
+      ],
+      "model_summary": "OLS: week2_daily ~ treatment + baseline_daily + C(block_id); HC2 robust SE; n=196; R2=0.9854; t=-38.2; block FE = development x bedroom_block x baseline_missing. p reported with 1e-300 floor when it underflows.",
+      "estimand": "Secondary ITT effect of energy-feedback letters on average daily energy use during week 2 (2018-08-29 to 2018-09-04).",
+      "decision_notes": [
+        "Secondary week-by-week analysis (plan: shorter-period secondary outcomes). Same model/specification as the primary analysis."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), week 3 (2018-09-05 to 2018-09-11)",
+      "estimate": -4.1649286961027085,
+      "standard_error": 0.11871627580271242,
+      "p_value": 1.2225914350447694e-269,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.397608321054749,
+        -3.932249071150668
+      ],
+      "model_summary": "OLS: week3_daily ~ treatment + baseline_daily + C(block_id); HC2 robust SE; n=196; R2=0.9826; t=-35.1; block FE = development x bedroom_block x baseline_missing. p reported with 1e-300 floor when it underflows.",
+      "estimand": "Secondary ITT effect of energy-feedback letters on average daily energy use during week 3 (2018-09-05 to 2018-09-11).",
+      "decision_notes": [
+        "Secondary week-by-week analysis (plan: shorter-period secondary outcomes). Same model/specification as the primary analysis."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), week 4 (2018-09-12 to 2018-09-18)",
+      "estimate": -4.107364078018163,
+      "standard_error": 0.11665778332263946,
+      "p_value": 1.4738056462482444e-271,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.336009131846814,
+        -3.8787190241895124
+      ],
+      "model_summary": "OLS: week4_daily ~ treatment + baseline_daily + C(block_id); HC2 robust SE; n=196; R2=0.9825; t=-35.2; block FE = development x bedroom_block x baseline_missing. p reported with 1e-300 floor when it underflows.",
+      "estimand": "Secondary ITT effect of energy-feedback letters on average daily energy use during week 4 (2018-09-12 to 2018-09-18).",
+      "decision_notes": [
+        "Secondary week-by-week analysis (plan: shorter-period secondary outcomes). Same model/specification as the primary analysis."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), week 5 (2018-09-19 to 2018-09-25)",
+      "estimate": -4.095963933014481,
+      "standard_error": 0.10529162397069747,
+      "p_value": 1e-300,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.3023317238707826,
+        -3.88959614215818
+      ],
+      "model_summary": "OLS: week5_daily ~ treatment + baseline_daily + C(block_id); HC2 robust SE; n=196; R2=0.9852; t=-38.9; block FE = development x bedroom_block x baseline_missing. p reported with 1e-300 floor when it underflows.",
+      "estimand": "Secondary ITT effect of energy-feedback letters on average daily energy use during week 5 (2018-09-19 to 2018-09-25).",
+      "decision_notes": [
+        "Secondary week-by-week analysis (plan: shorter-period secondary outcomes). Same model/specification as the primary analysis."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), week 6 (2018-09-26 to 2018-10-02)",
+      "estimate": -4.047854800731379,
+      "standard_error": 0.10623894313491661,
+      "p_value": 1e-300,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.256079303031415,
+        -3.8396302984313437
+      ],
+      "model_summary": "OLS: week6_daily ~ treatment + baseline_daily + C(block_id); HC2 robust SE; n=196; R2=0.9853; t=-38.1; block FE = development x bedroom_block x baseline_missing. p reported with 1e-300 floor when it underflows.",
+      "estimand": "Secondary ITT effect of energy-feedback letters on average daily energy use during week 6 (2018-09-26 to 2018-10-02).",
+      "decision_notes": [
+        "Secondary week-by-week analysis (plan: shorter-period secondary outcomes). Same model/specification as the primary analysis."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), week 7 (2018-10-03 to 2018-10-09)",
+      "estimate": -4.0964244131913885,
+      "standard_error": 0.10902882159797361,
+      "p_value": 1e-300,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.310116976800259,
+        -3.8827318495825174
+      ],
+      "model_summary": "OLS: week7_daily ~ treatment + baseline_daily + C(block_id); HC2 robust SE; n=196; R2=0.9853; t=-37.6; block FE = development x bedroom_block x baseline_missing. p reported with 1e-300 floor when it underflows.",
+      "estimand": "Secondary ITT effect of energy-feedback letters on average daily energy use during week 7 (2018-10-03 to 2018-10-09).",
+      "decision_notes": [
+        "Secondary week-by-week analysis (plan: shorter-period secondary outcomes). Same model/specification as the primary analysis."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), week 8 (2018-10-10 to 2018-10-16)",
+      "estimate": -4.070905223582741,
+      "standard_error": 0.10290184215041322,
+      "p_value": 1e-300,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.272589128140377,
+        -3.869221319025106
+      ],
+      "model_summary": "OLS: week8_daily ~ treatment + baseline_daily + C(block_id); HC2 robust SE; n=196; R2=0.9862; t=-39.6; block FE = development x bedroom_block x baseline_missing. p reported with 1e-300 floor when it underflows.",
+      "estimand": "Secondary ITT effect of energy-feedback letters on average daily energy use during week 8 (2018-10-10 to 2018-10-16).",
+      "decision_notes": [
+        "Secondary week-by-week analysis (plan: shorter-period secondary outcomes). Same model/specification as the primary analysis."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 210.974,
+  "llm_calls": 20,
+  "llm_tokens": 60250,
+  "llm_cost": 0.019747,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.019747,
+    "prompt_tokens": 36563,
+    "completion_tokens": 10385,
+    "reasoning_tokens": 13302,
+    "total_tokens": 60250,
+    "steps": 20
+  },
+  "spec_audit": [
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    }
+  ],
+  "security_issues": [
+    "Dangerous call: open()"
+  ],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

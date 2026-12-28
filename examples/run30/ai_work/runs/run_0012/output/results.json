@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0012",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "average daily energy use (kWh/day), one_week",
+      "estimate": -4.243781589590652,
+      "standard_error": 0.10838272057691019,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.456207818467864,
+        -4.03135536071344
+      ],
+      "model_summary": "OLS, HC2 robust SE. formula: y ~ treatment + baseline_energy_use + baseline_imputed + C(fe_block). n=196, R2=0.9860, n_block_levels=28, n_treated=90, n_control=106.",
+      "estimand": "one_week_average_daily_energy_use",
+      "decision_notes": [
+        "Primary (RQ1). ITT effect of the first feedback letter on average daily energy use during the one-week outcome period (Aug 22-28, 2018). OLS with block fixed effects (development x bedroom group) and HC2 robust SE; baseline daily energy use (Aug 1-14, day-level, imputed per plan) and an imputed-baseline indicator as covariates. Invalid (is_valid==0) readings treated as missing; endpoints selected as first valid reading >= period start and last valid reading <= period stop, with T/T* rescaling for shortfall. Units with <75% of the period observed are excluded. Non-personalized-letter exclusions could not be applied (no letter-type field)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average daily energy use (kWh/day), eight_week",
+      "estimate": -4.117381068540828,
+      "standard_error": 0.1044273296626689,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.32205487368135,
+        -3.9127072634003057
+      ],
+      "model_summary": "OLS, HC2 robust SE. formula: y ~ treatment + baseline_energy_use + baseline_imputed + C(fe_block). n=196, R2=0.9868, n_block_levels=28, n_treated=90, n_control=106.",
+      "estimand": "eight_week_average_daily_energy_use",
+      "decision_notes": [
+        "Primary (RQ2). ITT effect of four feedback letters on average daily energy use during the eight-week outcome period (Aug 22-Oct 16, 2018). OLS with block fixed effects (development x bedroom group) and HC2 robust SE; baseline daily energy use (Aug 1-14, day-level, imputed per plan) and an imputed-baseline indicator as covariates. Invalid (is_valid==0) readings treated as missing; endpoints selected as first valid reading >= period start and last valid reading <= period stop, with T/T* rescaling for shortfall. Units with <75% of the period observed are excluded. Non-personalized-letter exclusions could not be applied (no letter-type field)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average daily energy use (kWh/day), first_day",
+      "estimate": -4.144411658697792,
+      "standard_error": 0.14480983203254205,
+      "p_value": 3.823064182948329e-180,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.4282337140888695,
+        -3.860589603306715
+      ],
+      "model_summary": "OLS, HC2 robust SE. formula: y ~ treatment + baseline_energy_use + baseline_imputed + C(fe_block). n=196, R2=0.9731, n_block_levels=28, n_treated=90, n_control=106.",
+      "estimand": "first_day_average_daily_energy_use",
+      "decision_notes": [
+        "Secondary (shorter period). ITT effect on energy use on the first full day after expected receipt (Aug 22). OLS with block fixed effects (development x bedroom group) and HC2 robust SE; baseline daily energy use (Aug 1-14, day-level, imputed per plan) and an imputed-baseline indicator as covariates. Invalid (is_valid==0) readings treated as missing; endpoints selected as first valid reading >= period start and last valid reading <= period stop, with T/T* rescaling for shortfall. Units with <75% of the period observed are excluded. Non-personalized-letter exclusions could not be applied (no letter-type field)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average daily energy use (kWh/day), late_4wk",
+      "estimate": -4.08120945328864,
+      "standard_error": 0.1041116551632883,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.285264547779539,
+        -3.8771543587977413
+      ],
+      "model_summary": "OLS, HC2 robust SE. formula: y ~ treatment + baseline_energy_use + baseline_imputed + C(fe_block). n=196, R2=0.9868, n_block_levels=28, n_treated=90, n_control=106.",
+      "estimand": "late_period_weeks_5_to_8_average_daily_energy_use",
+      "decision_notes": [
+        "Secondary / attenuation. ITT effect on average daily energy use during weeks 5-8 of the letters period (Sep 19-Oct 16, 2018). OLS with block fixed effects (development x bedroom group) and HC2 robust SE; baseline daily energy use (Aug 1-14, day-level, imputed per plan) and an imputed-baseline indicator as covariates. Invalid (is_valid==0) readings treated as missing; endpoints selected as first valid reading >= period start and last valid reading <= period stop, with T/T* rescaling for shortfall. Units with <75% of the period observed are excluded. Non-personalized-letter exclusions could not be applied (no letter-type field)."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 210.347,
+  "llm_calls": 16,
+  "llm_tokens": 72410,
+  "llm_cost": 0.015895,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.015895,
+    "prompt_tokens": 47171,
+    "completion_tokens": 8898,
+    "reasoning_tokens": 16341,
+    "total_tokens": 72410,
+    "steps": 16
+  },
+  "spec_audit": [
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Fixed effect 'bedroom_block' from spec is missing in generated code.",
+      "spec_item": "fixed_effect=bedroom_block",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Fixed effect 'bedroom_block' from spec is missing in generated code.",
+      "spec_item": "fixed_effect=bedroom_block",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Fixed effect 'bedroom_block' from spec is missing in generated code.",
+      "spec_item": "fixed_effect=bedroom_block",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Fixed effect 'bedroom_block' from spec is missing in generated code.",
+      "spec_item": "fixed_effect=bedroom_block",
+      "code_evidence": ""
+    }
+  ],
+  "security_issues": [
+    "Dangerous call: open()"
+  ],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

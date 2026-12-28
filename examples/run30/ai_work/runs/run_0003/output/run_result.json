@@ -1,0 +1,256 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0003",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "average_daily_energy_use_kwh",
+      "estimate": -4.2335123953295035,
+      "standard_error": 0.10147062547413606,
+      "p_value": 0.0,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.432391166747562,
+        -4.034633623911445
+      ],
+      "model_summary": "OLS: avg_daily_energy_use ~ treatment + baseline_avg_daily + missing_baseline + C(block=development x bedroom_block); HC2 robust SE; n=195; R2=0.9872",
+      "estimand": "ITT effect of energy-feedback letters on average daily energy use, one week after expected receipt (Aug 22-28, 2018).",
+      "decision_notes": [
+        "Primary RQ1. Baseline covariate = Aug 1-14 average daily use. Units excluded for <75% observed outcome window: 0. Singleton block cells dropped: 1 observation(s). Missing-baseline indicator = variables flagged in baseline endpoint extrapolation (3 unit(s) = 1)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_kwh",
+      "estimate": -4.10469436883424,
+      "standard_error": 0.09672833026744015,
+      "p_value": 0.0,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.294278412443118,
+        -3.9151103252253616
+      ],
+      "model_summary": "OLS: avg_daily_energy_use ~ treatment + baseline_avg_daily + missing_baseline + C(block=development x bedroom_block); HC2 robust SE; n=195; R2=0.9883",
+      "estimand": "ITT effect of energy-feedback letters on average daily energy use, eight weeks after expected receipt (Aug 22 - Oct 16, 2018).",
+      "decision_notes": [
+        "Primary RQ2. Baseline covariate = Aug 1-14 average daily use. Units excluded for <75% observed outcome window: 0. Singleton block cells dropped: 1 observation(s). Missing-baseline indicator = variables flagged in baseline endpoint extrapolation (3 unit(s) = 1)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_kwh",
+      "estimate": -4.2335123953295035,
+      "standard_error": 0.10147062547413606,
+      "p_value": 0.0,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.432391166747562,
+        -4.034633623911445
+      ],
+      "model_summary": "OLS: avg_daily_energy_use ~ treatment + baseline_avg_daily + missing_baseline + C(block=development x bedroom_block); HC2 robust SE; n=195; R2=0.9872",
+      "estimand": "Secondary: ITT effect on average daily energy use during outcome week 1 (7-day window starting Aug 22, 2018).",
+      "decision_notes": [
+        "Secondary by-week estimand. Units excluded for <75% observed outcome window: 0. Singleton block cells dropped: 1 observation(s). Missing-baseline indicator = variables flagged in baseline endpoint extrapolation (3 unit(s) = 1)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_kwh",
+      "estimate": -4.069288241584175,
+      "standard_error": 0.1072929291984629,
+      "p_value": 0.0,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.279578518608968,
+        -3.8589979645593817
+      ],
+      "model_summary": "OLS: avg_daily_energy_use ~ treatment + baseline_avg_daily + missing_baseline + C(block=development x bedroom_block); HC2 robust SE; n=195; R2=0.9854",
+      "estimand": "Secondary: ITT effect on average daily energy use during outcome week 2 (7-day window starting Aug 22, 2018).",
+      "decision_notes": [
+        "Secondary by-week estimand. Units excluded for <75% observed outcome window: 0. Singleton block cells dropped: 1 observation(s). Missing-baseline indicator = variables flagged in baseline endpoint extrapolation (3 unit(s) = 1)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_kwh",
+      "estimate": -4.154708746497972,
+      "standard_error": 0.11863506148454056,
+      "p_value": 1.0810249217571658e-268,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.387229194311367,
+        -3.9221882986845777
+      ],
+      "model_summary": "OLS: avg_daily_energy_use ~ treatment + baseline_avg_daily + missing_baseline + C(block=development x bedroom_block); HC2 robust SE; n=195; R2=0.9827",
+      "estimand": "Secondary: ITT effect on average daily energy use during outcome week 3 (7-day window starting Aug 22, 2018).",
+      "decision_notes": [
+        "Secondary by-week estimand. Units excluded for <75% observed outcome window: 0. Singleton block cells dropped: 1 observation(s). Missing-baseline indicator = variables flagged in baseline endpoint extrapolation (3 unit(s) = 1)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_kwh",
+      "estimate": -4.101438177262594,
+      "standard_error": 0.11672231456953129,
+      "p_value": 1.7465813324578552e-270,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.33020971001103,
+        -3.8726666445141578
+      ],
+      "model_summary": "OLS: avg_daily_energy_use ~ treatment + baseline_avg_daily + missing_baseline + C(block=development x bedroom_block); HC2 robust SE; n=195; R2=0.9824",
+      "estimand": "Secondary: ITT effect on average daily energy use during outcome week 4 (7-day window starting Aug 22, 2018).",
+      "decision_notes": [
+        "Secondary by-week estimand. Units excluded for <75% observed outcome window: 0. Singleton block cells dropped: 1 observation(s). Missing-baseline indicator = variables flagged in baseline endpoint extrapolation (3 unit(s) = 1)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_kwh",
+      "estimate": -4.089461657265885,
+      "standard_error": 0.10527495276626024,
+      "p_value": 0.0,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.295796773161911,
+        -3.88312654136986
+      ],
+      "model_summary": "OLS: avg_daily_energy_use ~ treatment + baseline_avg_daily + missing_baseline + C(block=development x bedroom_block); HC2 robust SE; n=195; R2=0.9852",
+      "estimand": "Secondary: ITT effect on average daily energy use during outcome week 5 (7-day window starting Aug 22, 2018).",
+      "decision_notes": [
+        "Secondary by-week estimand. Units excluded for <75% observed outcome window: 0. Singleton block cells dropped: 1 observation(s). Missing-baseline indicator = variables flagged in baseline endpoint extrapolation (3 unit(s) = 1)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_kwh",
+      "estimate": -4.04036777829617,
+      "standard_error": 0.10651803579492772,
+      "p_value": 0.0,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.249139292158177,
+        -3.8315962644341637
+      ],
+      "model_summary": "OLS: avg_daily_energy_use ~ treatment + baseline_avg_daily + missing_baseline + C(block=development x bedroom_block); HC2 robust SE; n=195; R2=0.9853",
+      "estimand": "Secondary: ITT effect on average daily energy use during outcome week 6 (7-day window starting Aug 22, 2018).",
+      "decision_notes": [
+        "Secondary by-week estimand. Units excluded for <75% observed outcome window: 0. Singleton block cells dropped: 1 observation(s). Missing-baseline indicator = variables flagged in baseline endpoint extrapolation (3 unit(s) = 1)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_kwh",
+      "estimate": -4.085325913510145,
+      "standard_error": 0.10854891831224805,
+      "p_value": 5.5846458080554e-310,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.2980778839629314,
+        -3.8725739430573585
+      ],
+      "model_summary": "OLS: avg_daily_energy_use ~ treatment + baseline_avg_daily + missing_baseline + C(block=development x bedroom_block); HC2 robust SE; n=195; R2=0.9854",
+      "estimand": "Secondary: ITT effect on average daily energy use during outcome week 7 (7-day window starting Aug 22, 2018).",
+      "decision_notes": [
+        "Secondary by-week estimand. Units excluded for <75% observed outcome window: 0. Singleton block cells dropped: 1 observation(s). Missing-baseline indicator = variables flagged in baseline endpoint extrapolation (3 unit(s) = 1)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_kwh",
+      "estimate": -4.063391084874853,
+      "standard_error": 0.10295096605408917,
+      "p_value": 0.0,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.2651712705144735,
+        -3.8616108992352327
+      ],
+      "model_summary": "OLS: avg_daily_energy_use ~ treatment + baseline_avg_daily + missing_baseline + C(block=development x bedroom_block); HC2 robust SE; n=195; R2=0.9862",
+      "estimand": "Secondary: ITT effect on average daily energy use during outcome week 8 (7-day window starting Aug 22, 2018).",
+      "decision_notes": [
+        "Secondary by-week estimand. Units excluded for <75% observed outcome window: 0. Singleton block cells dropped: 1 observation(s). Missing-baseline indicator = variables flagged in baseline endpoint extrapolation (3 unit(s) = 1)."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 275.147,
+  "llm_calls": 19,
+  "llm_tokens": 58833,
+  "llm_cost": 0.019743,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.019743,
+    "prompt_tokens": 29145,
+    "completion_tokens": 10551,
+    "reasoning_tokens": 19137,
+    "total_tokens": 58833,
+    "steps": 19
+  },
+  "spec_audit": [
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    }
+  ],
+  "security_issues": [
+    "Dangerous import: os",
+    "Potentially dangerous call: os.path.dirname()",
+    "Potentially dangerous call: os.path.dirname()",
+    "Potentially dangerous call: os.path.join()",
+    "Potentially dangerous call: os.path.join()",
+    "Potentially dangerous call: os.path.abspath()",
+    "Dangerous call: open()"
+  ],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

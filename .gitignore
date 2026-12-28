@@ -89,3 +89,9 @@ opencode.json
 /ai_work/
 examples/nycha_attempt2/raw_data/nycha_energy.csv
 examples/nycha_attempt2/raw_data/nycha_energy.csv
+
+# run30 shared example: keep analysis artifacts; ignore bulky inputs + agent logs
+examples/run30/input/
+examples/run30/ai_work/runs/*/input/
+examples/run30/ai_work/runs/*/output/opencode_stdout.txt
+examples/run30/ai_work/runs/*/output/opencode_stderr.txt

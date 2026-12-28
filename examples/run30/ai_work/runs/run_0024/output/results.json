@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0024",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "average daily energy use (kWh/day) during the one week (Aug 22-28, 2018)",
+      "estimate": -4.234610648763139,
+      "standard_error": 0.10693545511619862,
+      "p_value": 3.570577709715112e-86,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.444200289461288,
+        -4.02502100806499
+      ],
+      "model_summary": "OLS ITT: avg_daily_energy ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(block); vcov=HC2; n=196, R2=0.9861; block = development x bedroom_block; estimate = treatment (letter) coefficient in kWh/day.",
+      "estimand": "Intent-to-treat effect of random assignment to the energy-feedback letter group on average daily energy use over the one week (Aug 22-28, 2018)",
+      "decision_notes": [
+        "Outcome derived from cumulative_kwh 15-min WEM readings via the plan endpoint rule (first valid reading >= t0, last valid reading <= t1; extrapolate total by T/T*). Invalid readings (is_valid==0) treated as missing. Analytic sample requires observed span >= 75% of the period. Baseline covariate = imputed-mean of 14 daily baseline values (Aug 1-14); missing baseline days imputed from same-bedrooms units in the same development and flagged by baseline_imputed_indicator. HC2 robust SE per plan. Block FE = randomization block (development x bedroom size group)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average daily energy use (kWh/day) during the eight weeks (Aug 22-Oct 16, 2018)",
+      "estimate": -4.108294208853456,
+      "standard_error": 0.10259989242329279,
+      "p_value": 6.784534441423245e-87,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.309386302820794,
+        -3.9072021148861182
+      ],
+      "model_summary": "OLS ITT: avg_daily_energy ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(block); vcov=HC2; n=196, R2=0.9871; block = development x bedroom_block; estimate = treatment (letter) coefficient in kWh/day.",
+      "estimand": "Intent-to-treat effect of random assignment to the energy-feedback letter group on average daily energy use over the eight weeks (Aug 22-Oct 16, 2018)",
+      "decision_notes": [
+        "Outcome derived from cumulative_kwh 15-min WEM readings via the plan endpoint rule (first valid reading >= t0, last valid reading <= t1; extrapolate total by T/T*). Invalid readings (is_valid==0) treated as missing. Analytic sample requires observed span >= 75% of the period. Baseline covariate = imputed-mean of 14 daily baseline values (Aug 1-14); missing baseline days imputed from same-bedrooms units in the same development and flagged by baseline_imputed_indicator. HC2 robust SE per plan. Block FE = randomization block (development x bedroom size group)."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 145.766,
+  "llm_calls": 20,
+  "llm_tokens": 39547,
+  "llm_cost": 0.015778,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.015778,
+    "prompt_tokens": 15877,
+    "completion_tokens": 5442,
+    "reasoning_tokens": 18228,
+    "total_tokens": 39547,
+    "steps": 20
+  },
+  "spec_audit": [],
+  "security_issues": [
+    "Dangerous import: os",
+    "Dangerous call: open()"
+  ],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

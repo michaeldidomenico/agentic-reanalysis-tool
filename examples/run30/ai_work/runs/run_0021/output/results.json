@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0021",
+  "validation_status": "rejected",
+  "primary_results": [],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 191.359,
+  "llm_calls": 26,
+  "llm_tokens": 111680,
+  "llm_cost": 0.022139,
+  "error": "Results validation: Result[0] failed schema validation: 1 validation error for ResultRecord\nconfidence_interval\n  Input should be a valid list [type=list_type, input_value={'level': 0.95, 'lower': ...079, 'upper': -4.043252}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_typ",
+  "llm_usage": {
+    "cost": 0.022139,
+    "prompt_tokens": 85533,
+    "completion_tokens": 15791,
+    "reasoning_tokens": 10356,
+    "total_tokens": 111680,
+    "steps": 26
+  }
+}

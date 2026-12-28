@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0015",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "average_daily_energy_use_one_week",
+      "estimate": -4.225421462998465,
+      "standard_error": 0.1075790717291268,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.436272569077805,
+        -4.014570356919125
+      ],
+      "model_summary": "{'formula': 'y ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(block)', 'vcov': 'HC2', 'r_squared': 0.9860875034228785, 'treatment_mean_kwh_per_day': 16.236259463723894, 'control_mean_kwh_per_day': 21.11516721652922, 'n_treated': 90, 'n_control': 106, 'n_blocks': 28, 'effect_pct_of_control_mean': -20.011309499319296, 'n_dropped_lt75pct_coverage': 0, 'baseline_imputed_units_in_sample': 24}",
+      "estimand": "ITT effect of mailed energy-feedback letter(s) on average daily electricity use (kWh/day) during the one week outcome period",
+      "decision_notes": [
+        "OLS with HC2 robust SEs per plan. Outcome derived from cumulative 15-min WEM readings via endpoint differences with T*/T rescaling; invalid readings (is_valid==0) treated as missing. Baseline is the mean of 14 daily (midnight-to-midnight) values; missing baseline days imputed with same-development/same-bedroom-block valid-unit means and flagged. Block FE = development x bedroom-size group. Units with <75% of the outcome period observed excluded."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_eight_week",
+      "estimate": -4.099183509888674,
+      "standard_error": 0.1030780871278594,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.30121284825456,
+        -3.8971541715227884
+      ],
+      "model_summary": "{'formula': 'y ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(block)', 'vcov': 'HC2', 'r_squared': 0.9872350289403279, 'treatment_mean_kwh_per_day': 15.926408566546133, 'control_mean_kwh_per_day': 20.67434249837284, 'n_treated': 90, 'n_control': 106, 'n_blocks': 28, 'effect_pct_of_control_mean': -19.827394802090065, 'n_dropped_lt75pct_coverage': 0, 'baseline_imputed_units_in_sample': 24}",
+      "estimand": "ITT effect of mailed energy-feedback letter(s) on average daily electricity use (kWh/day) during the eight week outcome period",
+      "decision_notes": [
+        "OLS with HC2 robust SEs per plan. Outcome derived from cumulative 15-min WEM readings via endpoint differences with T*/T rescaling; invalid readings (is_valid==0) treated as missing. Baseline is the mean of 14 daily (midnight-to-midnight) values; missing baseline days imputed with same-development/same-bedroom-block valid-unit means and flagged. Block FE = development x bedroom-size group. Units with <75% of the outcome period observed excluded."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 155.782,
+  "llm_calls": 15,
+  "llm_tokens": 58877,
+  "llm_cost": 0.013984,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.013984,
+    "prompt_tokens": 37006,
+    "completion_tokens": 8130,
+    "reasoning_tokens": 13741,
+    "total_tokens": 58877,
+    "steps": 15
+  },
+  "spec_audit": [],
+  "security_issues": [
+    "Dangerous import: os",
+    "Potentially dangerous call: os.path.dirname()",
+    "Potentially dangerous call: os.path.dirname()",
+    "Potentially dangerous call: os.path.join()",
+    "Potentially dangerous call: os.path.join()",
+    "Potentially dangerous call: os.path.abspath()",
+    "Dangerous call: open()"
+  ],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

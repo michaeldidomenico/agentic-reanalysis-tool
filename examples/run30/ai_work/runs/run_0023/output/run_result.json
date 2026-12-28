@@ -1,0 +1,239 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0023",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "Average daily energy use (kWh/day), one-week outcome period (2018-08-22 to 2018-08-28)",
+      "estimate": -4.240747,
+      "standard_error": 0.101796,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.440263,
+        -4.041231
+      ],
+      "model_summary": "{'formula': 'one_week_avg_daily ~ treatment + baseline_avg_daily + C(block)', 'model_family': 'OLS', 'vcov_type': 'HC2 (heteroskedasticity-robust)', 'n_analytic': 196, 'r_squared': 0.987064, 'adj_r_squared': 0.984805, 'residual_std_kwh_per_day': 0.671692, 'mean_outcome_kwh_per_day': 18.874852, 'sd_outcome_kwh_per_day': 5.448962, 'baseline_coef_kwh_per_day': 0.903594, 'n_blocks': 28, 'n_treated': 90, 'n_control': 106}",
+      "estimand": "ITT effect of energy-feedback letter assignment on average daily energy use during the week after the first letter (RQ1, primary).",
+      "decision_notes": [
+        "PRIMARY RQ1. Y = (cum_kwh(2018-08-29 00:00) - cum_kwh(2018-08-22 00:00)) / 7; is_valid==0 treated as missing; endpoint extrapolation Y=Y*(T/T*). Units with <75% of the 7-day window observed excluded (none). Model: OLS with baseline average daily energy use (Aug 1-14) as covariate and development x bedroom-block fixed effects; HC2 robust SEs (plan text mandates HC2; the advisory spec's 'nonrobust' is overridden). No multiplicity adjustment."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), eight-week outcome period (2018-08-22 to 2018-10-16)",
+      "estimate": -4.110255,
+      "standard_error": 0.09677,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.299922,
+        -3.920589
+      ],
+      "model_summary": "{'formula': 'eight_week_avg_daily ~ treatment + baseline_avg_daily + C(block)', 'model_family': 'OLS', 'vcov_type': 'HC2 (heteroskedasticity-robust)', 'n_analytic': 196, 'r_squared': 0.98828, 'adj_r_squared': 0.986232, 'residual_std_kwh_per_day': 0.627798, 'mean_outcome_kwh_per_day': 18.494169, 'sd_outcome_kwh_per_day': 5.350397, 'baseline_coef_kwh_per_day': 0.893319, 'n_blocks': 28, 'n_treated': 90, 'n_control': 106}",
+      "estimand": "ITT effect of energy-feedback letter assignment on average daily energy use during the eight weeks after the first letter (RQ2, primary).",
+      "decision_notes": [
+        "PRIMARY RQ2. Y = (cum_kwh(2018-10-17 00:00) - cum_kwh(2018-08-22 00:00)) / 56. Data end 2018-10-16 23:45, so the last valid reading proxies the 00:00 endpoint and Y is rescaled by T/T*. Same covariates, FE, exclusions and HC2 SEs as RQ1. One-week period is embedded in this window; per the plan no multiplicity adjustment is made."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), week2 (2018-08-29 to 2018-09-05)",
+      "estimate": -4.073363,
+      "standard_error": 0.106777,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.282642,
+        -3.864084
+      ],
+      "model_summary": "{'formula': 'week2_avg_daily ~ treatment + baseline_avg_daily + C(block)', 'model_family': 'OLS', 'vcov_type': 'HC2 (heteroskedasticity-robust)', 'n_analytic': 196, 'r_squared': 0.985409, 'adj_r_squared': 0.98286, 'residual_std_kwh_per_day': 0.697197, 'mean_outcome_kwh_per_day': 18.456608, 'sd_outcome_kwh_per_day': 5.325358, 'baseline_coef_kwh_per_day': 0.890417, 'n_blocks': 28, 'n_treated': 90, 'n_control': 106}",
+      "estimand": "Secondary/exploratory ITT effect on average daily energy use during week2 of the post-letter period (attenuation-over-time analysis).",
+      "decision_notes": [
+        "SECONDARY (exploratory, plan's 'by week' secondary outcome). Weekly average daily energy use inside the eight-week window; week 1 (2018-08-22..28) is the primary one-week estimand and is reported as RQ1. Same covariates, FE, exclusions and HC2 SEs. Purely exploratory; no confirmatory inference."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), week3 (2018-09-05 to 2018-09-12)",
+      "estimate": -4.161259,
+      "standard_error": 0.118677,
+      "p_value": 2.39739e-269,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.393861,
+        -3.928657
+      ],
+      "model_summary": "{'formula': 'week3_avg_daily ~ treatment + baseline_avg_daily + C(block)', 'model_family': 'OLS', 'vcov_type': 'HC2 (heteroskedasticity-robust)', 'n_analytic': 196, 'r_squared': 0.982635, 'adj_r_squared': 0.979601, 'residual_std_kwh_per_day': 0.767623, 'mean_outcome_kwh_per_day': 18.438893, 'sd_outcome_kwh_per_day': 5.374549, 'baseline_coef_kwh_per_day': 0.897818, 'n_blocks': 28, 'n_treated': 90, 'n_control': 106}",
+      "estimand": "Secondary/exploratory ITT effect on average daily energy use during week3 of the post-letter period (attenuation-over-time analysis).",
+      "decision_notes": [
+        "SECONDARY (exploratory, plan's 'by week' secondary outcome). Weekly average daily energy use inside the eight-week window; week 1 (2018-08-22..28) is the primary one-week estimand and is reported as RQ1. Same covariates, FE, exclusions and HC2 SEs. Purely exploratory; no confirmatory inference."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), week4 (2018-09-12 to 2018-09-19)",
+      "estimate": -4.104442,
+      "standard_error": 0.116587,
+      "p_value": 1.68024e-271,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.332949,
+        -3.875936
+      ],
+      "model_summary": "{'formula': 'week4_avg_daily ~ treatment + baseline_avg_daily + C(block)', 'model_family': 'OLS', 'vcov_type': 'HC2 (heteroskedasticity-robust)', 'n_analytic': 196, 'r_squared': 0.982549, 'adj_r_squared': 0.979501, 'residual_std_kwh_per_day': 0.760721, 'mean_outcome_kwh_per_day': 18.430542, 'sd_outcome_kwh_per_day': 5.313207, 'baseline_coef_kwh_per_day': 0.873357, 'n_blocks': 28, 'n_treated': 90, 'n_control': 106}",
+      "estimand": "Secondary/exploratory ITT effect on average daily energy use during week4 of the post-letter period (attenuation-over-time analysis).",
+      "decision_notes": [
+        "SECONDARY (exploratory, plan's 'by week' secondary outcome). Weekly average daily energy use inside the eight-week window; week 1 (2018-08-22..28) is the primary one-week estimand and is reported as RQ1. Same covariates, FE, exclusions and HC2 SEs. Purely exploratory; no confirmatory inference."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), week5 (2018-09-19 to 2018-09-26)",
+      "estimate": -4.095039,
+      "standard_error": 0.10525,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.301324,
+        -3.888754
+      ],
+      "model_summary": "{'formula': 'week5_avg_daily ~ treatment + baseline_avg_daily + C(block)', 'model_family': 'OLS', 'vcov_type': 'HC2 (heteroskedasticity-robust)', 'n_analytic': 196, 'r_squared': 0.985201, 'adj_r_squared': 0.982615, 'residual_std_kwh_per_day': 0.705401, 'mean_outcome_kwh_per_day': 18.469423, 'sd_outcome_kwh_per_day': 5.349993, 'baseline_coef_kwh_per_day': 0.893559, 'n_blocks': 28, 'n_treated': 90, 'n_control': 106}",
+      "estimand": "Secondary/exploratory ITT effect on average daily energy use during week5 of the post-letter period (attenuation-over-time analysis).",
+      "decision_notes": [
+        "SECONDARY (exploratory, plan's 'by week' secondary outcome). Weekly average daily energy use inside the eight-week window; week 1 (2018-08-22..28) is the primary one-week estimand and is reported as RQ1. Same covariates, FE, exclusions and HC2 SEs. Purely exploratory; no confirmatory inference."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), week6 (2018-09-26 to 2018-10-03)",
+      "estimate": -4.045568,
+      "standard_error": 0.106275,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.253863,
+        -3.837273
+      ],
+      "model_summary": "{'formula': 'week6_avg_daily ~ treatment + baseline_avg_daily + C(block)', 'model_family': 'OLS', 'vcov_type': 'HC2 (heteroskedasticity-robust)', 'n_analytic': 196, 'r_squared': 0.985338, 'adj_r_squared': 0.982777, 'residual_std_kwh_per_day': 0.69953, 'mean_outcome_kwh_per_day': 18.389117, 'sd_outcome_kwh_per_day': 5.330245, 'baseline_coef_kwh_per_day': 0.899208, 'n_blocks': 28, 'n_treated': 90, 'n_control': 106}",
+      "estimand": "Secondary/exploratory ITT effect on average daily energy use during week6 of the post-letter period (attenuation-over-time analysis).",
+      "decision_notes": [
+        "SECONDARY (exploratory, plan's 'by week' secondary outcome). Weekly average daily energy use inside the eight-week window; week 1 (2018-08-22..28) is the primary one-week estimand and is reported as RQ1. Same covariates, FE, exclusions and HC2 SEs. Purely exploratory; no confirmatory inference."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), week7 (2018-10-03 to 2018-10-10)",
+      "estimate": -4.092839,
+      "standard_error": 0.108796,
+      "p_value": 1.03504e-309,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.306076,
+        -3.879603
+      ],
+      "model_summary": "{'formula': 'week7_avg_daily ~ treatment + baseline_avg_daily + C(block)', 'model_family': 'OLS', 'vcov_type': 'HC2 (heteroskedasticity-robust)', 'n_analytic': 196, 'r_squared': 0.985306, 'adj_r_squared': 0.982739, 'residual_std_kwh_per_day': 0.705837, 'mean_outcome_kwh_per_day': 18.474398, 'sd_outcome_kwh_per_day': 5.372481, 'baseline_coef_kwh_per_day': 0.895999, 'n_blocks': 28, 'n_treated': 90, 'n_control': 106}",
+      "estimand": "Secondary/exploratory ITT effect on average daily energy use during week7 of the post-letter period (attenuation-over-time analysis).",
+      "decision_notes": [
+        "SECONDARY (exploratory, plan's 'by week' secondary outcome). Weekly average daily energy use inside the eight-week window; week 1 (2018-08-22..28) is the primary one-week estimand and is reported as RQ1. Same covariates, FE, exclusions and HC2 SEs. Purely exploratory; no confirmatory inference."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), week8 (2018-10-10 to 2018-10-17)",
+      "estimate": -4.068614,
+      "standard_error": 0.102861,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.270218,
+        -3.86701
+      ],
+      "model_summary": "{'formula': 'week8_avg_daily ~ treatment + baseline_avg_daily + C(block)', 'model_family': 'OLS', 'vcov_type': 'HC2 (heteroskedasticity-robust)', 'n_analytic': 196, 'r_squared': 0.986189, 'adj_r_squared': 0.983777, 'residual_std_kwh_per_day': 0.685162, 'mean_outcome_kwh_per_day': 18.426643, 'sd_outcome_kwh_per_day': 5.379245, 'baseline_coef_kwh_per_day': 0.893046, 'n_blocks': 28, 'n_treated': 90, 'n_control': 106}",
+      "estimand": "Secondary/exploratory ITT effect on average daily energy use during week8 of the post-letter period (attenuation-over-time analysis).",
+      "decision_notes": [
+        "SECONDARY (exploratory, plan's 'by week' secondary outcome). Weekly average daily energy use inside the eight-week window; week 1 (2018-08-22..28) is the primary one-week estimand and is reported as RQ1. Same covariates, FE, exclusions and HC2 SEs. Purely exploratory; no confirmatory inference."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 234.28,
+  "llm_calls": 16,
+  "llm_tokens": 45207,
+  "llm_cost": 0.013971,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.013971,
+    "prompt_tokens": 21244,
+    "completion_tokens": 11692,
+    "reasoning_tokens": 12271,
+    "total_tokens": 45207,
+    "steps": 16
+  },
+  "spec_audit": [
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    }
+  ],
+  "security_issues": [
+    "Dangerous import: os",
+    "Potentially dangerous call: os.path.dirname()",
+    "Potentially dangerous call: os.path.dirname()",
+    "Potentially dangerous call: os.path.join()",
+    "Potentially dangerous call: os.path.join()",
+    "Potentially dangerous call: os.path.abspath()",
+    "Dangerous call: open()"
+  ],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

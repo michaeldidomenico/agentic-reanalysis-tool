@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0022",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "average_daily_energy_use_one_week",
+      "estimate": -4.244483753890461,
+      "standard_error": 0.10184453468201937,
+      "p_value": 0.0,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.44409537388946,
+        -4.044872133891462
+      ],
+      "model_summary": "OLS: average_daily_energy_use_one_week ~ treatment + baseline_energy_use + C(block); block = development x bedroom_block x baseline_imputed_indicator; HC2 heteroskedasticity-robust SEs; n=195, R2=0.9870",
+      "estimand": "ITT effect of the first energy-feedback letter on average daily energy use during the one week after expected receipt",
+      "decision_notes": [
+        "Outcome = average daily energy use (kWh/day), Aug 22 - Aug 28, 2018, derived from cumulative 15-minute WEM readings via Y=cum(t1*)-cum(t0*) with the plan's endpoint substitution/extrapolation (avg daily = Y*/span_days). Invalid readings (is_valid==0) excluded. Excluded units with <75% outcome coverage (T*<0.75T) and singleton block cells. baseline_imputed_indicator is 1 for every unit (all units have malfunctioning-sensor baseline readings) so it is collinear with the intercept and dropped from the estimation formula; the block fixed effects therefore reduce to development x bedroom_block. Non-personalised-letter exclusion not applicable (no such field). Effect = -4.244 kWh/day vs control mean 21.083 (-20.1%). CI = [-4.444, -4.045], p = 0."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_eight_week",
+      "estimate": -4.112547247700138,
+      "standard_error": 0.0968177365673832,
+      "p_value": 0.0,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.302306524436895,
+        -3.9227879709633804
+      ],
+      "model_summary": "OLS: average_daily_energy_use_eight_week ~ treatment + baseline_energy_use + C(block); block = development x bedroom_block x baseline_imputed_indicator; HC2 heteroskedasticity-robust SEs; n=195, R2=0.9882",
+      "estimand": "ITT effect of four energy-feedback letters on average daily energy use during the eight weeks after expected receipt",
+      "decision_notes": [
+        "Outcome = average daily energy use (kWh/day), Aug 22 - Oct 16, 2018, derived from cumulative 15-minute WEM readings via Y=cum(t1*)-cum(t0*) with the plan's endpoint substitution/extrapolation (avg daily = Y*/span_days). Invalid readings (is_valid==0) excluded. Excluded units with <75% outcome coverage (T*<0.75T) and singleton block cells. baseline_imputed_indicator is 1 for every unit (all units have malfunctioning-sensor baseline readings) so it is collinear with the intercept and dropped from the estimation formula; the block fixed effects therefore reduce to development x bedroom_block. Non-personalised-letter exclusion not applicable (no such field). Effect = -4.113 kWh/day vs control mean 20.637 (-19.9%). CI = [-4.302, -3.923], p = 0."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 131.871,
+  "llm_calls": 18,
+  "llm_tokens": 65228,
+  "llm_cost": 0.015209,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.015209,
+    "prompt_tokens": 40679,
+    "completion_tokens": 6214,
+    "reasoning_tokens": 18335,
+    "total_tokens": 65228,
+    "steps": 18
+  },
+  "spec_audit": [],
+  "security_issues": [
+    "Dangerous import: os",
+    "Potentially dangerous call: os.path.join()",
+    "Potentially dangerous call: os.path.join()",
+    "Dangerous call: open()"
+  ],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

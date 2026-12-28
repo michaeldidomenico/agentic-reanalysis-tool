@@ -1,0 +1,207 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0014",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "avg_daily_energy_kwh_one_week",
+      "estimate": -4.239481,
+      "standard_error": 0.103051,
+      "p_value": 5.363858477008206e-88,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.441458,
+        -4.037504
+      ],
+      "model_summary": "OLS avg_daily_kwh ~ treatment + baseline_avg + C(development x bedroom_block x missing_baseline); HC2 robust SE; N=196; R2=0.9873; baseline_avg coef=0.9005",
+      "estimand": "ITT effect of energy-feedback letters on average daily energy use over the one-week period (2018-08-22 to 2018-08-28)",
+      "decision_notes": [
+        "Outcome = average daily energy use (kWh/day) built from 15-min cumulative WEM readings: Y* = kWh(t1*)-kWh(t0*) over the observed span, extrapolated to the full period by T/T* (plan endpoint rule). Invalid readings (is_valid==0) treated as missing; t0*=first valid reading >= period start, t1*=last valid reading <= period end. Baseline covariate = baseline average daily energy use (Aug 1-14). Block FE = development x bedroom-size group x missing-baseline indicator (plan Table 2 + plan section Statistical Models); the missing-baseline indicator is carried by the block and only 3 units are flagged, so adding it again as a covariate is not identified and leaves the treatment estimate unchanged. Analytic sample keeps units with >=75% of the outcome period observed (196 units qualify). ITT coefficient on `treatment`; HC2 robust SE; two-tailed test; no multiple-comparison adjustment (plan). Plan's non-personalized-letter exclusions are not applicable: the raw data contain no letter-personalization field."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_energy_kwh_eight_week",
+      "estimate": -4.107529,
+      "standard_error": 0.098616,
+      "p_value": 8.492768397190673e-89,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.300813,
+        -3.914245
+      ],
+      "model_summary": "OLS avg_daily_kwh ~ treatment + baseline_avg + C(development x bedroom_block x missing_baseline); HC2 robust SE; N=196; R2=0.9884; baseline_avg coef=0.8926",
+      "estimand": "ITT effect of energy-feedback letters on average daily energy use over the eight-week period (2018-08-22 to 2018-10-16)",
+      "decision_notes": [
+        "Outcome = average daily energy use (kWh/day) built from 15-min cumulative WEM readings: Y* = kWh(t1*)-kWh(t0*) over the observed span, extrapolated to the full period by T/T* (plan endpoint rule). Invalid readings (is_valid==0) treated as missing; t0*=first valid reading >= period start, t1*=last valid reading <= period end. Baseline covariate = baseline average daily energy use (Aug 1-14). Block FE = development x bedroom-size group x missing-baseline indicator (plan Table 2 + plan section Statistical Models); the missing-baseline indicator is carried by the block and only 3 units are flagged, so adding it again as a covariate is not identified and leaves the treatment estimate unchanged. Analytic sample keeps units with >=75% of the outcome period observed (196 units qualify). ITT coefficient on `treatment`; HC2 robust SE; two-tailed test; no multiple-comparison adjustment (plan). Plan's non-personalized-letter exclusions are not applicable: the raw data contain no letter-personalization field."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_energy_kwh_week_2",
+      "estimate": -4.080902,
+      "standard_error": 0.109019,
+      "p_value": 5.982910302501485e-82,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.294576,
+        -3.867228
+      ],
+      "model_summary": "OLS avg_daily_kwh ~ treatment + baseline_avg + C(development x bedroom_block x missing_baseline); HC2 robust SE; N=196; R2=0.9855; baseline_avg coef=0.8887",
+      "estimand": "Exploratory ITT effect on average daily energy use in week 2 (2018-08-29 to 2018-09-04)",
+      "decision_notes": [
+        "Outcome = average daily energy use (kWh/day) built from 15-min cumulative WEM readings: Y* = kWh(t1*)-kWh(t0*) over the observed span, extrapolated to the full period by T/T* (plan endpoint rule). Invalid readings (is_valid==0) treated as missing; t0*=first valid reading >= period start, t1*=last valid reading <= period end. Baseline covariate = baseline average daily energy use (Aug 1-14). Block FE = development x bedroom-size group x missing-baseline indicator (plan Table 2 + plan section Statistical Models); the missing-baseline indicator is carried by the block and only 3 units are flagged, so adding it again as a covariate is not identified and leaves the treatment estimate unchanged. Analytic sample keeps units with >=75% of the outcome period observed (196 units qualify). ITT coefficient on `treatment`; HC2 robust SE; two-tailed test; no multiple-comparison adjustment (plan). Plan's non-personalized-letter exclusions are not applicable: the raw data contain no letter-personalization field. Exploratory weekly (attenuation) analysis."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_energy_kwh_week_3",
+      "estimate": -4.158726,
+      "standard_error": 0.120743,
+      "p_value": 1.0281113186830652e-76,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.395378,
+        -3.922074
+      ],
+      "model_summary": "OLS avg_daily_kwh ~ treatment + baseline_avg + C(development x bedroom_block x missing_baseline); HC2 robust SE; N=196; R2=0.9828; baseline_avg coef=0.8971",
+      "estimand": "Exploratory ITT effect on average daily energy use in week 3 (2018-09-05 to 2018-09-11)",
+      "decision_notes": [
+        "Outcome = average daily energy use (kWh/day) built from 15-min cumulative WEM readings: Y* = kWh(t1*)-kWh(t0*) over the observed span, extrapolated to the full period by T/T* (plan endpoint rule). Invalid readings (is_valid==0) treated as missing; t0*=first valid reading >= period start, t1*=last valid reading <= period end. Baseline covariate = baseline average daily energy use (Aug 1-14). Block FE = development x bedroom-size group x missing-baseline indicator (plan Table 2 + plan section Statistical Models); the missing-baseline indicator is carried by the block and only 3 units are flagged, so adding it again as a covariate is not identified and leaves the treatment estimate unchanged. Analytic sample keeps units with >=75% of the outcome period observed (196 units qualify). ITT coefficient on `treatment`; HC2 robust SE; two-tailed test; no multiple-comparison adjustment (plan). Plan's non-personalized-letter exclusions are not applicable: the raw data contain no letter-personalization field. Exploratory weekly (attenuation) analysis."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_energy_kwh_week_4",
+      "estimate": -4.10353,
+      "standard_error": 0.119058,
+      "p_value": 9.312215169441061e-77,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.33688,
+        -3.87018
+      ],
+      "model_summary": "OLS avg_daily_kwh ~ treatment + baseline_avg + C(development x bedroom_block x missing_baseline); HC2 robust SE; N=196; R2=0.9826; baseline_avg coef=0.8715",
+      "estimand": "Exploratory ITT effect on average daily energy use in week 4 (2018-09-12 to 2018-09-18)",
+      "decision_notes": [
+        "Outcome = average daily energy use (kWh/day) built from 15-min cumulative WEM readings: Y* = kWh(t1*)-kWh(t0*) over the observed span, extrapolated to the full period by T/T* (plan endpoint rule). Invalid readings (is_valid==0) treated as missing; t0*=first valid reading >= period start, t1*=last valid reading <= period end. Baseline covariate = baseline average daily energy use (Aug 1-14). Block FE = development x bedroom-size group x missing-baseline indicator (plan Table 2 + plan section Statistical Models); the missing-baseline indicator is carried by the block and only 3 units are flagged, so adding it again as a covariate is not identified and leaves the treatment estimate unchanged. Analytic sample keeps units with >=75% of the outcome period observed (196 units qualify). ITT coefficient on `treatment`; HC2 robust SE; two-tailed test; no multiple-comparison adjustment (plan). Plan's non-personalized-letter exclusions are not applicable: the raw data contain no letter-personalization field. Exploratory weekly (attenuation) analysis."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_energy_kwh_week_5",
+      "estimate": -4.083943,
+      "standard_error": 0.107119,
+      "p_value": 4.0855781598198764e-83,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.293891,
+        -3.873994
+      ],
+      "model_summary": "OLS avg_daily_kwh ~ treatment + baseline_avg + C(development x bedroom_block x missing_baseline); HC2 robust SE; N=196; R2=0.9853; baseline_avg coef=0.8950",
+      "estimand": "Exploratory ITT effect on average daily energy use in week 5 (2018-09-19 to 2018-09-25)",
+      "decision_notes": [
+        "Outcome = average daily energy use (kWh/day) built from 15-min cumulative WEM readings: Y* = kWh(t1*)-kWh(t0*) over the observed span, extrapolated to the full period by T/T* (plan endpoint rule). Invalid readings (is_valid==0) treated as missing; t0*=first valid reading >= period start, t1*=last valid reading <= period end. Baseline covariate = baseline average daily energy use (Aug 1-14). Block FE = development x bedroom-size group x missing-baseline indicator (plan Table 2 + plan section Statistical Models); the missing-baseline indicator is carried by the block and only 3 units are flagged, so adding it again as a covariate is not identified and leaves the treatment estimate unchanged. Analytic sample keeps units with >=75% of the outcome period observed (196 units qualify). ITT coefficient on `treatment`; HC2 robust SE; two-tailed test; no multiple-comparison adjustment (plan). Plan's non-personalized-letter exclusions are not applicable: the raw data contain no letter-personalization field. Exploratory weekly (attenuation) analysis."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_energy_kwh_week_6",
+      "estimate": -4.040376,
+      "standard_error": 0.108957,
+      "p_value": 2.3626464475909434e-81,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.253929,
+        -3.826824
+      ],
+      "model_summary": "OLS avg_daily_kwh ~ treatment + baseline_avg + C(development x bedroom_block x missing_baseline); HC2 robust SE; N=196; R2=0.9854; baseline_avg coef=0.9001",
+      "estimand": "Exploratory ITT effect on average daily energy use in week 6 (2018-09-26 to 2018-10-02)",
+      "decision_notes": [
+        "Outcome = average daily energy use (kWh/day) built from 15-min cumulative WEM readings: Y* = kWh(t1*)-kWh(t0*) over the observed span, extrapolated to the full period by T/T* (plan endpoint rule). Invalid readings (is_valid==0) treated as missing; t0*=first valid reading >= period start, t1*=last valid reading <= period end. Baseline covariate = baseline average daily energy use (Aug 1-14). Block FE = development x bedroom-size group x missing-baseline indicator (plan Table 2 + plan section Statistical Models); the missing-baseline indicator is carried by the block and only 3 units are flagged, so adding it again as a covariate is not identified and leaves the treatment estimate unchanged. Analytic sample keeps units with >=75% of the outcome period observed (196 units qualify). ITT coefficient on `treatment`; HC2 robust SE; two-tailed test; no multiple-comparison adjustment (plan). Plan's non-personalized-letter exclusions are not applicable: the raw data contain no letter-personalization field. Exploratory weekly (attenuation) analysis."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_energy_kwh_week_7",
+      "estimate": -4.086075,
+      "standard_error": 0.110571,
+      "p_value": 3.9121543145630885e-81,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.302791,
+        -3.869359
+      ],
+      "model_summary": "OLS avg_daily_kwh ~ treatment + baseline_avg + C(development x bedroom_block x missing_baseline); HC2 robust SE; N=196; R2=0.9855; baseline_avg coef=0.8964",
+      "estimand": "Exploratory ITT effect on average daily energy use in week 7 (2018-10-03 to 2018-10-09)",
+      "decision_notes": [
+        "Outcome = average daily energy use (kWh/day) built from 15-min cumulative WEM readings: Y* = kWh(t1*)-kWh(t0*) over the observed span, extrapolated to the full period by T/T* (plan endpoint rule). Invalid readings (is_valid==0) treated as missing; t0*=first valid reading >= period start, t1*=last valid reading <= period end. Baseline covariate = baseline average daily energy use (Aug 1-14). Block FE = development x bedroom-size group x missing-baseline indicator (plan Table 2 + plan section Statistical Models); the missing-baseline indicator is carried by the block and only 3 units are flagged, so adding it again as a covariate is not identified and leaves the treatment estimate unchanged. Analytic sample keeps units with >=75% of the outcome period observed (196 units qualify). ITT coefficient on `treatment`; HC2 robust SE; two-tailed test; no multiple-comparison adjustment (plan). Plan's non-personalized-letter exclusions are not applicable: the raw data contain no letter-personalization field. Exploratory weekly (attenuation) analysis."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_energy_kwh_week_8",
+      "estimate": -4.067084,
+      "standard_error": 0.104974,
+      "p_value": 3.8462767153643107e-84,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.272829,
+        -3.861338
+      ],
+      "model_summary": "OLS avg_daily_kwh ~ treatment + baseline_avg + C(development x bedroom_block x missing_baseline); HC2 robust SE; N=196; R2=0.9863; baseline_avg coef=0.8921",
+      "estimand": "Exploratory ITT effect on average daily energy use in week 8 (2018-10-10 to 2018-10-16)",
+      "decision_notes": [
+        "Outcome = average daily energy use (kWh/day) built from 15-min cumulative WEM readings: Y* = kWh(t1*)-kWh(t0*) over the observed span, extrapolated to the full period by T/T* (plan endpoint rule). Invalid readings (is_valid==0) treated as missing; t0*=first valid reading >= period start, t1*=last valid reading <= period end. Baseline covariate = baseline average daily energy use (Aug 1-14). Block FE = development x bedroom-size group x missing-baseline indicator (plan Table 2 + plan section Statistical Models); the missing-baseline indicator is carried by the block and only 3 units are flagged, so adding it again as a covariate is not identified and leaves the treatment estimate unchanged. Analytic sample keeps units with >=75% of the outcome period observed (196 units qualify). ITT coefficient on `treatment`; HC2 robust SE; two-tailed test; no multiple-comparison adjustment (plan). Plan's non-personalized-letter exclusions are not applicable: the raw data contain no letter-personalization field. Exploratory weekly (attenuation) analysis."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 194.339,
+  "llm_calls": 19,
+  "llm_tokens": 44910,
+  "llm_cost": 0.018006,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.018006,
+    "prompt_tokens": 16830,
+    "completion_tokens": 6957,
+    "reasoning_tokens": 21123,
+    "total_tokens": 44910,
+    "steps": 19
+  },
+  "spec_audit": [
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    }
+  ],
+  "security_issues": [],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

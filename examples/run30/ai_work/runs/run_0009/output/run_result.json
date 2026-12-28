@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0009",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "average daily energy use (one_week)",
+      "estimate": -4.240747,
+      "standard_error": 0.101796,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.440263,
+        -4.041231
+      ],
+      "model_summary": "OLS, avg daily energy use (kWh/day) ~ treatment + baseline_avg_daily + block fixed effects (development x bedroom-size group); HC2 robust SE. Block FE levels=28; control mean=21.1152 kWh/day; baseline mean=21.0404 kWh/day; effect as % of control mean=-20.08%; R2=0.9871.",
+      "estimand": "Primary RQ1: ITT on avg daily energy use, Aug 22-28 2018",
+      "decision_notes": [
+        "ITT effect of letter assignment on average daily energy use (kWh/day). Energy computed from cumulative 15-min WEM odometer readings using the plan's endpoint/extrapolation procedure; HC2 robust SE; baseline energy and missing-baseline indicator included as covariates; block FE = development x bedroom-size group. See work/DECISIONS.md."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average daily energy use (eight_week)",
+      "estimate": -4.110255,
+      "standard_error": 0.09677,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.299922,
+        -3.920589
+      ],
+      "model_summary": "OLS, avg daily energy use (kWh/day) ~ treatment + baseline_avg_daily + block fixed effects (development x bedroom-size group); HC2 robust SE. Block FE levels=28; control mean=20.6743 kWh/day; baseline mean=21.0404 kWh/day; effect as % of control mean=-19.88%; R2=0.9883.",
+      "estimand": "Primary RQ2: ITT on avg daily energy use, Aug 22-Oct 16 2018",
+      "decision_notes": [
+        "ITT effect of letter assignment on average daily energy use (kWh/day). Energy computed from cumulative 15-min WEM odometer readings using the plan's endpoint/extrapolation procedure; HC2 robust SE; baseline energy and missing-baseline indicator included as covariates; block FE = development x bedroom-size group. See work/DECISIONS.md."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average daily energy use (week2)",
+      "estimate": -4.073363,
+      "standard_error": 0.106777,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.282642,
+        -3.864084
+      ],
+      "model_summary": "OLS, avg daily energy use (kWh/day) ~ treatment + baseline_avg_daily + block fixed effects (development x bedroom-size group); HC2 robust SE. Block FE levels=28; control mean=20.6199 kWh/day; baseline mean=21.0404 kWh/day; effect as % of control mean=-19.75%; R2=0.9854.",
+      "estimand": "Secondary (exploratory): ITT on avg daily energy use, week 2 (Aug 29-Sep 4 2018)",
+      "decision_notes": [
+        "ITT effect of letter assignment on average daily energy use (kWh/day). Energy computed from cumulative 15-min WEM odometer readings using the plan's endpoint/extrapolation procedure; HC2 robust SE; baseline energy and missing-baseline indicator included as covariates; block FE = development x bedroom-size group. See work/DECISIONS.md."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 112.174,
+  "llm_calls": 15,
+  "llm_tokens": 37044,
+  "llm_cost": 0.013406,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.013406,
+    "prompt_tokens": 14637,
+    "completion_tokens": 1890,
+    "reasoning_tokens": 20517,
+    "total_tokens": 37044,
+    "steps": 15
+  },
+  "spec_audit": [
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    }
+  ],
+  "security_issues": [
+    "Dangerous import: os",
+    "Potentially dangerous call: os.path.dirname()",
+    "Potentially dangerous call: os.path.dirname()",
+    "Potentially dangerous call: os.path.join()",
+    "Potentially dangerous call: os.path.join()",
+    "Potentially dangerous call: os.path.abspath()",
+    "Dangerous call: open()"
+  ],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "spec_id": "frequentist_econometrician",
+  "plan_id": "1808-energy-use-feedback",
+  "estimands": [
+    {
+      "outcome_column": "cumulative_kwh",
+      "treatment_column": "",
+      "model_family": "OLS",
+      "covariates": [
+        "baseline_energy_use",
+        "baseline_imputed_indicator"
+      ],
+      "fixed_effects": [
+        "development",
+        "bedroom_block"
+      ],
+      "vcov_type": "nonrobust",
+      "cluster_variable": null,
+      "exclusion_rules": [
+        {
+          "description": "Exclude records with invalid sensor readings",
+          "column": "is_valid",
+          "operation": "is_valid == 0",
+          "estimated_rows_affected": null
+        }
+      ],
+      "transformations": [],
+      "notes": "Primary outcome: average daily energy use for one week after expected receipt of first letter (Aug 22-28, 2018). Baseline period: Aug 1-14, 2018. Treatment variable: treatment. Model: OLS with robust standard errors (HC2)."
+    },
+    {
+      "outcome_column": "cumulative_kwh",
+      "treatment_column": "",
+      "model_family": "OLS",
+      "covariates": [
+        "baseline_energy_use",
+        "baseline_imputed_indicator"
+      ],
+      "fixed_effects": [
+        "development",
+        "bedroom_block"
+      ],
+      "vcov_type": "nonrobust",
+      "cluster_variable": null,
+      "exclusion_rules": [
+        {
+          "description": "Exclude records with invalid sensor readings",
+          "column": "is_valid",
+          "operation": "is_valid == 0",
+          "estimated_rows_affected": null
+        }
+      ],
+      "transformations": [],
+      "notes": "Primary outcome: average daily energy use for eight weeks after expected receipt of first letter (Aug 22-Oct 16, 2018). Baseline period: Aug 1-14, 2018. Treatment variable: treatment. Model: OLS with robust standard errors (HC2)."
+    },
+    {
+      "outcome_column": "cumulative_kwh",
+      "treatment_column": "",
+      "model_family": "OLS",
+      "covariates": [
+        "baseline_energy_use",
+        "baseline_imputed_indicator"
+      ],
+      "fixed_effects": [
+        "development",
+        "bedroom_block"
+      ],
+      "vcov_type": "nonrobust",
+      "cluster_variable": null,
+      "exclusion_rules": [
+        {
+          "description": "Exclude records with invalid sensor readings",
+          "column": "is_valid",
+          "operation": "is_valid == 0",
+          "estimated_rows_affected": null
+        }
+      ],
+      "transformations": [],
+      "notes": "Secondary outcome: energy use during shorter time periods (e.g., day, morning/afternoon, by week). Model: OLS with robust standard errors (HC2)."
+    },
+    {
+      "outcome_column": "cumulative_kwh",
+      "treatment_column": "",
+      "model_family": "OLS",
+      "covariates": [
+        "baseline_energy_use",
+        "baseline_imputed_indicator"
+      ],
+      "fixed_effects": [
+        "development",
+        "bedroom_block"
+      ],
+      "vcov_type": "nonrobust",
+      "cluster_variable": null,
+      "exclusion_rules": [
+        {
+          "description": "Exclude records with invalid sensor readings",
+          "column": "is_valid",
+          "operation": "is_valid == 0",
+          "estimated_rows_affected": null
+        }
+      ],
+      "transformations": [],
+      "notes": "Secondary outcome: energy use past the eight-week outcome period. Model: OLS with robust standard errors (HC2)."
+    }
+  ],
+  "primary_outcome": "average daily energy use",
+  "decision_notes": []
+}

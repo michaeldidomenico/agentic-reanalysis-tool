@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0018",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "week1_energy",
+      "estimate": -4.338376162911345,
+      "standard_error": 0.1048722004610718,
+      "p_value": 2.3778994233621053e-89,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.543921898794511,
+        -4.132830427028179
+      ],
+      "model_summary": "OLS: week1_energy ~ treatment + baseline_energy_use + C(development) * C(bedroom_block); cov_type=HC2; n=196; params=30; R2=0.9870; adj_R2=0.9848; F=1427.86; p(F)=8.19e-184",
+      "estimand": "ITT effect of the first energy-feedback letter on average daily energy use, one week after expected receipt (Aug 22-28, 2018)",
+      "decision_notes": [
+        "Confirmatory primary analysis. Outcome = average daily energy use (kWh/day) from cumulative WEM readings; only is_valid==1 readings used. Baseline covariate (avg daily kWh during Aug 1-14) included. The imputed-baseline indicator was constant (every unit retained valid data on every baseline day) and was therefore dropped. Block fixed effects enter as C(development)*C(bedroom_block); the missing-baseline factor is absorbed by the constant indicator. HC2 heteroskedasticity-robust SEs; two-tailed tests. Energy is rescaled to the full period using each unit's observed rate to handle sporadic invalid intervals. n_analytic = units with >=75% valid one-week data."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "week8_energy",
+      "estimate": -4.290362838081027,
+      "standard_error": 0.1008544126362416,
+      "p_value": 3.426225250149387e-91,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.488033854530002,
+        -4.092691821632052
+      ],
+      "model_summary": "OLS: week8_energy ~ treatment + baseline_energy_use + C(development) * C(bedroom_block); cov_type=HC2; n=196; params=30; R2=0.9884; adj_R2=0.9864; F=1808.98; p(F)=2.63e-192",
+      "estimand": "ITT effect of the four energy-feedback letters on average daily energy use, eight weeks after expected receipt (Aug 22-Oct 16, 2018)",
+      "decision_notes": [
+        "Confirmatory primary analysis. Outcome = average daily energy use (kWh/day) from cumulative WEM readings; only is_valid==1 readings used. Baseline covariate (avg daily kWh during Aug 1-14) included. The imputed-baseline indicator was constant (every unit retained valid data on every baseline day) and was therefore dropped. Block fixed effects enter as C(development)*C(bedroom_block); the missing-baseline factor is absorbed by the constant indicator. HC2 heteroskedasticity-robust SEs; two-tailed tests. Energy is rescaled to the full period using each unit's observed rate to handle sporadic invalid intervals. n_analytic = units with >=75% valid eight-week data."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 198.787,
+  "llm_calls": 19,
+  "llm_tokens": 48447,
+  "llm_cost": 0.019296,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.019296,
+    "prompt_tokens": 16498,
+    "completion_tokens": 13958,
+    "reasoning_tokens": 17991,
+    "total_tokens": 48447,
+    "steps": 19
+  },
+  "spec_audit": [],
+  "security_issues": [
+    "Dangerous call: open()"
+  ],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0008",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "one_week_daily",
+      "estimate": -4.244483753890442,
+      "standard_error": 0.10184453468201843,
+      "p_value": 7.73199194000503e-90,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.444095373889439,
+        -4.044872133891445
+      ],
+      "model_summary": "OLS: one_week_daily ~ treatment + baseline_energy_use + C(block); block = development x bedroom_block x baseline_imputed_indicator (28 levels); HC2 heteroskedasticity-robust SE; R2=0.9870; dtypes: outcome/treatment/covariates.",
+      "estimand": "ITT effect (beta_1) of the energy-feedback letter(s) on average daily energy use (kWh) during the one-week outcome period (Aug 22-28, 2018).",
+      "decision_notes": [
+        "PRIMARY (RQ1). Outcome = average daily kWh over the 7-day period (period total / 7). Period total via plan missing-endpoint rule: Y = (c(t1*) - c(t0*)) * (T / T*) with t0*=first valid reading >= Aug 22 00:00 and t1*=last valid reading < Aug 29 00:00; invalid sensor readings (is_valid==0) dropped. No unit has <75% period coverage, so all 196 units are retained. Covariates: baseline_energy_use + missing-baseline indicator; block FE = development x bedroom_block x missing-baseline (HC2)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "eight_week_daily",
+      "estimate": -4.112547247700121,
+      "standard_error": 0.09681773656738228,
+      "p_value": 4.291888838599329e-91,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.302306524436877,
+        -3.9227879709633653
+      ],
+      "model_summary": "OLS: eight_week_daily ~ treatment + baseline_energy_use + C(block); block = development x bedroom_block x baseline_imputed_indicator (28 levels); HC2 heteroskedasticity-robust SE; R2=0.9883; dtypes: outcome/treatment/covariates.",
+      "estimand": "ITT effect (beta_1) of the energy-feedback letter(s) on average daily energy use (kWh) during the eight-week outcome period (Aug 22-Oct 16, 2018).",
+      "decision_notes": [
+        "PRIMARY (RQ2). Outcome = average daily kWh over the 56-day period (period total / 56); identical model, covariates, block FE and HC2 SE as RQ1. All 196 units retained (>=75% period coverage)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "weeks_1_4_daily",
+      "estimate": -4.147488368102773,
+      "standard_error": 0.1003248855870324,
+      "p_value": 2.6311651703828155e-89,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.344121530606459,
+        -3.950855205599088
+      ],
+      "model_summary": "OLS: weeks_1_4_daily ~ treatment + baseline_energy_use + C(block); block = development x bedroom_block x baseline_imputed_indicator (28 levels); HC2 heteroskedasticity-robust SE; R2=0.9874; dtypes: outcome/treatment/covariates.",
+      "estimand": "ITT effect (beta_1) of the energy-feedback letter(s) on average daily energy use (kWh) during the weeks 1-4 after first letter (Aug 22-Sep 18, 2018).",
+      "decision_notes": [
+        "SECONDARY (exploratory; plan 'by week' short-period analysis). Average daily kWh over the first 28 days. Same model/SE as primary."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "weeks_5_8_daily",
+      "estimate": -4.077812332406125,
+      "standard_error": 0.096383957503333,
+      "p_value": 7.874454369438915e-91,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.266721417800096,
+        -3.888903247012153
+      ],
+      "model_summary": "OLS: weeks_5_8_daily ~ treatment + baseline_energy_use + C(block); block = development x bedroom_block x baseline_imputed_indicator (28 levels); HC2 heteroskedasticity-robust SE; R2=0.9882; dtypes: outcome/treatment/covariates.",
+      "estimand": "ITT effect (beta_1) of the energy-feedback letter(s) on average daily energy use (kWh) during the weeks 5-8 after first letter (Sep 19-Oct 16, 2018).",
+      "decision_notes": [
+        "SECONDARY (exploratory; plan 'by week' attenuation analysis). Average daily kWh over the final 28 days. Same model/SE as primary."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 351.388,
+  "llm_calls": 29,
+  "llm_tokens": 57683,
+  "llm_cost": 0.026217,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.026217,
+    "prompt_tokens": 25800,
+    "completion_tokens": 15259,
+    "reasoning_tokens": 16624,
+    "total_tokens": 57683,
+    "steps": 29
+  },
+  "spec_audit": [],
+  "security_issues": [
+    "Dangerous import: os",
+    "Potentially dangerous call: os.path.dirname()",
+    "Potentially dangerous call: os.path.dirname()",
+    "Potentially dangerous call: os.path.join()",
+    "Potentially dangerous call: os.path.join()",
+    "Potentially dangerous call: os.path.abspath()",
+    "Dangerous call: open()"
+  ],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

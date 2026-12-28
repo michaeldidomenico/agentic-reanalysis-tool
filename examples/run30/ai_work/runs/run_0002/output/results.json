@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0002",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "average_daily_energy_kwh__one_week",
+      "estimate": -4.2407469995675795,
+      "standard_error": 0.10179581152019578,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.440263123924191,
+        -4.041230875210968
+      ],
+      "model_summary": "OLS on unit-level average daily energy (kWh/day); formula: y_one_week ~ treatment + baseline_energy_use + C(block_id); HC2 heteroskedasticity-robust SE; n=196; R2=0.9871",
+      "estimand": "ITT effect of assignment to the energy-feedback letter group on average daily energy use (kWh/day) during the one week after expected receipt of the first letter (Aug 22-28, 2018), controlling for baseline energy use and block FE.",
+      "decision_notes": [
+        "Endpoint/extrapolation method to build aggregate period energy from cumulative 15-min readings (t0*=first valid reading >= period start; t1*=latest valid reading <= period end; Y = Y* x T/T*). Invalid readings (is_valid==0) treated as missing and excluded. 75%-completeness sample rule applied on T*/T. Baseline covariate (baseline_energy_use) = average daily kWh (Aug 1-14) computed with the same endpoint method. Block fixed effects = development x bedroom group (randomisation strata). baseline_imputed_indicator is constant in this dataset and therefore dropped from the fitted model. HC2 robust SE. Two-tailed tests; no multiplicity adjustment (first week nested in eight weeks; two planned tests). Reported p-values come from the t distribution; extremely small p-values underflow to 0.0 and should be read as p < 1e-300."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_kwh__eight_week",
+      "estimate": -4.110255257860752,
+      "standard_error": 0.09677036860704118,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.299921695101218,
+        -3.9205888206202855
+      ],
+      "model_summary": "OLS on unit-level average daily energy (kWh/day); formula: y_eight_week ~ treatment + baseline_energy_use + C(block_id); HC2 heteroskedasticity-robust SE; n=196; R2=0.9883",
+      "estimand": "ITT effect of assignment to the energy-feedback letter group on average daily energy use (kWh/day) during the eight weeks after expected receipt of the first letter (Aug 22-Oct 16, 2018), controlling for baseline energy use and block FE.",
+      "decision_notes": [
+        "Endpoint/extrapolation method to build aggregate period energy from cumulative 15-min readings (t0*=first valid reading >= period start; t1*=latest valid reading <= period end; Y = Y* x T/T*). Invalid readings (is_valid==0) treated as missing and excluded. 75%-completeness sample rule applied on T*/T. Baseline covariate (baseline_energy_use) = average daily kWh (Aug 1-14) computed with the same endpoint method. Block fixed effects = development x bedroom group (randomisation strata). baseline_imputed_indicator is constant in this dataset and therefore dropped from the fitted model. HC2 robust SE. Two-tailed tests; no multiplicity adjustment (first week nested in eight weeks; two planned tests). Reported p-values come from the t distribution; extremely small p-values underflow to 0.0 and should be read as p < 1e-300."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_kwh__weeks_2_8",
+      "estimate": -4.091563020457942,
+      "standard_error": 0.09788267785522438,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.283409543764518,
+        -3.8997164971513656
+      ],
+      "model_summary": "OLS on unit-level average daily energy (kWh/day); formula: y_weeks_2_8 ~ treatment + baseline_energy_use + C(block_id); HC2 heteroskedasticity-robust SE; n=196; R2=0.9880",
+      "estimand": "Secondary/persistence estimand: ITT effect on average daily energy use during weeks 2-8 (Aug 29-Oct 16, 2018), i.e. the eight-week window excluding the first week, controlling for baseline energy use and block FE.",
+      "decision_notes": [
+        "Endpoint/extrapolation method to build aggregate period energy from cumulative 15-min readings (t0*=first valid reading >= period start; t1*=latest valid reading <= period end; Y = Y* x T/T*). Invalid readings (is_valid==0) treated as missing and excluded. 75%-completeness sample rule applied on T*/T. Baseline covariate (baseline_energy_use) = average daily kWh (Aug 1-14) computed with the same endpoint method. Block fixed effects = development x bedroom group (randomisation strata). baseline_imputed_indicator is constant in this dataset and therefore dropped from the fitted model. HC2 robust SE. Two-tailed tests; no multiplicity adjustment (first week nested in eight weeks; two planned tests). Reported p-values come from the t distribution; extremely small p-values underflow to 0.0 and should be read as p < 1e-300."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_kwh__day_1",
+      "estimate": -4.154149120729623,
+      "standard_error": 0.14244889142871414,
+      "p_value": 5.819880486349999e-187,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.433343817567559,
+        -3.874954423891687
+      ],
+      "model_summary": "OLS on unit-level average daily energy (kWh/day); formula: y_day_1 ~ treatment + baseline_energy_use + C(block_id); HC2 heteroskedasticity-robust SE; n=196; R2=0.9730",
+      "estimand": "Secondary/short-period estimand: ITT effect on energy use (kWh/day) on the first full day after expected receipt (Aug 22, 2018), controlling for baseline energy use and block FE.",
+      "decision_notes": [
+        "Endpoint/extrapolation method to build aggregate period energy from cumulative 15-min readings (t0*=first valid reading >= period start; t1*=latest valid reading <= period end; Y = Y* x T/T*). Invalid readings (is_valid==0) treated as missing and excluded. 75%-completeness sample rule applied on T*/T. Baseline covariate (baseline_energy_use) = average daily kWh (Aug 1-14) computed with the same endpoint method. Block fixed effects = development x bedroom group (randomisation strata). baseline_imputed_indicator is constant in this dataset and therefore dropped from the fitted model. HC2 robust SE. Two-tailed tests; no multiplicity adjustment (first week nested in eight weeks; two planned tests). Reported p-values come from the t distribution; extremely small p-values underflow to 0.0 and should be read as p < 1e-300."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 307.838,
+  "llm_calls": 27,
+  "llm_tokens": 53421,
+  "llm_cost": 0.026239,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.026239,
+    "prompt_tokens": 20037,
+    "completion_tokens": 15493,
+    "reasoning_tokens": 17891,
+    "total_tokens": 53421,
+    "steps": 27
+  },
+  "spec_audit": [],
+  "security_issues": [
+    "Dangerous import: os",
+    "Potentially dangerous call: os.path.dirname()",
+    "Potentially dangerous call: os.path.dirname()",
+    "Potentially dangerous call: os.path.join()",
+    "Potentially dangerous call: os.path.join()",
+    "Potentially dangerous call: os.path.abspath()",
+    "Dangerous call: open()"
+  ],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

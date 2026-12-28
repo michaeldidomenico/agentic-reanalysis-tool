@@ -1,0 +1,227 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0001",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "Primary (RQ1): average daily energy use, one week after first letter (Aug 22-28, 2018)",
+      "estimate": -4.243781589590635,
+      "standard_error": 0.10838272057691051,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.456207818467848,
+        -4.031355360713422
+      ],
+      "model_summary": "OLS with HC2 robust SE. Outcome='avg_daily_energy_use_one_week' (kWh/day). Formula: avg_daily_energy_use_one_week ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(development)*C(bedroom_block). N=196, R2=0.9860. Coverage>=0.75 filter 196->196 units.",
+      "estimand": "average daily energy use (kWh/day) during the outcome period",
+      "decision_notes": [
+        "ITT effect of assignment to the energy-feedback letter group on average daily energy use (kWh/day). OLS with HC2 heteroskedasticity-robust SE; covariate baseline_energy_use = mean daily energy over Aug 1-14, 2018 (day-level, missing days imputed by same-bedrooms/same-development mean); fixed effects = development x bedroom-block interaction (the plan's randomization block). baseline_imputed_indicator included only if non-constant (here: yes). Invalid sensor readings (is_valid==0) excluded; endpoints use nearest valid readings; units with <75% outcome coverage excluded (none were). Two-tailed test; 95% CI. No multiple-comparison adjustment (plan)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Primary (RQ2): average daily energy use, eight weeks after first letter (Aug 22-Oct 16, 2018)",
+      "estimate": -4.11738106854081,
+      "standard_error": 0.10442732966266881,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.322054873681332,
+        -3.9127072634002884
+      ],
+      "model_summary": "OLS with HC2 robust SE. Outcome='avg_daily_energy_use_eight_week' (kWh/day). Formula: avg_daily_energy_use_eight_week ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(development)*C(bedroom_block). N=196, R2=0.9868. Coverage>=0.75 filter 196->196 units.",
+      "estimand": "average daily energy use (kWh/day) during the outcome period",
+      "decision_notes": [
+        "ITT effect of assignment to the energy-feedback letter group on average daily energy use (kWh/day). OLS with HC2 heteroskedasticity-robust SE; covariate baseline_energy_use = mean daily energy over Aug 1-14, 2018 (day-level, missing days imputed by same-bedrooms/same-development mean); fixed effects = development x bedroom-block interaction (the plan's randomization block). baseline_imputed_indicator included only if non-constant (here: yes). Invalid sensor readings (is_valid==0) excluded; endpoints use nearest valid readings; units with <75% outcome coverage excluded (none were). Two-tailed test; 95% CI. No multiple-comparison adjustment (plan)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Secondary: average daily energy use, first day after first letter (Aug 22, 2018)",
+      "estimate": -4.144411658697771,
+      "standard_error": 0.14480983203254152,
+      "p_value": 3.8230641829526816e-180,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.428233714088847,
+        -3.860589603306695
+      ],
+      "model_summary": "OLS with HC2 robust SE. Outcome='avg_daily_energy_use_first_day' (kWh/day). Formula: avg_daily_energy_use_first_day ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(development)*C(bedroom_block). N=196, R2=0.9731. Coverage>=0.75 filter 196->196 units.",
+      "estimand": "average daily energy use (kWh/day) during the outcome period",
+      "decision_notes": [
+        "ITT effect of assignment to the energy-feedback letter group on average daily energy use (kWh/day). OLS with HC2 heteroskedasticity-robust SE; covariate baseline_energy_use = mean daily energy over Aug 1-14, 2018 (day-level, missing days imputed by same-bedrooms/same-development mean); fixed effects = development x bedroom-block interaction (the plan's randomization block). baseline_imputed_indicator included only if non-constant (here: yes). Invalid sensor readings (is_valid==0) excluded; endpoints use nearest valid readings; units with <75% outcome coverage excluded (none were). Two-tailed test; 95% CI. No multiple-comparison adjustment (plan)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Secondary: average daily energy use, week 1 (Aug 22-Aug 28, 2018)",
+      "estimate": -4.243781589590635,
+      "standard_error": 0.10838272057691051,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.456207818467848,
+        -4.031355360713422
+      ],
+      "model_summary": "OLS with HC2 robust SE. Outcome='avg_daily_energy_use_week1' (kWh/day). Formula: avg_daily_energy_use_week1 ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(development)*C(bedroom_block). N=196, R2=0.9860. Coverage>=0.75 filter 196->196 units.",
+      "estimand": "average daily energy use (kWh/day) during the outcome period",
+      "decision_notes": [
+        "ITT effect of assignment to the energy-feedback letter group on average daily energy use (kWh/day). OLS with HC2 heteroskedasticity-robust SE; covariate baseline_energy_use = mean daily energy over Aug 1-14, 2018 (day-level, missing days imputed by same-bedrooms/same-development mean); fixed effects = development x bedroom-block interaction (the plan's randomization block). baseline_imputed_indicator included only if non-constant (here: yes). Invalid sensor readings (is_valid==0) excluded; endpoints use nearest valid readings; units with <75% outcome coverage excluded (none were). Two-tailed test; 95% CI. No multiple-comparison adjustment (plan)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Secondary: average daily energy use, week 2 (Aug 29-Sep 04, 2018)",
+      "estimate": -4.084067052557467,
+      "standard_error": 0.1141535546544164,
+      "p_value": 2.520735489327114e-280,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.307803908387347,
+        -3.860330196727586
+      ],
+      "model_summary": "OLS with HC2 robust SE. Outcome='avg_daily_energy_use_week2' (kWh/day). Formula: avg_daily_energy_use_week2 ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(development)*C(bedroom_block). N=196, R2=0.9840. Coverage>=0.75 filter 196->196 units.",
+      "estimand": "average daily energy use (kWh/day) during the outcome period",
+      "decision_notes": [
+        "ITT effect of assignment to the energy-feedback letter group on average daily energy use (kWh/day). OLS with HC2 heteroskedasticity-robust SE; covariate baseline_energy_use = mean daily energy over Aug 1-14, 2018 (day-level, missing days imputed by same-bedrooms/same-development mean); fixed effects = development x bedroom-block interaction (the plan's randomization block). baseline_imputed_indicator included only if non-constant (here: yes). Invalid sensor readings (is_valid==0) excluded; endpoints use nearest valid readings; units with <75% outcome coverage excluded (none were). Two-tailed test; 95% CI. No multiple-comparison adjustment (plan)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Secondary: average daily energy use, week 3 (Sep 05-Sep 11, 2018)",
+      "estimate": -4.167551627644801,
+      "standard_error": 0.12710147428992571,
+      "p_value": 8.40214085428039e-236,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.416665939634998,
+        -3.9184373156546024
+      ],
+      "model_summary": "OLS with HC2 robust SE. Outcome='avg_daily_energy_use_week3' (kWh/day). Formula: avg_daily_energy_use_week3 ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(development)*C(bedroom_block). N=196, R2=0.9805. Coverage>=0.75 filter 196->196 units.",
+      "estimand": "average daily energy use (kWh/day) during the outcome period",
+      "decision_notes": [
+        "ITT effect of assignment to the energy-feedback letter group on average daily energy use (kWh/day). OLS with HC2 heteroskedasticity-robust SE; covariate baseline_energy_use = mean daily energy over Aug 1-14, 2018 (day-level, missing days imputed by same-bedrooms/same-development mean); fixed effects = development x bedroom-block interaction (the plan's randomization block). baseline_imputed_indicator included only if non-constant (here: yes). Invalid sensor readings (is_valid==0) excluded; endpoints use nearest valid readings; units with <75% outcome coverage excluded (none were). Two-tailed test; 95% CI. No multiple-comparison adjustment (plan)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Secondary: average daily energy use, week 4 (Sep 12-Sep 18, 2018)",
+      "estimate": -4.118755791412559,
+      "standard_error": 0.12056271753521315,
+      "p_value": 8.642947297111303e-256,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.3550543756598525,
+        -3.8824572071652654
+      ],
+      "model_summary": "OLS with HC2 robust SE. Outcome='avg_daily_energy_use_week4' (kWh/day). Formula: avg_daily_energy_use_week4 ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(development)*C(bedroom_block). N=196, R2=0.9814. Coverage>=0.75 filter 196->196 units.",
+      "estimand": "average daily energy use (kWh/day) during the outcome period",
+      "decision_notes": [
+        "ITT effect of assignment to the energy-feedback letter group on average daily energy use (kWh/day). OLS with HC2 heteroskedasticity-robust SE; covariate baseline_energy_use = mean daily energy over Aug 1-14, 2018 (day-level, missing days imputed by same-bedrooms/same-development mean); fixed effects = development x bedroom-block interaction (the plan's randomization block). baseline_imputed_indicator included only if non-constant (here: yes). Invalid sensor readings (is_valid==0) excluded; endpoints use nearest valid readings; units with <75% outcome coverage excluded (none were). Two-tailed test; 95% CI. No multiple-comparison adjustment (plan)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Secondary: average daily energy use, week 5 (Sep 19-Sep 25, 2018)",
+      "estimate": -4.1032880799294436,
+      "standard_error": 0.11389760988829628,
+      "p_value": 3.2640859344037523e-284,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.326523293235697,
+        -3.8800528666231897
+      ],
+      "model_summary": "OLS with HC2 robust SE. Outcome='avg_daily_energy_use_week5' (kWh/day). Formula: avg_daily_energy_use_week5 ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(development)*C(bedroom_block). N=196, R2=0.9832. Coverage>=0.75 filter 196->196 units.",
+      "estimand": "average daily energy use (kWh/day) during the outcome period",
+      "decision_notes": [
+        "ITT effect of assignment to the energy-feedback letter group on average daily energy use (kWh/day). OLS with HC2 heteroskedasticity-robust SE; covariate baseline_energy_use = mean daily energy over Aug 1-14, 2018 (day-level, missing days imputed by same-bedrooms/same-development mean); fixed effects = development x bedroom-block interaction (the plan's randomization block). baseline_imputed_indicator included only if non-constant (here: yes). Invalid sensor readings (is_valid==0) excluded; endpoints use nearest valid readings; units with <75% outcome coverage excluded (none were). Two-tailed test; 95% CI. No multiple-comparison adjustment (plan)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Secondary: average daily energy use, week 6 (Sep 26-Oct 02, 2018)",
+      "estimate": -4.0496826561959764,
+      "standard_error": 0.11318446042113214,
+      "p_value": 2.302062965343403e-280,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.271520122230995,
+        -3.827845190160958
+      ],
+      "model_summary": "OLS with HC2 robust SE. Outcome='avg_daily_energy_use_week6' (kWh/day). Formula: avg_daily_energy_use_week6 ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(development)*C(bedroom_block). N=196, R2=0.9838. Coverage>=0.75 filter 196->196 units.",
+      "estimand": "average daily energy use (kWh/day) during the outcome period",
+      "decision_notes": [
+        "ITT effect of assignment to the energy-feedback letter group on average daily energy use (kWh/day). OLS with HC2 heteroskedasticity-robust SE; covariate baseline_energy_use = mean daily energy over Aug 1-14, 2018 (day-level, missing days imputed by same-bedrooms/same-development mean); fixed effects = development x bedroom-block interaction (the plan's randomization block). baseline_imputed_indicator included only if non-constant (here: yes). Invalid sensor readings (is_valid==0) excluded; endpoints use nearest valid readings; units with <75% outcome coverage excluded (none were). Two-tailed test; 95% CI. No multiple-comparison adjustment (plan)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Secondary: average daily energy use, week 7 (Oct 03-Oct 09, 2018)",
+      "estimate": -4.092261083103526,
+      "standard_error": 0.11416197542903808,
+      "p_value": 2.1155697044619433e-281,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.316014443348387,
+        -3.868507722858665
+      ],
+      "model_summary": "OLS with HC2 robust SE. Outcome='avg_daily_energy_use_week7' (kWh/day). Formula: avg_daily_energy_use_week7 ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(development)*C(bedroom_block). N=196, R2=0.9842. Coverage>=0.75 filter 196->196 units.",
+      "estimand": "average daily energy use (kWh/day) during the outcome period",
+      "decision_notes": [
+        "ITT effect of assignment to the energy-feedback letter group on average daily energy use (kWh/day). OLS with HC2 heteroskedasticity-robust SE; covariate baseline_energy_use = mean daily energy over Aug 1-14, 2018 (day-level, missing days imputed by same-bedrooms/same-development mean); fixed effects = development x bedroom-block interaction (the plan's randomization block). baseline_imputed_indicator included only if non-constant (here: yes). Invalid sensor readings (is_valid==0) excluded; endpoints use nearest valid readings; units with <75% outcome coverage excluded (none were). Two-tailed test; 95% CI. No multiple-comparison adjustment (plan)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Secondary: average daily energy use, week 8 (Oct 10-Oct 16, 2018)",
+      "estimate": -4.079519974625991,
+      "standard_error": 0.11074088871885701,
+      "p_value": 4.481281345315112e-297,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.296568128130908,
+        -3.862471821121073
+      ],
+      "model_summary": "OLS with HC2 robust SE. Outcome='avg_daily_energy_use_week8' (kWh/day). Formula: avg_daily_energy_use_week8 ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(development)*C(bedroom_block). N=196, R2=0.9850. Coverage>=0.75 filter 196->196 units.",
+      "estimand": "average daily energy use (kWh/day) during the outcome period",
+      "decision_notes": [
+        "ITT effect of assignment to the energy-feedback letter group on average daily energy use (kWh/day). OLS with HC2 heteroskedasticity-robust SE; covariate baseline_energy_use = mean daily energy over Aug 1-14, 2018 (day-level, missing days imputed by same-bedrooms/same-development mean); fixed effects = development x bedroom-block interaction (the plan's randomization block). baseline_imputed_indicator included only if non-constant (here: yes). Invalid sensor readings (is_valid==0) excluded; endpoints use nearest valid readings; units with <75% outcome coverage excluded (none were). Two-tailed test; 95% CI. No multiple-comparison adjustment (plan)."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 242.186,
+  "llm_calls": 19,
+  "llm_tokens": 103807,
+  "llm_cost": 0.021038,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.021038,
+    "prompt_tokens": 68866,
+    "completion_tokens": 11148,
+    "reasoning_tokens": 23793,
+    "total_tokens": 103807,
+    "steps": 19
+  },
+  "dropped_results": [
+    "Result[11] failed schema validation: 5 validation errors for ResultRecord\nestimate\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nstandard_error\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\np_value\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nn_analytic\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal\nconfidence_interval\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type"
+  ],
+  "spec_audit": [],
+  "security_issues": [
+    "Dangerous import: os",
+    "Potentially dangerous call: os.path.dirname()",
+    "Potentially dangerous call: os.path.dirname()",
+    "Potentially dangerous call: os.path.join()",
+    "Potentially dangerous call: os.path.join()",
+    "Potentially dangerous call: os.path.abspath()",
+    "Dangerous call: open()"
+  ],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0011",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "average daily energy use (kWh/day) during the one-week outcome period (Aug 22-28, 2018)",
+      "estimate": -4.233512,
+      "standard_error": 0.101471,
+      "p_value": 1.4128845849896774e-89,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.432391,
+        -4.034634
+      ],
+      "model_summary": "OLS ITT regression of average daily energy use on treatment, baseline average daily energy use, a baseline-missing indicator, and block fixed effects (development x bedroom-size group); HC2 heteroskedasticity-robust standard errors; two-tailed tests. R^2 = 0.9872; n = 196. The treatment coefficient is the ITT effect, in kWh/day.",
+      "estimand": "primary (RQ1): ITT effect on one-week average daily energy use",
+      "decision_notes": [
+        "Derived outcome from endpoint cumulative-kWh differences with full-period scaling Y = Y* x (T/T*); invalid sensor readings treated as missing; units included only if T*/T >= 0.75. Baseline-missing indicator entered as a covariate (Z) rather than duplicated inside the block fixed effect, which would make the design rank-deficient. HC2 robust SEs per plan. significant at the 1% level (p < 0.01); no multiple-comparison adjustment (plan)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average daily energy use (kWh/day) during the eight-week outcome period (Aug 22 - Oct 16, 2018)",
+      "estimate": -4.104694,
+      "standard_error": 0.096728,
+      "p_value": 1.0904795676135018e-90,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.294278,
+        -3.91511
+      ],
+      "model_summary": "OLS ITT regression of average daily energy use on treatment, baseline average daily energy use, a baseline-missing indicator, and block fixed effects (development x bedroom-size group); HC2 heteroskedasticity-robust standard errors; two-tailed tests. R^2 = 0.9884; n = 196. The treatment coefficient is the ITT effect, in kWh/day.",
+      "estimand": "primary (RQ2): ITT effect on eight-week average daily energy use",
+      "decision_notes": [
+        "Derived outcome from endpoint cumulative-kWh differences with full-period scaling Y = Y* x (T/T*); invalid sensor readings treated as missing; units included only if T*/T >= 0.75. Baseline-missing indicator entered as a covariate (Z) rather than duplicated inside the block fixed effect, which would make the design rank-deficient. HC2 robust SEs per plan. significant at the 1% level (p < 0.01); no multiple-comparison adjustment (plan)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average daily energy use (kWh/day) during the week-2 sub-period (Aug 29 - Sep 4, 2018)",
+      "estimate": -4.069288,
+      "standard_error": 0.107293,
+      "p_value": 2.193717509514369e-83,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.279579,
+        -3.858998
+      ],
+      "model_summary": "OLS ITT regression of average daily energy use on treatment, baseline average daily energy use, a baseline-missing indicator, and block fixed effects (development x bedroom-size group); HC2 heteroskedasticity-robust standard errors; two-tailed tests. R^2 = 0.9855; n = 196. The treatment coefficient is the ITT effect, in kWh/day.",
+      "estimand": "secondary: ITT effect on week-2 average daily energy use",
+      "decision_notes": [
+        "Derived outcome from endpoint cumulative-kWh differences with full-period scaling Y = Y* x (T/T*); invalid sensor readings treated as missing; units included only if T*/T >= 0.75. Baseline-missing indicator entered as a covariate (Z) rather than duplicated inside the block fixed effect, which would make the design rank-deficient. HC2 robust SEs per plan. significant at the 1% level (p < 0.01); no multiple-comparison adjustment (plan)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average daily energy use (kWh/day) during the weeks 2-8 (Aug 29 - Oct 16, 2018)",
+      "estimate": -4.08625,
+      "standard_error": 0.097875,
+      "p_value": 1.276073720928685e-89,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.278081,
+        -3.894419
+      ],
+      "model_summary": "OLS ITT regression of average daily energy use on treatment, baseline average daily energy use, a baseline-missing indicator, and block fixed effects (development x bedroom-size group); HC2 heteroskedasticity-robust standard errors; two-tailed tests. R^2 = 0.9881; n = 196. The treatment coefficient is the ITT effect, in kWh/day.",
+      "estimand": "secondary: ITT effect on average daily energy use over weeks 2-8",
+      "decision_notes": [
+        "Derived outcome from endpoint cumulative-kWh differences with full-period scaling Y = Y* x (T/T*); invalid sensor readings treated as missing; units included only if T*/T >= 0.75. Baseline-missing indicator entered as a covariate (Z) rather than duplicated inside the block fixed effect, which would make the design rank-deficient. HC2 robust SEs per plan. significant at the 1% level (p < 0.01); no multiple-comparison adjustment (plan)."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 262.915,
+  "llm_calls": 18,
+  "llm_tokens": 84148,
+  "llm_cost": 0.019625,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.019625,
+    "prompt_tokens": 54829,
+    "completion_tokens": 8464,
+    "reasoning_tokens": 20855,
+    "total_tokens": 84148,
+    "steps": 18
+  },
+  "spec_audit": [
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    }
+  ],
+  "security_issues": [
+    "Dangerous call: open()"
+  ],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

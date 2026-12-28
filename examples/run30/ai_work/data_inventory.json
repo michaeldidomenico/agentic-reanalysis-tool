@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0",
+  "inventory_id": "raw_data",
+  "source_dirs": {
+    "raw_data": "/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/run30/input/raw_data",
+    "metadata": "/workspaces/agentic-coding-harness/projects/agentic-reanalysis-tool/examples/run30/input/metadata"
+  },
+  "files": [
+    {
+      "path": "nycha_energy.csv",
+      "format": "csv",
+      "n_rows": 1448832,
+      "n_columns": 7,
+      "columns": [
+        {
+          "name": "apartment_id",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 196,
+          "role_candidates": [
+            "id"
+          ],
+          "sample_values": [
+            1,
+            196,
+            2,
+            3,
+            4
+          ],
+          "date_range": null,
+          "is_pk_candidate": false,
+          "n_rows": 1448832
+        },
+        {
+          "name": "development",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 7,
+          "role_candidates": [
+            "covariate"
+          ],
+          "sample_values": [
+            1,
+            7,
+            2,
+            3,
+            4
+          ],
+          "date_range": null,
+          "is_pk_candidate": false,
+          "n_rows": 1448832
+        },
+        {
+          "name": "bedrooms",
+          "type": "string",
+          "missing_rate": 0.0,
+          "unique_values": 7,
+          "role_candidates": [
+            "covariate"
+          ],
+          "sample_values": [
+            "03",
+            "04",
+            "02",
+            "05",
+            "EF"
+          ],
+          "date_range": null,
+          "is_pk_candidate": false,
+          "n_rows": 1448832
+        },
+        {
+          "name": "treatment",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 2,
+          "role_candidates": [
+            "treatment"
+          ],
+          "sample_values": [
+            0,
+            1
+          ],
+          "date_range": null,
+          "is_pk_candidate": false,
+          "n_rows": 1448832
+        },
+        {
+          "name": "reading_datetime",
+          "type": "date",
+          "missing_rate": 0.0,
+          "unique_values": 7392,
+          "role_candidates": [
+            "time"
+          ],
+          "sample_values": [
+            "2018-08-01 00:00:00",
+            "2018-08-01 00:15:00",
+            "2018-08-01 00:30:00",
+            "2018-08-01 00:45:00",
+            "2018-08-01 01:00:00"
+          ],
+          "date_range": {
+            "min": "2018-08-01T00:00:00",
+            "max": "2018-10-16T23:45:00"
+          },
+          "is_pk_candidate": false,
+          "n_rows": 1448832
+        },
+        {
+          "name": "cumulative_kwh",
+          "type": "float",
+          "missing_rate": 0.0,
+          "unique_values": 1339467,
+          "role_candidates": [
+            "outcome"
+          ],
+          "sample_values": [
+            0.1251,
+            2598.8626,
+            0.1887,
+            0.3667,
+            0.5447
+          ],
+          "date_range": null,
+          "is_pk_candidate": false,
+          "n_rows": 1448832
+        },
+        {
+          "name": "is_valid",
+          "type": "integer",
+          "missing_rate": 0.0,
+          "unique_values": 2,
+          "role_candidates": [
+            "id"
+          ],
+          "sample_values": [
+            0,
+            1
+          ],
+          "date_range": null,
+          "is_pk_candidate": false,
+          "n_rows": 1448832
+        }
+      ],
+      "sheets": [],
+      "duplicate_records": 0,
+      "warnings": []
+    }
+  ],
+  "derived_insights": {
+    "candidate_id_variables": [
+      "apartment_id",
+      "is_valid"
+    ],
+    "candidate_treatment_variables": [
+      "treatment"
+    ],
+    "candidate_outcome_variables": [
+      "cumulative_kwh"
+    ],
+    "candidate_cluster_variables": [],
+    "date_like_variables": [
+      "reading_datetime"
+    ]
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "n_files": 1,
+  "files": [
+    {
+      "filename": "nycha_energy.csv",
+      "format": "csv",
+      "total_rows": 1448832,
+      "columns": [
+        {
+          "name": "apartment_id",
+          "dtype": "int64",
+          "missing_pct": 0.0,
+          "nunique_sample": 1,
+          "sample_values": [
+            {
+              "value": 1,
+              "count": 1000
+            }
+          ]
+        },
+        {
+          "name": "development",
+          "dtype": "int64",
+          "missing_pct": 0.0,
+          "nunique_sample": 1,
+          "sample_values": [
+            {
+              "value": 1,
+              "count": 1000
+            }
+          ]
+        },
+        {
+          "name": "bedrooms",
+          "dtype": "int64",
+          "missing_pct": 0.0,
+          "nunique_sample": 1,
+          "sample_values": [
+            {
+              "value": 3,
+              "count": 1000
+            }
+          ]
+        },
+        {
+          "name": "treatment",
+          "dtype": "int64",
+          "missing_pct": 0.0,
+          "nunique_sample": 1,
+          "sample_values": [
+            {
+              "value": 0,
+              "count": 1000
+            }
+          ]
+        },
+        {
+          "name": "reading_datetime",
+          "dtype": "str",
+          "missing_pct": 0.0,
+          "nunique_sample": 1000,
+          "sample_values": [
+            "2018-08-01 00:00:00",
+            "2018-08-11 09:45:00",
+            "2018-08-01 00:15:00",
+            "2018-08-01 00:30:00",
+            "2018-08-01 00:45:00"
+          ]
+        },
+        {
+          "name": "cumulative_kwh",
+          "dtype": "float64",
+          "missing_pct": 0.0,
+          "nunique_sample": 991,
+          "sample_values": [
+            0.1887,
+            180.2373,
+            0.3667,
+            0.5447,
+            0.7262
+          ]
+        },
+        {
+          "name": "is_valid",
+          "dtype": "int64",
+          "missing_pct": 0.0,
+          "nunique_sample": 2,
+          "sample_values": [
+            {
+              "value": 1,
+              "count": 991
+            },
+            {
+              "value": 0,
+              "count": 9
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

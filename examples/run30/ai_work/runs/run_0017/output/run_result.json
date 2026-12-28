@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0017",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "avg_daily_kwh_one_week",
+      "estimate": -4.242665,
+      "standard_error": 0.101743,
+      "p_value": 7.09712666545493e-90,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.443543,
+        -4.041787
+      ],
+      "model_summary": "OLS (statsmodels smf.ols) of average daily energy use (kWh/day) on treatment, baseline average daily energy use, and block fixed effects [development x bedroom block x baseline-imputed indicator]; HC2 heteroskedasticity-robust covariance, t-based inference with 166 residual df. N=195 units (90 treated, 105 control) in 27 blocks; R2=0.9870; residual SD=0.671; baseline coefficient=0.9040 (SE 0.0206); unadjusted control mean=21.083, treated mean=16.236; ITT t=-41.70.",
+      "estimand": "Primary ITT effect of being mailed the energy-feedback letter(s) on average daily energy use (kWh/day) during the one week (2018/08/22 to 2018/08/28) outcome period, among units observed for >=75% of that period.",
+      "decision_notes": [
+        "Primary confirmatory estimand (plan RQ1). 196 units met the 75% coverage rule; 1 singleton-block unit dropped, so n_analytic=195. Invalid sensor records (is_valid==0) dropped and treated as missing, per plan 'Data Exclusion'. Period energy = first valid reading at/after period start to last valid reading at/before period end, rescaled by T/T*; average daily use therefore equals observed kWh / observed days. Analytic sample restricted to units with >=75% of the outcome period observed (plan rule); all 196 units pass for both periods (min coverage 99.9%). Block FE = development x bedroom block x baseline-imputed indicator (plan); one unit was the sole member of its block (development 7, 3-bedroom) and therefore has no within-block treatment contrast and was excluded from estimation, leaving 195 units. The baseline-imputation indicator is constant zero in these data (no unit had <75% of any baseline day observed), so it is collinear with the intercept and is dropped; blocks reduce to development x bedroom block. Baseline covariate = mean of the 14 daily baseline rates (Aug 1-14). HC2 robust SEs with t-based 95% CI (df=residual df) as the plan requests HC2 and two-tailed tests. No multiple-comparison adjustment (plan). Point estimate is in kWh/day; a negative value means treated units used less energy."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_kwh_eight_week",
+      "estimate": -4.112149,
+      "standard_error": 0.096648,
+      "p_value": 3.3343182574986873e-91,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.302967,
+        -3.921332
+      ],
+      "model_summary": "OLS (statsmodels smf.ols) of average daily energy use (kWh/day) on treatment, baseline average daily energy use, and block fixed effects [development x bedroom block x baseline-imputed indicator]; HC2 heteroskedasticity-robust covariance, t-based inference with 166 residual df. N=195 units (90 treated, 105 control) in 27 blocks; R2=0.9882; residual SD=0.627; baseline coefficient=0.8937 (SE 0.0228); unadjusted control mean=20.637, treated mean=15.926; ITT t=-42.55.",
+      "estimand": "Primary ITT effect of being mailed the energy-feedback letter(s) on average daily energy use (kWh/day) during the eight weeks (2018/08/22 to 2018/10/16) outcome period, among units observed for >=75% of that period.",
+      "decision_notes": [
+        "Primary confirmatory estimand (plan RQ2). 196 units met the 75% coverage rule; 1 singleton-block unit dropped, so n_analytic=195. Invalid sensor records (is_valid==0) dropped and treated as missing, per plan 'Data Exclusion'. Period energy = first valid reading at/after period start to last valid reading at/before period end, rescaled by T/T*; average daily use therefore equals observed kWh / observed days. Analytic sample restricted to units with >=75% of the outcome period observed (plan rule); all 196 units pass for both periods (min coverage 99.9%). Block FE = development x bedroom block x baseline-imputed indicator (plan); one unit was the sole member of its block (development 7, 3-bedroom) and therefore has no within-block treatment contrast and was excluded from estimation, leaving 195 units. The baseline-imputation indicator is constant zero in these data (no unit had <75% of any baseline day observed), so it is collinear with the intercept and is dropped; blocks reduce to development x bedroom block. Baseline covariate = mean of the 14 daily baseline rates (Aug 1-14). HC2 robust SEs with t-based 95% CI (df=residual df) as the plan requests HC2 and two-tailed tests. No multiple-comparison adjustment (plan). Point estimate is in kWh/day; a negative value means treated units used less energy."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_kwh_one_week",
+      "estimate": -4.242665,
+      "standard_error": 0.101743,
+      "p_value": 7.09712666545493e-90,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.443543,
+        -4.041787
+      ],
+      "model_summary": "OLS (statsmodels smf.ols) of average daily energy use (kWh/day) on treatment, baseline average daily energy use, and block fixed effects [development x bedroom block x baseline-imputed indicator]; HC2 heteroskedasticity-robust covariance, t-based inference with 166 residual df. N=195 units (90 treated, 105 control) in 27 blocks; R2=0.9870; residual SD=0.671; baseline coefficient=0.9040 (SE 0.0206); unadjusted control mean=21.083, treated mean=16.236; ITT t=-41.70.",
+      "estimand": "Sensitivity: primary ITT effect on average daily energy use (kWh/day) during the one week (2018/08/22 to 2018/08/28) period, estimated on the common analytic sample (units observed >=75% in BOTH outcome periods).",
+      "decision_notes": [
+        "Plan-specified sensitivity ('the analytic sample will be adjusted such that the sample includes the same units for both primary research questions'). In these data every unit passes both coverage rules, so the common sample equals the primary sample (n_analytic=195) and the estimate is unchanged. Invalid sensor records (is_valid==0) dropped and treated as missing, per plan 'Data Exclusion'. Period energy = first valid reading at/after period start to last valid reading at/before period end, rescaled by T/T*; average daily use therefore equals observed kWh / observed days. Analytic sample restricted to units with >=75% of the outcome period observed (plan rule); all 196 units pass for both periods (min coverage 99.9%). Block FE = development x bedroom block x baseline-imputed indicator (plan); one unit was the sole member of its block (development 7, 3-bedroom) and therefore has no within-block treatment contrast and was excluded from estimation, leaving 195 units. The baseline-imputation indicator is constant zero in these data (no unit had <75% of any baseline day observed), so it is collinear with the intercept and is dropped; blocks reduce to development x bedroom block. Baseline covariate = mean of the 14 daily baseline rates (Aug 1-14). HC2 robust SEs with t-based 95% CI (df=residual df) as the plan requests HC2 and two-tailed tests. No multiple-comparison adjustment (plan). "
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_kwh_eight_week",
+      "estimate": -4.112149,
+      "standard_error": 0.096648,
+      "p_value": 3.3343182574986873e-91,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.302967,
+        -3.921332
+      ],
+      "model_summary": "OLS (statsmodels smf.ols) of average daily energy use (kWh/day) on treatment, baseline average daily energy use, and block fixed effects [development x bedroom block x baseline-imputed indicator]; HC2 heteroskedasticity-robust covariance, t-based inference with 166 residual df. N=195 units (90 treated, 105 control) in 27 blocks; R2=0.9882; residual SD=0.627; baseline coefficient=0.8937 (SE 0.0228); unadjusted control mean=20.637, treated mean=15.926; ITT t=-42.55.",
+      "estimand": "Sensitivity: primary ITT effect on average daily energy use (kWh/day) during the eight weeks (2018/08/22 to 2018/10/16) period, estimated on the common analytic sample (units observed >=75% in BOTH outcome periods).",
+      "decision_notes": [
+        "Plan-specified sensitivity ('the analytic sample will be adjusted such that the sample includes the same units for both primary research questions'). In these data every unit passes both coverage rules, so the common sample equals the primary sample (n_analytic=195) and the estimate is unchanged. Invalid sensor records (is_valid==0) dropped and treated as missing, per plan 'Data Exclusion'. Period energy = first valid reading at/after period start to last valid reading at/before period end, rescaled by T/T*; average daily use therefore equals observed kWh / observed days. Analytic sample restricted to units with >=75% of the outcome period observed (plan rule); all 196 units pass for both periods (min coverage 99.9%). Block FE = development x bedroom block x baseline-imputed indicator (plan); one unit was the sole member of its block (development 7, 3-bedroom) and therefore has no within-block treatment contrast and was excluded from estimation, leaving 195 units. The baseline-imputation indicator is constant zero in these data (no unit had <75% of any baseline day observed), so it is collinear with the intercept and is dropped; blocks reduce to development x bedroom block. Baseline covariate = mean of the 14 daily baseline rates (Aug 1-14). HC2 robust SEs with t-based 95% CI (df=residual df) as the plan requests HC2 and two-tailed tests. No multiple-comparison adjustment (plan). "
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 193.147,
+  "llm_calls": 21,
+  "llm_tokens": 81980,
+  "llm_cost": 0.01991,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.01991,
+    "prompt_tokens": 52752,
+    "completion_tokens": 15727,
+    "reasoning_tokens": 13501,
+    "total_tokens": 81980,
+    "steps": 21
+  },
+  "spec_audit": [
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    }
+  ],
+  "security_issues": [
+    "Dangerous call: open()"
+  ],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

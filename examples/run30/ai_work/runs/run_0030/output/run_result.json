@@ -1,0 +1,184 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0030",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "average_daily_energy_use_one_week",
+      "estimate": -4.23351239532949,
+      "standard_error": 0.10147062547413516,
+      "p_value": 0.0,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.432391166747547,
+        -4.034633623911433
+      ],
+      "model_summary": "OLS ITT; formula: y_one_week ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(block); cov_type=HC2; n=195; R2=0.9872; df_resid=165",
+      "estimand": "intent-to-treat effect of energy-feedback letters on average daily energy use (kWh/day) during the one-week outcome period (Aug 22-28, 2018).",
+      "decision_notes": [
+        "Primary research question 1. Period total from cumulative readings (Aug 22 00:00 to Aug 29 00:00), divided by 7 days; invalid sensor records dropped; endpoint extrapolation when coverage<100%; block FE = development x bedroom block; HC2 SE."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_eight_week",
+      "estimate": -4.104694368834225,
+      "standard_error": 0.09672833026743993,
+      "p_value": 0.0,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.294278412443103,
+        -3.915110325225347
+      ],
+      "model_summary": "OLS ITT; formula: y_eight_week ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(block); cov_type=HC2; n=195; R2=0.9883; df_resid=165",
+      "estimand": "intent-to-treat effect of energy-feedback letters on average daily energy use (kWh/day) during the eight-week outcome period (Aug 22-Oct 16, 2018).",
+      "decision_notes": [
+        "Primary research question 2. Period total from cumulative readings (Aug 22 00:00 to Oct 17 00:00), divided by 56 days; data end Oct 16 23:45 so endpoints are extrapolated ~0.02%; invalid sensor records dropped; block FE = development x bedroom block; HC2 SE."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_week_02",
+      "estimate": -4.06928824158416,
+      "standard_error": 0.10729292919846223,
+      "p_value": 0.0,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.279578518608952,
+        -3.858997964559368
+      ],
+      "model_summary": "OLS ITT; formula: y_week_2 ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(block); cov_type=HC2; n=195; R2=0.9854; df_resid=165",
+      "estimand": "intent-to-treat effect of energy-feedback letters on average daily energy use (kWh/day) during week 2 of the outcome period (2018-08-29 to 2018-09-05).",
+      "decision_notes": [
+        "Secondary/exploratory 'by week' outcome (week 2) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_week_03",
+      "estimate": -4.154708746497956,
+      "standard_error": 0.11863506148454035,
+      "p_value": 1.081024921759872e-268,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.387229194311351,
+        -3.922188298684562
+      ],
+      "model_summary": "OLS ITT; formula: y_week_3 ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(block); cov_type=HC2; n=195; R2=0.9827; df_resid=165",
+      "estimand": "intent-to-treat effect of energy-feedback letters on average daily energy use (kWh/day) during week 3 of the outcome period (2018-09-05 to 2018-09-12).",
+      "decision_notes": [
+        "Secondary/exploratory 'by week' outcome (week 3) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_week_04",
+      "estimate": -4.1014381772625805,
+      "standard_error": 0.11672231456953139,
+      "p_value": 1.7465813324664006e-270,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.330209710011017,
+        -3.872666644514144
+      ],
+      "model_summary": "OLS ITT; formula: y_week_4 ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(block); cov_type=HC2; n=195; R2=0.9824; df_resid=165",
+      "estimand": "intent-to-treat effect of energy-feedback letters on average daily energy use (kWh/day) during week 4 of the outcome period (2018-09-12 to 2018-09-19).",
+      "decision_notes": [
+        "Secondary/exploratory 'by week' outcome (week 4) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_week_05",
+      "estimate": -4.08946165726587,
+      "standard_error": 0.1052749527662605,
+      "p_value": 0.0,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.2957967731618965,
+        -3.8831265413698444
+      ],
+      "model_summary": "OLS ITT; formula: y_week_5 ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(block); cov_type=HC2; n=195; R2=0.9852; df_resid=165",
+      "estimand": "intent-to-treat effect of energy-feedback letters on average daily energy use (kWh/day) during week 5 of the outcome period (2018-09-19 to 2018-09-26).",
+      "decision_notes": [
+        "Secondary/exploratory 'by week' outcome (week 5) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_week_06",
+      "estimate": -4.040367778296156,
+      "standard_error": 0.10651803579492829,
+      "p_value": 0.0,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.249139292158164,
+        -3.8315962644341486
+      ],
+      "model_summary": "OLS ITT; formula: y_week_6 ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(block); cov_type=HC2; n=195; R2=0.9853; df_resid=165",
+      "estimand": "intent-to-treat effect of energy-feedback letters on average daily energy use (kWh/day) during week 6 of the outcome period (2018-09-26 to 2018-10-03).",
+      "decision_notes": [
+        "Secondary/exploratory 'by week' outcome (week 6) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_week_07",
+      "estimate": -4.085325913510131,
+      "standard_error": 0.10854891831224818,
+      "p_value": 5.58464580809354e-310,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.298077883962917,
+        -3.872573943057344
+      ],
+      "model_summary": "OLS ITT; formula: y_week_7 ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(block); cov_type=HC2; n=195; R2=0.9854; df_resid=165",
+      "estimand": "intent-to-treat effect of energy-feedback letters on average daily energy use (kWh/day) during week 7 of the outcome period (2018-10-03 to 2018-10-10).",
+      "decision_notes": [
+        "Secondary/exploratory 'by week' outcome (week 7) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_week_08",
+      "estimate": -4.063391084874839,
+      "standard_error": 0.10295096605408825,
+      "p_value": 0.0,
+      "n_analytic": 195,
+      "confidence_interval": [
+        -4.2651712705144575,
+        -3.8616108992352203
+      ],
+      "model_summary": "OLS ITT; formula: y_week_8 ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(block); cov_type=HC2; n=195; R2=0.9862; df_resid=165",
+      "estimand": "intent-to-treat effect of energy-feedback letters on average daily energy use (kWh/day) during week 8 of the outcome period (2018-10-10 to 2018-10-17).",
+      "decision_notes": [
+        "Secondary/exploratory 'by week' outcome (week 8) to assess attenuation of the letter effect over time; same model specification and HC2 SE as the primary analyses."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 172.671,
+  "llm_calls": 30,
+  "llm_tokens": 65727,
+  "llm_cost": 0.030197,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.030197,
+    "prompt_tokens": 24668,
+    "completion_tokens": 18392,
+    "reasoning_tokens": 22667,
+    "total_tokens": 65727,
+    "steps": 30
+  },
+  "spec_audit": [],
+  "security_issues": [
+    "Dangerous call: open()"
+  ],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

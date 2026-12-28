@@ -1,0 +1,202 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0027",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "average_daily_energy_use_one_week",
+      "estimate": -4.244483753890458,
+      "standard_error": 0.10184453468201866,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.444095373889455,
+        -4.044872133891461
+      ],
+      "model_summary": "{'formula': 'outcome ~ treatment + baseline_energy_use + C(development) * C(bedroom_block)', 'vcov_type': 'HC2', 'n_obs': 196, 'n_params': 30, 'r_squared': 0.987044, 'adj_r_squared': 0.984781, 'block_definition': 'development x bedroom_block (interaction fixed effects)', 'covariates': ['baseline_energy_use'], 'outcome_period': 'one_week', 'outcome_units': 'average kWh per day'}",
+      "estimand": "ITT effect of first feedback letter on average daily energy use in the week after expected receipt (Aug 22-28, 2018)",
+      "decision_notes": [
+        "Primary outcome 1. Analytic sample = units with >=75% valid 15-min coverage of the one-week window (all 196 units qualify). Invalid sensor rows (is_valid==0) treated as missing. Cumulative-kWh endpoints taken at the first valid reading at/after 00:00 Aug 22 and last valid reading before 00:00 Aug 29; partial coverage scaled by T/T*. Baseline covariate = average daily kWh Aug 1-14. Block FE = development x bedroom_block interaction. HC2 heteroskedasticity-robust SEs per plan. No multiple-comparison adjustment (plan states none needed)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_eight_week",
+      "estimate": -4.112547247700134,
+      "standard_error": 0.09681773656738275,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.302306524436891,
+        -3.9227879709633777
+      ],
+      "model_summary": "{'formula': 'outcome ~ treatment + baseline_energy_use + C(development) * C(bedroom_block)', 'vcov_type': 'HC2', 'n_obs': 196, 'n_params': 30, 'r_squared': 0.988265, 'adj_r_squared': 0.986215, 'block_definition': 'development x bedroom_block (interaction fixed effects)', 'covariates': ['baseline_energy_use'], 'outcome_period': 'eight_week', 'outcome_units': 'average kWh per day'}",
+      "estimand": "ITT effect of four feedback letters on average daily energy use over eight weeks after expected receipt (Aug 22 - Oct 16, 2018)",
+      "decision_notes": [
+        "Primary outcome 2. Same specification as primary outcome 1, with the eight-week window. Analytic sample = units with >=75% coverage of the eight-week window (all 196 units qualify). Baseline covariate and block FE identical across the two primary models."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_week1",
+      "estimate": -4.244483753890458,
+      "standard_error": 0.10184453468201866,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.444095373889455,
+        -4.044872133891461
+      ],
+      "model_summary": "{'formula': 'outcome ~ treatment + baseline_energy_use + C(development) * C(bedroom_block)', 'vcov_type': 'HC2', 'n_obs': 196, 'n_params': 30, 'r_squared': 0.987044, 'adj_r_squared': 0.984781, 'block_definition': 'development x bedroom_block (interaction fixed effects)', 'covariates': ['baseline_energy_use'], 'outcome_period': 'week1', 'outcome_units': 'average kWh per day'}",
+      "estimand": "Exploratory ITT effect on average daily energy use in outcome week 1 (2018-08-22 to 2018-08-28)",
+      "decision_notes": [
+        "Secondary/exploratory 'by week' analysis explicitly anticipated by the plan (attenuation of effects over time). Same model specification, covariates, block FE and HC2 SEs as the primary models. These are exploratory and are not adjusted for multiple comparisons."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_week2",
+      "estimate": -4.075512340975449,
+      "standard_error": 0.10677075284312143,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.284779171150194,
+        -3.866245510800703
+      ],
+      "model_summary": "{'formula': 'outcome ~ treatment + baseline_energy_use + C(development) * C(bedroom_block)', 'vcov_type': 'HC2', 'n_obs': 196, 'n_params': 30, 'r_squared': 0.985406, 'adj_r_squared': 0.982856, 'block_definition': 'development x bedroom_block (interaction fixed effects)', 'covariates': ['baseline_energy_use'], 'outcome_period': 'week2', 'outcome_units': 'average kWh per day'}",
+      "estimand": "Exploratory ITT effect on average daily energy use in outcome week 2 (2018-08-29 to 2018-09-04)",
+      "decision_notes": [
+        "Secondary/exploratory 'by week' analysis explicitly anticipated by the plan (attenuation of effects over time). Same model specification, covariates, block FE and HC2 SEs as the primary models. These are exploratory and are not adjusted for multiple comparisons."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_week3",
+      "estimate": -4.164928696102721,
+      "standard_error": 0.11871627580271316,
+      "p_value": 1.222591435049777e-269,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.397608321054762,
+        -3.9322490711506792
+      ],
+      "model_summary": "{'formula': 'outcome ~ treatment + baseline_energy_use + C(development) * C(bedroom_block)', 'vcov_type': 'HC2', 'n_obs': 196, 'n_params': 30, 'r_squared': 0.982634, 'adj_r_squared': 0.9796, 'block_definition': 'development x bedroom_block (interaction fixed effects)', 'covariates': ['baseline_energy_use'], 'outcome_period': 'week3', 'outcome_units': 'average kWh per day'}",
+      "estimand": "Exploratory ITT effect on average daily energy use in outcome week 3 (2018-09-05 to 2018-09-11)",
+      "decision_notes": [
+        "Secondary/exploratory 'by week' analysis explicitly anticipated by the plan (attenuation of effects over time). Same model specification, covariates, block FE and HC2 SEs as the primary models. These are exploratory and are not adjusted for multiple comparisons."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_week4",
+      "estimate": -4.107364078018177,
+      "standard_error": 0.11665778332263986,
+      "p_value": 1.4738056462482444e-271,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.336009131846828,
+        -3.8787190241895257
+      ],
+      "model_summary": "{'formula': 'outcome ~ treatment + baseline_energy_use + C(development) * C(bedroom_block)', 'vcov_type': 'HC2', 'n_obs': 196, 'n_params': 30, 'r_squared': 0.982517, 'adj_r_squared': 0.979462, 'block_definition': 'development x bedroom_block (interaction fixed effects)', 'covariates': ['baseline_energy_use'], 'outcome_period': 'week4', 'outcome_units': 'average kWh per day'}",
+      "estimand": "Exploratory ITT effect on average daily energy use in outcome week 4 (2018-09-12 to 2018-09-18)",
+      "decision_notes": [
+        "Secondary/exploratory 'by week' analysis explicitly anticipated by the plan (attenuation of effects over time). Same model specification, covariates, block FE and HC2 SEs as the primary models. These are exploratory and are not adjusted for multiple comparisons."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_week5",
+      "estimate": -4.0959639330144935,
+      "standard_error": 0.10529162397069815,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.302331723870796,
+        -3.889596142158191
+      ],
+      "model_summary": "{'formula': 'outcome ~ treatment + baseline_energy_use + C(development) * C(bedroom_block)', 'vcov_type': 'HC2', 'n_obs': 196, 'n_params': 30, 'r_squared': 0.985193, 'adj_r_squared': 0.982606, 'block_definition': 'development x bedroom_block (interaction fixed effects)', 'covariates': ['baseline_energy_use'], 'outcome_period': 'week5', 'outcome_units': 'average kWh per day'}",
+      "estimand": "Exploratory ITT effect on average daily energy use in outcome week 5 (2018-09-19 to 2018-09-25)",
+      "decision_notes": [
+        "Secondary/exploratory 'by week' analysis explicitly anticipated by the plan (attenuation of effects over time). Same model specification, covariates, block FE and HC2 SEs as the primary models. These are exploratory and are not adjusted for multiple comparisons."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_week6",
+      "estimate": -4.0478548007313915,
+      "standard_error": 0.10623894313491664,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.256079303031427,
+        -3.839630298431356
+      ],
+      "model_summary": "{'formula': 'outcome ~ treatment + baseline_energy_use + C(development) * C(bedroom_block)', 'vcov_type': 'HC2', 'n_obs': 196, 'n_params': 30, 'r_squared': 0.985333, 'adj_r_squared': 0.982771, 'block_definition': 'development x bedroom_block (interaction fixed effects)', 'covariates': ['baseline_energy_use'], 'outcome_period': 'week6', 'outcome_units': 'average kWh per day'}",
+      "estimand": "Exploratory ITT effect on average daily energy use in outcome week 6 (2018-09-26 to 2018-10-02)",
+      "decision_notes": [
+        "Secondary/exploratory 'by week' analysis explicitly anticipated by the plan (attenuation of effects over time). Same model specification, covariates, block FE and HC2 SEs as the primary models. These are exploratory and are not adjusted for multiple comparisons."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_week7",
+      "estimate": -4.096424413191407,
+      "standard_error": 0.10902882159797408,
+      "p_value": 6.176031915103553e-309,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.310116976800279,
+        -3.882731849582535
+      ],
+      "model_summary": "{'formula': 'outcome ~ treatment + baseline_energy_use + C(development) * C(bedroom_block)', 'vcov_type': 'HC2', 'n_obs': 196, 'n_params': 30, 'r_squared': 0.985257, 'adj_r_squared': 0.982682, 'block_definition': 'development x bedroom_block (interaction fixed effects)', 'covariates': ['baseline_energy_use'], 'outcome_period': 'week7', 'outcome_units': 'average kWh per day'}",
+      "estimand": "Exploratory ITT effect on average daily energy use in outcome week 7 (2018-10-03 to 2018-10-09)",
+      "decision_notes": [
+        "Secondary/exploratory 'by week' analysis explicitly anticipated by the plan (attenuation of effects over time). Same model specification, covariates, block FE and HC2 SEs as the primary models. These are exploratory and are not adjusted for multiple comparisons."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "average_daily_energy_use_week8",
+      "estimate": -4.070905223582759,
+      "standard_error": 0.10290184215041377,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.272589128140396,
+        -3.8692213190251223
+      ],
+      "model_summary": "{'formula': 'outcome ~ treatment + baseline_energy_use + C(development) * C(bedroom_block)', 'vcov_type': 'HC2', 'n_obs': 196, 'n_params': 30, 'r_squared': 0.986175, 'adj_r_squared': 0.98376, 'block_definition': 'development x bedroom_block (interaction fixed effects)', 'covariates': ['baseline_energy_use'], 'outcome_period': 'week8', 'outcome_units': 'average kWh per day'}",
+      "estimand": "Exploratory ITT effect on average daily energy use in outcome week 8 (2018-10-10 to 2018-10-16)",
+      "decision_notes": [
+        "Secondary/exploratory 'by week' analysis explicitly anticipated by the plan (attenuation of effects over time). Same model specification, covariates, block FE and HC2 SEs as the primary models. These are exploratory and are not adjusted for multiple comparisons."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 172.116,
+  "llm_calls": 25,
+  "llm_tokens": 51291,
+  "llm_cost": 0.024199,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.024199,
+    "prompt_tokens": 21701,
+    "completion_tokens": 12153,
+    "reasoning_tokens": 17437,
+    "total_tokens": 51291,
+    "steps": 25
+  },
+  "dropped_results": [
+    "Result[10] failed schema validation: 5 validation errors for ResultRecord\nestimate\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nstandard_error\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\np_value\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nn_analytic\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal\nconfidence_interval\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type"
+  ],
+  "spec_audit": [],
+  "security_issues": [],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

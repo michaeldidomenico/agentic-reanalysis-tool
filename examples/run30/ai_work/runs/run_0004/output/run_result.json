@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0004",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "Average daily energy use, one week after expected receipt of the first letter (Aug 22-28, 2018)",
+      "estimate": -4.225421462998451,
+      "standard_error": 0.10757907172912604,
+      "p_value": 1.209410164787007e-85,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.437830491063419,
+        -4.013012434933483
+      ],
+      "model_summary": "OLS (HC2 heteroskedasticity-robust SEs): week_daily_kwh ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(development) * C(bedroom_block); N=196; df_resid=165; R2=0.9861; adj R2=0.9836; F=1222.39; treatment coef=-4.22542 kWh/day (= -20.01% of control mean 21.115); SE=0.10758; 95% CI=[-4.43783, -4.01301] (t, df=165); p=1.209e-85",
+      "estimand": "ITT effect of assignment to energy-feedback letters on average daily energy use in the one-week outcome period (kWh/day)",
+      "decision_notes": [
+        "Endpoint-difference energy use: Y*=cum(t1*)-cum(t0*) using the first valid reading at/after the period start and the last valid reading at/before the period end, extrapolated as Y=Y* x (T/T*); invalid (is_valid==0) readings excluded. Outcome = Y / days in period (one-week=7, eight-week=56). Baseline = mean of 14 daily values (Aug 1-14); a baseline day is missing when either 00:00 boundary reading is invalid, and is imputed with the same-(development x bedroom_block) mean (fallback: development mean, then overall day mean); baseline_imputed_indicator=1 if any of the 14 days was imputed. Fixed effects = development x bedroom-size-group interaction (the randomization block); baseline_imputed_indicator is included as a model covariate rather than as a third blocking factor because it is nested in the randomization block (avoids rank deficiency). HC2 heteroskedasticity-robust SEs (plan-explicit). 95% two-sided CIs. No units failed the T*>=0.75T coverage rule, so the analytic sample equals all 196 units for both outcomes. No multiple-comparison adjustment (plan)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use, eight weeks after expected receipt of the first letter (Aug 22-Oct 16, 2018)",
+      "estimate": -4.099183509888658,
+      "standard_error": 0.10307808712785908,
+      "p_value": 1.8961468178952987e-86,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.302705588576542,
+        -3.895661431200775
+      ],
+      "model_summary": "OLS (HC2 heteroskedasticity-robust SEs): eight_daily_kwh ~ treatment + baseline_energy_use + baseline_imputed_indicator + C(development) * C(bedroom_block); N=196; df_resid=165; R2=0.9872; adj R2=0.9849; F=1691.10; treatment coef=-4.09918 kWh/day (= -19.83% of control mean 20.674); SE=0.10308; 95% CI=[-4.30271, -3.89566] (t, df=165); p=1.896e-86",
+      "estimand": "ITT effect of assignment to energy-feedback letters on average daily energy use in the eight-week outcome period (kWh/day)",
+      "decision_notes": [
+        "Endpoint-difference energy use: Y*=cum(t1*)-cum(t0*) using the first valid reading at/after the period start and the last valid reading at/before the period end, extrapolated as Y=Y* x (T/T*); invalid (is_valid==0) readings excluded. Outcome = Y / days in period (one-week=7, eight-week=56). Baseline = mean of 14 daily values (Aug 1-14); a baseline day is missing when either 00:00 boundary reading is invalid, and is imputed with the same-(development x bedroom_block) mean (fallback: development mean, then overall day mean); baseline_imputed_indicator=1 if any of the 14 days was imputed. Fixed effects = development x bedroom-size-group interaction (the randomization block); baseline_imputed_indicator is included as a model covariate rather than as a third blocking factor because it is nested in the randomization block (avoids rank deficiency). HC2 heteroskedasticity-robust SEs (plan-explicit). 95% two-sided CIs. No units failed the T*>=0.75T coverage rule, so the analytic sample equals all 196 units for both outcomes. No multiple-comparison adjustment (plan)."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 262.833,
+  "llm_calls": 26,
+  "llm_tokens": 62079,
+  "llm_cost": 0.027382,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.027382,
+    "prompt_tokens": 25174,
+    "completion_tokens": 14502,
+    "reasoning_tokens": 22403,
+    "total_tokens": 62079,
+    "steps": 26
+  },
+  "spec_audit": [],
+  "security_issues": [],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

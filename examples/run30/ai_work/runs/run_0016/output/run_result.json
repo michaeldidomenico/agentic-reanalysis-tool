@@ -1,0 +1,256 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0016",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "one_week_average_daily_energy_kwh",
+      "estimate": -4.243781589590652,
+      "standard_error": 0.1083827205769102,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.456207818467864,
+        -4.03135536071344
+      ],
+      "model_summary": "OLS: one_week ~ treatment + baseline_avg + baseline_missing + C(block); vcov=HC2 (heteroskedasticity-robust); R2=0.9860, adj-R2=0.9834, n_params=31",
+      "estimand": "Primary ITT effect of random assignment to the energy-feedback letter group on average daily energy use (kWh/day) during the one-week outcome period, Aug 22-28, 2018 (t0=Aug 22 00:00, t1=Aug 29 00:00).",
+      "decision_notes": [
+        "Primary research question 1. Outcome = (cum(t1*)-cum(t0*))*(7d/T*)/7 from cumulative_kwh (is_valid==0 readings excluded). Analytic sample = units with T*/T >= 0.75. Covariates: baseline_avg (implied baseline_energy_use) and baseline_missing (baseline_imputed_indicator); block FE = development x bedroom_block. HC2 SEs. Non-personalized-letter exclusion not identifiable in the raw data (no letter-type field) and therefore not applied -- see DECISIONS.md."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "eight_week_average_daily_energy_kwh",
+      "estimate": -4.117381068540828,
+      "standard_error": 0.10442732966266889,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.32205487368135,
+        -3.9127072634003057
+      ],
+      "model_summary": "OLS: eight_week ~ treatment + baseline_avg + baseline_missing + C(block); vcov=HC2 (heteroskedasticity-robust); R2=0.9868, adj-R2=0.9844, n_params=31",
+      "estimand": "Primary ITT effect of random assignment to the energy-feedback letter group on average daily energy use (kWh/day) during the eight-week outcome period, Aug 22 - Oct 16, 2018 (t0=Aug 22 00:00, t1=Oct 17 00:00).",
+      "decision_notes": [
+        "Primary research question 2. Identical specification to the one-week model. Because the last observed reading is Oct 16 23:45, the endpoint t1* is that reading and the period total is rescaled by T/T* (56d / 55d23h45m). Analytic sample = units with T*/T >= 0.75."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "week_1_average_daily_energy_kwh",
+      "estimate": -4.243781589590652,
+      "standard_error": 0.1083827205769102,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.456207818467864,
+        -4.03135536071344
+      ],
+      "model_summary": "OLS: week_1 ~ treatment + baseline_avg + baseline_missing + C(block); vcov=HC2 (heteroskedasticity-robust); R2=0.9860, adj-R2=0.9834, n_params=31",
+      "estimand": "Secondary/exploratory ITT effect on average daily energy use (kWh/day) during week 1 of the outcome period (2018-08-22 + 7 days).",
+      "decision_notes": [
+        "Secondary outcome (plan: energy use by week; attenuation over time). Each week is fitted separately with the primary model specification. Exploratory; no multiplicity adjustment."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "week_2_average_daily_energy_kwh",
+      "estimate": -4.084067052557485,
+      "standard_error": 0.11415355465441605,
+      "p_value": 2.520735489303023e-280,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.307803908387365,
+        -3.8603301967276047
+      ],
+      "model_summary": "OLS: week_2 ~ treatment + baseline_avg + baseline_missing + C(block); vcov=HC2 (heteroskedasticity-robust); R2=0.9840, adj-R2=0.9811, n_params=31",
+      "estimand": "Secondary/exploratory ITT effect on average daily energy use (kWh/day) during week 2 of the outcome period (2018-08-29 + 7 days).",
+      "decision_notes": [
+        "Secondary outcome (plan: energy use by week; attenuation over time). Each week is fitted separately with the primary model specification. Exploratory; no multiplicity adjustment."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "week_3_average_daily_energy_kwh",
+      "estimate": -4.1675516276448175,
+      "standard_error": 0.1271014742899257,
+      "p_value": 8.402140854243103e-236,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.416665939635015,
+        -3.9184373156546193
+      ],
+      "model_summary": "OLS: week_3 ~ treatment + baseline_avg + baseline_missing + C(block); vcov=HC2 (heteroskedasticity-robust); R2=0.9805, adj-R2=0.9769, n_params=31",
+      "estimand": "Secondary/exploratory ITT effect on average daily energy use (kWh/day) during week 3 of the outcome period (2018-09-05 + 7 days).",
+      "decision_notes": [
+        "Secondary outcome (plan: energy use by week; attenuation over time). Each week is fitted separately with the primary model specification. Exploratory; no multiplicity adjustment."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "week_4_average_daily_energy_kwh",
+      "estimate": -4.118755791412571,
+      "standard_error": 0.12056271753521369,
+      "p_value": 8.642947297126056e-256,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.355054375659866,
+        -3.8824572071652765
+      ],
+      "model_summary": "OLS: week_4 ~ treatment + baseline_avg + baseline_missing + C(block); vcov=HC2 (heteroskedasticity-robust); R2=0.9814, adj-R2=0.9780, n_params=31",
+      "estimand": "Secondary/exploratory ITT effect on average daily energy use (kWh/day) during week 4 of the outcome period (2018-09-12 + 7 days).",
+      "decision_notes": [
+        "Secondary outcome (plan: energy use by week; attenuation over time). Each week is fitted separately with the primary model specification. Exploratory; no multiplicity adjustment."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "week_5_average_daily_energy_kwh",
+      "estimate": -4.103288079929458,
+      "standard_error": 0.11389760988829631,
+      "p_value": 3.264085934389641e-284,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.326523293235712,
+        -3.880052866623204
+      ],
+      "model_summary": "OLS: week_5 ~ treatment + baseline_avg + baseline_missing + C(block); vcov=HC2 (heteroskedasticity-robust); R2=0.9832, adj-R2=0.9802, n_params=31",
+      "estimand": "Secondary/exploratory ITT effect on average daily energy use (kWh/day) during week 5 of the outcome period (2018-09-19 + 7 days).",
+      "decision_notes": [
+        "Secondary outcome (plan: energy use by week; attenuation over time). Each week is fitted separately with the primary model specification. Exploratory; no multiplicity adjustment."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "week_6_average_daily_energy_kwh",
+      "estimate": -4.049682656195992,
+      "standard_error": 0.11318446042113244,
+      "p_value": 2.302062965339736e-280,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.271520122231011,
+        -3.8278451901609736
+      ],
+      "model_summary": "OLS: week_6 ~ treatment + baseline_avg + baseline_missing + C(block); vcov=HC2 (heteroskedasticity-robust); R2=0.9838, adj-R2=0.9809, n_params=31",
+      "estimand": "Secondary/exploratory ITT effect on average daily energy use (kWh/day) during week 6 of the outcome period (2018-09-26 + 7 days).",
+      "decision_notes": [
+        "Secondary outcome (plan: energy use by week; attenuation over time). Each week is fitted separately with the primary model specification. Exploratory; no multiplicity adjustment."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "week_7_average_daily_energy_kwh",
+      "estimate": -4.092261083103543,
+      "standard_error": 0.11416197542903829,
+      "p_value": 2.1155697044554442e-281,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.316014443348405,
+        -3.8685077228586815
+      ],
+      "model_summary": "OLS: week_7 ~ treatment + baseline_avg + baseline_missing + C(block); vcov=HC2 (heteroskedasticity-robust); R2=0.9842, adj-R2=0.9813, n_params=31",
+      "estimand": "Secondary/exploratory ITT effect on average daily energy use (kWh/day) during week 7 of the outcome period (2018-10-03 + 7 days).",
+      "decision_notes": [
+        "Secondary outcome (plan: energy use by week; attenuation over time). Each week is fitted separately with the primary model specification. Exploratory; no multiplicity adjustment."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "week_8_average_daily_energy_kwh",
+      "estimate": -4.079519974626006,
+      "standard_error": 0.11074088871885655,
+      "p_value": 4.481281345266678e-297,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.2965681281309225,
+        -3.862471821121089
+      ],
+      "model_summary": "OLS: week_8 ~ treatment + baseline_avg + baseline_missing + C(block); vcov=HC2 (heteroskedasticity-robust); R2=0.9850, adj-R2=0.9823, n_params=31",
+      "estimand": "Secondary/exploratory ITT effect on average daily energy use (kWh/day) during week 8 of the outcome period (2018-10-10 + 7 days).",
+      "decision_notes": [
+        "Secondary outcome (plan: energy use by week; attenuation over time). Each week is fitted separately with the primary model specification. Exploratory; no multiplicity adjustment."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 181.54,
+  "llm_calls": 18,
+  "llm_tokens": 52149,
+  "llm_cost": 0.020108,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.020108,
+    "prompt_tokens": 16828,
+    "completion_tokens": 11186,
+    "reasoning_tokens": 24135,
+    "total_tokens": 52149,
+    "steps": 18
+  },
+  "spec_audit": [
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_imputed_indicator' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_imputed_indicator",
+      "code_evidence": ""
+    }
+  ],
+  "security_issues": [
+    "Dangerous import: os",
+    "Potentially dangerous call: os.path.dirname()",
+    "Potentially dangerous call: os.path.join()",
+    "Potentially dangerous call: os.path.join()",
+    "Potentially dangerous call: os.path.dirname()",
+    "Dangerous call: open()",
+    "Potentially dangerous call: os.path.abspath()"
+  ],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

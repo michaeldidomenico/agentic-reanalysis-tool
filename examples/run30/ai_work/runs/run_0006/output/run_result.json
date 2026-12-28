@@ -1,0 +1,226 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0006",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "avg_daily_kwh_one_week",
+      "estimate": -4.2407469995675795,
+      "standard_error": 0.1017958115201958,
+      "p_value": 8.21816349403297e-90,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.440263123924191,
+        -4.041230875210968
+      ],
+      "model_summary": "OLS one_week ~ treatment + baseline + C(block_id); block FE = development x bedroom_block; HC2 robust SE. n=196, R2=0.9871, beta_treatment=-4.2407",
+      "estimand": "ITT effect of energy-feedback letter(s) on average daily energy use (kWh/day), one week (Aug 22-28, 2018) [PRIMARY]; coefficient on 'treatment'.",
+      "decision_notes": [
+        "Excluded is_valid==0 (sensor-malfunction) readings, treated as missing; endpoints = nearest valid reading at/after period start and at/before the day-after-last-day boundary; avg daily = (kWh(t1*)-kWh(t0*))/(t1*-t0*); 75% coverage rule applied (all 196 units pass). baseline_imputed_indicator constant (no unit missing a full baseline day) -> dropped as collinear. Block FE = development x bedroom_block. HC2 robust SE per plan. Secondary 'past eight weeks' outcome not estimable: data end Oct 16, 2018."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_kwh_eight_week",
+      "estimate": -4.110255257860751,
+      "standard_error": 0.0967703686070411,
+      "p_value": 4.3365764354489764e-91,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.299921695101217,
+        -3.920588820620285
+      ],
+      "model_summary": "OLS eight_week ~ treatment + baseline + C(block_id); block FE = development x bedroom_block; HC2 robust SE. n=196, R2=0.9883, beta_treatment=-4.1103",
+      "estimand": "ITT effect of energy-feedback letter(s) on average daily energy use (kWh/day), eight weeks (Aug 22-Oct 16, 2018) [PRIMARY]; coefficient on 'treatment'.",
+      "decision_notes": [
+        "Excluded is_valid==0 (sensor-malfunction) readings, treated as missing; endpoints = nearest valid reading at/after period start and at/before the day-after-last-day boundary; avg daily = (kWh(t1*)-kWh(t0*))/(t1*-t0*); 75% coverage rule applied (all 196 units pass). baseline_imputed_indicator constant (no unit missing a full baseline day) -> dropped as collinear. Block FE = development x bedroom_block. HC2 robust SE per plan. Secondary 'past eight weeks' outcome not estimable: data end Oct 16, 2018."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_kwh_week_1",
+      "estimate": -4.2407469995675795,
+      "standard_error": 0.1017958115201958,
+      "p_value": 8.21816349403297e-90,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.440263123924191,
+        -4.041230875210968
+      ],
+      "model_summary": "OLS week_1 ~ treatment + baseline + C(block_id); block FE = development x bedroom_block; HC2 robust SE. n=196, R2=0.9871, beta_treatment=-4.2407",
+      "estimand": "ITT effect of energy-feedback letter(s) on average daily energy use (kWh/day), week 1 of the outcome period [SECONDARY]; coefficient on 'treatment'.",
+      "decision_notes": [
+        "Excluded is_valid==0 (sensor-malfunction) readings, treated as missing; endpoints = nearest valid reading at/after period start and at/before the day-after-last-day boundary; avg daily = (kWh(t1*)-kWh(t0*))/(t1*-t0*); 75% coverage rule applied (all 196 units pass). baseline_imputed_indicator constant (no unit missing a full baseline day) -> dropped as collinear. Block FE = development x bedroom_block. HC2 robust SE per plan. Secondary 'past eight weeks' outcome not estimable: data end Oct 16, 2018."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_kwh_week_2",
+      "estimate": -4.073363021459999,
+      "standard_error": 0.10677703379042124,
+      "p_value": 4.622242424680548e-84,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.28264216206524,
+        -3.8640838808547566
+      ],
+      "model_summary": "OLS week_2 ~ treatment + baseline + C(block_id); block FE = development x bedroom_block; HC2 robust SE. n=196, R2=0.9854, beta_treatment=-4.0734",
+      "estimand": "ITT effect of energy-feedback letter(s) on average daily energy use (kWh/day), week 2 of the outcome period [SECONDARY]; coefficient on 'treatment'.",
+      "decision_notes": [
+        "Excluded is_valid==0 (sensor-malfunction) readings, treated as missing; endpoints = nearest valid reading at/after period start and at/before the day-after-last-day boundary; avg daily = (kWh(t1*)-kWh(t0*))/(t1*-t0*); 75% coverage rule applied (all 196 units pass). baseline_imputed_indicator constant (no unit missing a full baseline day) -> dropped as collinear. Block FE = development x bedroom_block. HC2 robust SE per plan. Secondary 'past eight weeks' outcome not estimable: data end Oct 16, 2018."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_kwh_week_3",
+      "estimate": -4.161258973852742,
+      "standard_error": 0.11867657034850422,
+      "p_value": 1.189703589212848e-78,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.393860777544544,
+        -3.9286571701609394
+      ],
+      "model_summary": "OLS week_3 ~ treatment + baseline + C(block_id); block FE = development x bedroom_block; HC2 robust SE. n=196, R2=0.9826, beta_treatment=-4.1613",
+      "estimand": "ITT effect of energy-feedback letter(s) on average daily energy use (kWh/day), week 3 of the outcome period [SECONDARY]; coefficient on 'treatment'.",
+      "decision_notes": [
+        "Excluded is_valid==0 (sensor-malfunction) readings, treated as missing; endpoints = nearest valid reading at/after period start and at/before the day-after-last-day boundary; avg daily = (kWh(t1*)-kWh(t0*))/(t1*-t0*); 75% coverage rule applied (all 196 units pass). baseline_imputed_indicator constant (no unit missing a full baseline day) -> dropped as collinear. Block FE = development x bedroom_block. HC2 robust SE per plan. Secondary 'past eight weeks' outcome not estimable: data end Oct 16, 2018."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_kwh_week_4",
+      "estimate": -4.10444212604367,
+      "standard_error": 0.1165871129496225,
+      "p_value": 6.608033825929632e-79,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.332948668486433,
+        -3.875935583600907
+      ],
+      "model_summary": "OLS week_4 ~ treatment + baseline + C(block_id); block FE = development x bedroom_block; HC2 robust SE. n=196, R2=0.9825, beta_treatment=-4.1044",
+      "estimand": "ITT effect of energy-feedback letter(s) on average daily energy use (kWh/day), week 4 of the outcome period [SECONDARY]; coefficient on 'treatment'.",
+      "decision_notes": [
+        "Excluded is_valid==0 (sensor-malfunction) readings, treated as missing; endpoints = nearest valid reading at/after period start and at/before the day-after-last-day boundary; avg daily = (kWh(t1*)-kWh(t0*))/(t1*-t0*); 75% coverage rule applied (all 196 units pass). baseline_imputed_indicator constant (no unit missing a full baseline day) -> dropped as collinear. Block FE = development x bedroom_block. HC2 robust SE per plan. Secondary 'past eight weeks' outcome not estimable: data end Oct 16, 2018."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_kwh_week_5",
+      "estimate": -4.095039013732376,
+      "standard_error": 0.10524955014018939,
+      "p_value": 2.4299942400023492e-85,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.30132434139619,
+        -3.8887536860685623
+      ],
+      "model_summary": "OLS week_5 ~ treatment + baseline + C(block_id); block FE = development x bedroom_block; HC2 robust SE. n=196, R2=0.9852, beta_treatment=-4.0950",
+      "estimand": "ITT effect of energy-feedback letter(s) on average daily energy use (kWh/day), week 5 of the outcome period [SECONDARY]; coefficient on 'treatment'.",
+      "decision_notes": [
+        "Excluded is_valid==0 (sensor-malfunction) readings, treated as missing; endpoints = nearest valid reading at/after period start and at/before the day-after-last-day boundary; avg daily = (kWh(t1*)-kWh(t0*))/(t1*-t0*); 75% coverage rule applied (all 196 units pass). baseline_imputed_indicator constant (no unit missing a full baseline day) -> dropped as collinear. Block FE = development x bedroom_block. HC2 robust SE per plan. Secondary 'past eight weeks' outcome not estimable: data end Oct 16, 2018."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_kwh_week_6",
+      "estimate": -4.045568222101762,
+      "standard_error": 0.10627501628144156,
+      "p_value": 6.3537499372365635e-84,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.253863426469795,
+        -3.837273017733729
+      ],
+      "model_summary": "OLS week_6 ~ treatment + baseline + C(block_id); block FE = development x bedroom_block; HC2 robust SE. n=196, R2=0.9853, beta_treatment=-4.0456",
+      "estimand": "ITT effect of energy-feedback letter(s) on average daily energy use (kWh/day), week 6 of the outcome period [SECONDARY]; coefficient on 'treatment'.",
+      "decision_notes": [
+        "Excluded is_valid==0 (sensor-malfunction) readings, treated as missing; endpoints = nearest valid reading at/after period start and at/before the day-after-last-day boundary; avg daily = (kWh(t1*)-kWh(t0*))/(t1*-t0*); 75% coverage rule applied (all 196 units pass). baseline_imputed_indicator constant (no unit missing a full baseline day) -> dropped as collinear. Block FE = development x bedroom_block. HC2 robust SE per plan. Secondary 'past eight weeks' outcome not estimable: data end Oct 16, 2018."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_kwh_week_7",
+      "estimate": -4.092839486704977,
+      "standard_error": 0.10879592513813605,
+      "p_value": 3.694948516074502e-83,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.30607558164044,
+        -3.879603391769515
+      ],
+      "model_summary": "OLS week_7 ~ treatment + baseline + C(block_id); block FE = development x bedroom_block; HC2 robust SE. n=196, R2=0.9853, beta_treatment=-4.0928",
+      "estimand": "ITT effect of energy-feedback letter(s) on average daily energy use (kWh/day), week 7 of the outcome period [SECONDARY]; coefficient on 'treatment'.",
+      "decision_notes": [
+        "Excluded is_valid==0 (sensor-malfunction) readings, treated as missing; endpoints = nearest valid reading at/after period start and at/before the day-after-last-day boundary; avg daily = (kWh(t1*)-kWh(t0*))/(t1*-t0*); 75% coverage rule applied (all 196 units pass). baseline_imputed_indicator constant (no unit missing a full baseline day) -> dropped as collinear. Block FE = development x bedroom_block. HC2 robust SE per plan. Secondary 'past eight weeks' outcome not estimable: data end Oct 16, 2018."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "avg_daily_kwh_week_8",
+      "estimate": -4.0686139636535685,
+      "standard_error": 0.10286101427134008,
+      "p_value": 2.053043272124018e-86,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.270217847038656,
+        -3.8670100802684813
+      ],
+      "model_summary": "OLS week_8 ~ treatment + baseline + C(block_id); block FE = development x bedroom_block; HC2 robust SE. n=196, R2=0.9862, beta_treatment=-4.0686",
+      "estimand": "ITT effect of energy-feedback letter(s) on average daily energy use (kWh/day), week 8 of the outcome period [SECONDARY]; coefficient on 'treatment'.",
+      "decision_notes": [
+        "Excluded is_valid==0 (sensor-malfunction) readings, treated as missing; endpoints = nearest valid reading at/after period start and at/before the day-after-last-day boundary; avg daily = (kWh(t1*)-kWh(t0*))/(t1*-t0*); 75% coverage rule applied (all 196 units pass). baseline_imputed_indicator constant (no unit missing a full baseline day) -> dropped as collinear. Block FE = development x bedroom_block. HC2 robust SE per plan. Secondary 'past eight weeks' outcome not estimable: data end Oct 16, 2018."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 244.223,
+  "llm_calls": 20,
+  "llm_tokens": 52324,
+  "llm_cost": 0.016541,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.016541,
+    "prompt_tokens": 29434,
+    "completion_tokens": 13115,
+    "reasoning_tokens": 9775,
+    "total_tokens": 52324,
+    "steps": 20
+  },
+  "spec_audit": [
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    }
+  ],
+  "security_issues": [
+    "Dangerous call: open()"
+  ],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

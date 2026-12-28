@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0028",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "Average daily energy use (kWh/day), One-week outcome period (2018-08-22 to 2018-08-28, 7 days)",
+      "estimate": -4.244084,
+      "standard_error": 0.101746,
+      "p_value": 6.769301e-90,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.443502,
+        -4.044666
+      ],
+      "model_summary": "OLS: avg_daily_kwh ~ treatment + baseline_energy_use + C(block_id) [development x bedroom-group fixed effects]; HC2 heteroskedasticity-robust SEs; n=196, parameters=30, residual df=166, R2=0.9871, adj-R2=0.9848, baseline coefficient=0.9041; control mean=21.116 kWh/day, treatment mean=16.236 kWh/day; relative effect vs control mean = -20.10%",
+      "estimand": "Intent-to-treat (ITT) effect of being mailed social-norm energy-use feedback letter(s) on average daily energy use during the one week after expected receipt of the first letter (difference in kWh/day, treatment minus control)",
+      "decision_notes": [
+        "Outcome constructed with the plan's endpoint rule (t0*=first valid reading at/after 00:00 on the first day, t1*=last valid reading before 00:00 on the day after the last day) and extrapolated as Y*=T/T* to a daily average in kWh/day. is_valid==0 records (3.5% of interval records; exactly the flat/zero-increment readings) were treated as missing, never as zero use; no other sensor exclusions were triggered because the cumulative series is monotone for every unit (no resets or negative increments). Coverage filter applied before fitting (T*>=75% of the period); no unit was excluded in this period (minimum coverage 0.9970). Baseline covariate = mean of 14 daily values with the plan's same-size/same-development daily imputation; no baseline day required imputation, so baseline_imputed_indicator is identically 0 and, being collinear with the intercept, is omitted from the design matrix (it is still constructed and checked in the code). Block = development x bedroom group per Table 2; the block never includes the missing-baseline indicator because the two would be perfectly collinear. 1 block(s) contain only one arm; those units contribute no within-block treatment contrast and are retained (the plan specifies no exclusion for them; their own dummy absorbs them). Two-tailed t-based p-value with model residual df. Sensitivity (not the primary specification): non-robust SE=0.0969 (p=3.95e-93); block-clustered SE=0.2187 (p=7.15e-84)."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), Eight-week outcome period (2018-08-22 to 2018-10-16, 56 days)",
+      "estimate": -4.112149,
+      "standard_error": 0.096648,
+      "p_value": 3.334318e-91,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.301576,
+        -3.922723
+      ],
+      "model_summary": "OLS: avg_daily_kwh ~ treatment + baseline_energy_use + C(block_id) [development x bedroom-group fixed effects]; HC2 heteroskedasticity-robust SEs; n=196, parameters=30, residual df=166, R2=0.9883, adj-R2=0.9863, baseline coefficient=0.8937; control mean=20.674 kWh/day, treatment mean=15.926 kWh/day; relative effect vs control mean = -19.89%",
+      "estimand": "Intent-to-treat (ITT) effect of being mailed social-norm energy-use feedback letter(s) on average daily energy use during the eight weeks after expected receipt of the first letter (difference in kWh/day, treatment minus control)",
+      "decision_notes": [
+        "Outcome constructed with the plan's endpoint rule (t0*=first valid reading at/after 00:00 on the first day, t1*=last valid reading before 00:00 on the day after the last day) and extrapolated as Y*=T/T* to a daily average in kWh/day. is_valid==0 records (3.5% of interval records; exactly the flat/zero-increment readings) were treated as missing, never as zero use; no other sensor exclusions were triggered because the cumulative series is monotone for every unit (no resets or negative increments). Coverage filter applied before fitting (T*>=75% of the period); no unit was excluded in this period (minimum coverage 0.9994). Baseline covariate = mean of 14 daily values with the plan's same-size/same-development daily imputation; no baseline day required imputation, so baseline_imputed_indicator is identically 0 and, being collinear with the intercept, is omitted from the design matrix (it is still constructed and checked in the code). Block = development x bedroom group per Table 2; the block never includes the missing-baseline indicator because the two would be perfectly collinear. 1 block(s) contain only one arm; those units contribute no within-block treatment contrast and are retained (the plan specifies no exclusion for them; their own dummy absorbs them). Two-tailed t-based p-value with model residual df. Sensitivity (not the primary specification): non-robust SE=0.0905 (p=1.39e-95); block-clustered SE=0.2242 (p=3.68e-75)."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 165.672,
+  "llm_calls": 25,
+  "llm_tokens": 99130,
+  "llm_cost": 0.020945,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.020945,
+    "prompt_tokens": 77829,
+    "completion_tokens": 14549,
+    "reasoning_tokens": 6752,
+    "total_tokens": 99130,
+    "steps": 25
+  },
+  "spec_audit": [],
+  "security_issues": [],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

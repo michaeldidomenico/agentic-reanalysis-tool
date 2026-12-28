@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_0026",
+  "validation_status": "accepted",
+  "primary_results": [
+    {
+      "outcome": "Average daily energy use (kWh/day), one-week period (Aug 22-28, 2018)",
+      "estimate": -4.338417158783776,
+      "standard_error": 0.10487167512961178,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.5439618650362,
+        -4.132872452531352
+      ],
+      "model_summary": "OLS: one_week_avg_daily ~ treatment + baseline_avg_daily + C(block), heteroskedasticity-robust HC2 SEs. n=196; parameters=30; R2=0.9870. Control mean one_week_avg_daily=21.6459 kWh/day.",
+      "estimand": "ITT effect of the energy-feedback letters on average daily energy use in the week after expected receipt of the first letter (Research Question 1)",
+      "decision_notes": [
+        "Outcome derived from 15-min cumulative readings as mean valid increment x 96 (plan's Y = Y* x T/T* extrapolation). Sensor-invalid readings (is_valid==0) treated as missing and excluded from the mean; 0 unit(s) dropped by the >=75% completeness rule. Randomisation block fixed effects = development x bedroom group (7 x 4); the missing-baseline indicator has no variation (every baseline day observed for every unit) and is absorbed by the block FE. Unspecified by the plan and chosen here: HC2 SEs as stated; no additional outlier trimming beyond the is_valid flag; ITT coefficient is the treatment term."
+      ],
+      "standardized_effect": null
+    },
+    {
+      "outcome": "Average daily energy use (kWh/day), eight-week period (Aug 22-Oct 16, 2018)",
+      "estimate": -4.290365659337407,
+      "standard_error": 0.10085408562641489,
+      "p_value": 0.0,
+      "n_analytic": 196,
+      "confidence_interval": [
+        -4.488036034858899,
+        -4.092695283815916
+      ],
+      "model_summary": "OLS: eight_week_avg_daily ~ treatment + baseline_avg_daily + C(block), heteroskedasticity-robust HC2 SEs. n=196; parameters=30; R2=0.9884. Control mean eight_week_avg_daily=21.5864 kWh/day.",
+      "estimand": "ITT effect of the energy-feedback letters on average daily energy use over the eight-week period after expected receipt of the first letter (Research Question 2)",
+      "decision_notes": [
+        "Outcome derived from 15-min cumulative readings as mean valid increment x 96 (plan's Y = Y* x T/T* extrapolation). Sensor-invalid readings (is_valid==0) treated as missing and excluded from the mean; 0 unit(s) dropped by the >=75% completeness rule. Randomisation block fixed effects = development x bedroom group (7 x 4); the missing-baseline indicator has no variation (every baseline day observed for every unit) and is absorbed by the block FE. Unspecified by the plan and chosen here: HC2 SEs as stated; no additional outlier trimming beyond the is_valid flag; ITT coefficient is the treatment term."
+      ],
+      "standardized_effect": null
+    }
+  ],
+  "conclusion_classification": "null",
+  "execution_time_seconds": 136.255,
+  "llm_calls": 15,
+  "llm_tokens": 59942,
+  "llm_cost": 0.016305,
+  "error": null,
+  "llm_usage": {
+    "cost": 0.016305,
+    "prompt_tokens": 30390,
+    "completion_tokens": 4993,
+    "reasoning_tokens": 24559,
+    "total_tokens": 59942,
+    "steps": 15
+  },
+  "spec_audit": [
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    },
+    {
+      "severity": "warning",
+      "message": "Covariate 'baseline_energy_use' from spec is missing in generated code.",
+      "spec_item": "covariate=baseline_energy_use",
+      "code_evidence": ""
+    }
+  ],
+  "security_issues": [
+    "Dangerous call: open()"
+  ],
+  "plan_conformance": {
+    "conforms": true,
+    "violations": [],
+    "reasoning": "Auditor returned non-JSON output: ",
+    "skipped": true
+  }
+}

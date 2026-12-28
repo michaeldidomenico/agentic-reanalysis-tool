@@ -1,0 +1,139 @@
+{"id": "Primary (RQ1): average daily energy use, one week after first letter (Aug 22-28, 2018)", "outcome": "Primary (RQ1): average daily energy use, one week after first letter (Aug 22-28, 2018)", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "Primary (RQ2): average daily energy use, eight weeks after first letter (Aug 22-Oct 16, 2018)", "outcome": "Primary (RQ2): average daily energy use, eight weeks after first letter (Aug 22-Oct 16, 2018)", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "Secondary: average daily energy use, first day after first letter (Aug 22, 2018)", "outcome": "Secondary: average daily energy use, first day after first letter (Aug 22, 2018)", "key": "avg_daily_kwh|day 1", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "Secondary: average daily energy use, week 1 (Aug 22-Aug 28, 2018)", "outcome": "Secondary: average daily energy use, week 1 (Aug 22-Aug 28, 2018)", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "Secondary: average daily energy use, week 2 (Aug 29-Sep 04, 2018)", "outcome": "Secondary: average daily energy use, week 2 (Aug 29-Sep 04, 2018)", "key": "avg_daily_kwh|week 2", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "Secondary: average daily energy use, week 3 (Sep 05-Sep 11, 2018)", "outcome": "Secondary: average daily energy use, week 3 (Sep 05-Sep 11, 2018)", "key": "avg_daily_kwh|week 3", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "Secondary: average daily energy use, week 4 (Sep 12-Sep 18, 2018)", "outcome": "Secondary: average daily energy use, week 4 (Sep 12-Sep 18, 2018)", "key": "avg_daily_kwh|week 4", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "Secondary: average daily energy use, week 5 (Sep 19-Sep 25, 2018)", "outcome": "Secondary: average daily energy use, week 5 (Sep 19-Sep 25, 2018)", "key": "avg_daily_kwh|week 5", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "Secondary: average daily energy use, week 6 (Sep 26-Oct 02, 2018)", "outcome": "Secondary: average daily energy use, week 6 (Sep 26-Oct 02, 2018)", "key": "avg_daily_kwh|week 6", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "Secondary: average daily energy use, week 7 (Oct 03-Oct 09, 2018)", "outcome": "Secondary: average daily energy use, week 7 (Oct 03-Oct 09, 2018)", "key": "avg_daily_kwh|week 7", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "Secondary: average daily energy use, week 8 (Oct 10-Oct 16, 2018)", "outcome": "Secondary: average daily energy use, week 8 (Oct 10-Oct 16, 2018)", "key": "avg_daily_kwh|week 8", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_kwh__one_week", "outcome": "average_daily_energy_kwh__one_week", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_kwh__eight_week", "outcome": "average_daily_energy_kwh__eight_week", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_kwh__weeks_2_8", "outcome": "average_daily_energy_kwh__weeks_2_8", "key": "avg_daily_kwh|weeks 2 to 8", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_kwh__day_1", "outcome": "average_daily_energy_kwh__day_1", "key": "avg_daily_kwh|day 1", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_kwh\u001fITT effect of energy-feedback letters on average daily energy use, one week after expected receipt (Aug 22-28, 2018).", "outcome": "average_daily_energy_use_kwh", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_kwh\u001fITT effect of energy-feedback letters on average daily energy use, eight weeks after expected receipt (Aug 22 - Oct 16, 2018).", "outcome": "average_daily_energy_use_kwh", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_kwh\u001fSecondary: ITT effect on average daily energy use during outcome week 1 (7-day window starting Aug 22, 2018).", "outcome": "average_daily_energy_use_kwh", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_kwh\u001fSecondary: ITT effect on average daily energy use during outcome week 2 (7-day window starting Aug 22, 2018).", "outcome": "average_daily_energy_use_kwh", "key": "avg_daily_kwh|week 2", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_kwh\u001fSecondary: ITT effect on average daily energy use during outcome week 3 (7-day window starting Aug 22, 2018).", "outcome": "average_daily_energy_use_kwh", "key": "avg_daily_kwh|week 3", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_kwh\u001fSecondary: ITT effect on average daily energy use during outcome week 4 (7-day window starting Aug 22, 2018).", "outcome": "average_daily_energy_use_kwh", "key": "avg_daily_kwh|week 4", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_kwh\u001fSecondary: ITT effect on average daily energy use during outcome week 5 (7-day window starting Aug 22, 2018).", "outcome": "average_daily_energy_use_kwh", "key": "avg_daily_kwh|week 5", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_kwh\u001fSecondary: ITT effect on average daily energy use during outcome week 6 (7-day window starting Aug 22, 2018).", "outcome": "average_daily_energy_use_kwh", "key": "avg_daily_kwh|week 6", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_kwh\u001fSecondary: ITT effect on average daily energy use during outcome week 7 (7-day window starting Aug 22, 2018).", "outcome": "average_daily_energy_use_kwh", "key": "avg_daily_kwh|week 7", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_kwh\u001fSecondary: ITT effect on average daily energy use during outcome week 8 (7-day window starting Aug 22, 2018).", "outcome": "average_daily_energy_use_kwh", "key": "avg_daily_kwh|week 8", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "Average daily energy use, one week after expected receipt of the first letter (Aug 22-28, 2018)", "outcome": "Average daily energy use, one week after expected receipt of the first letter (Aug 22-28, 2018)", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "Average daily energy use, eight weeks after expected receipt of the first letter (Aug 22-Oct 16, 2018)", "outcome": "Average daily energy use, eight weeks after expected receipt of the first letter (Aug 22-Oct 16, 2018)", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (kWh/day), one week after first letter (Aug 22-28, 2018)", "outcome": "average daily energy use (kWh/day), one week after first letter (Aug 22-28, 2018)", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (kWh/day), eight weeks after first letter (Aug 22 - Oct 16, 2018)", "outcome": "average daily energy use (kWh/day), eight weeks after first letter (Aug 22 - Oct 16, 2018)", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (kWh/day), study week 2", "outcome": "average daily energy use (kWh/day), study week 2", "key": "avg_daily_kwh|week 2", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (kWh/day), study week 3", "outcome": "average daily energy use (kWh/day), study week 3", "key": "avg_daily_kwh|week 3", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (kWh/day), study week 4", "outcome": "average daily energy use (kWh/day), study week 4", "key": "avg_daily_kwh|week 4", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (kWh/day), study week 5", "outcome": "average daily energy use (kWh/day), study week 5", "key": "avg_daily_kwh|week 5", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (kWh/day), study week 6", "outcome": "average daily energy use (kWh/day), study week 6", "key": "avg_daily_kwh|week 6", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (kWh/day), study week 7", "outcome": "average daily energy use (kWh/day), study week 7", "key": "avg_daily_kwh|week 7", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (kWh/day), study week 8", "outcome": "average daily energy use (kWh/day), study week 8", "key": "avg_daily_kwh|week 8", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_kwh_one_week", "outcome": "avg_daily_kwh_one_week", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_kwh_eight_week", "outcome": "avg_daily_kwh_eight_week", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_kwh_week_1", "outcome": "avg_daily_kwh_week_1", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_kwh_week_2", "outcome": "avg_daily_kwh_week_2", "key": "avg_daily_kwh|week 2", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_kwh_week_3", "outcome": "avg_daily_kwh_week_3", "key": "avg_daily_kwh|week 3", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_kwh_week_4", "outcome": "avg_daily_kwh_week_4", "key": "avg_daily_kwh|week 4", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_kwh_week_5", "outcome": "avg_daily_kwh_week_5", "key": "avg_daily_kwh|week 5", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_kwh_week_6", "outcome": "avg_daily_kwh_week_6", "key": "avg_daily_kwh|week 6", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_kwh_week_7", "outcome": "avg_daily_kwh_week_7", "key": "avg_daily_kwh|week 7", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_kwh_week_8", "outcome": "avg_daily_kwh_week_8", "key": "avg_daily_kwh|week 8", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_one_week", "outcome": "average_daily_energy_use_one_week", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_eight_week", "outcome": "average_daily_energy_use_eight_week", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_first_day", "outcome": "average_daily_energy_use_first_day", "key": "avg_daily_kwh|day 1", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_weeks_2_to_8", "outcome": "average_daily_energy_use_weeks_2_to_8", "key": "avg_daily_kwh|weeks 2 to 8", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "one_week_daily", "outcome": "one_week_daily", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "eight_week_daily", "outcome": "eight_week_daily", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "weeks_1_4_daily", "outcome": "weeks_1_4_daily", "key": "avg_daily_kwh|weeks 1 to 4", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "weeks_5_8_daily", "outcome": "weeks_5_8_daily", "key": "avg_daily_kwh|weeks 5 to 8", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (one_week)", "outcome": "average daily energy use (one_week)", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (eight_week)", "outcome": "average daily energy use (eight_week)", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (week2)", "outcome": "average daily energy use (week2)", "key": "avg_daily_kwh|week 2", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_1week", "outcome": "average_daily_energy_use_1week", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_8week", "outcome": "average_daily_energy_use_8week", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_week1", "outcome": "average_daily_energy_use_week1", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_week2", "outcome": "average_daily_energy_use_week2", "key": "avg_daily_kwh|week 2", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_week3", "outcome": "average_daily_energy_use_week3", "key": "avg_daily_kwh|week 3", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_week4", "outcome": "average_daily_energy_use_week4", "key": "avg_daily_kwh|week 4", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_week5", "outcome": "average_daily_energy_use_week5", "key": "avg_daily_kwh|week 5", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_week6", "outcome": "average_daily_energy_use_week6", "key": "avg_daily_kwh|week 6", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_week7", "outcome": "average_daily_energy_use_week7", "key": "avg_daily_kwh|week 7", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average_daily_energy_use_week8", "outcome": "average_daily_energy_use_week8", "key": "avg_daily_kwh|week 8", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (kWh/day) during the one-week outcome period (Aug 22-28, 2018)", "outcome": "average daily energy use (kWh/day) during the one-week outcome period (Aug 22-28, 2018)", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (kWh/day) during the eight-week outcome period (Aug 22 - Oct 16, 2018)", "outcome": "average daily energy use (kWh/day) during the eight-week outcome period (Aug 22 - Oct 16, 2018)", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (kWh/day) during the week-2 sub-period (Aug 29 - Sep 4, 2018)", "outcome": "average daily energy use (kWh/day) during the week-2 sub-period (Aug 29 - Sep 4, 2018)", "key": "avg_daily_kwh|week 2", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (kWh/day) during the weeks 2-8 (Aug 29 - Oct 16, 2018)", "outcome": "average daily energy use (kWh/day) during the weeks 2-8 (Aug 29 - Oct 16, 2018)", "key": "avg_daily_kwh|weeks 2 to 8", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (kWh/day), one_week", "outcome": "average daily energy use (kWh/day), one_week", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (kWh/day), eight_week", "outcome": "average daily energy use (kWh/day), eight_week", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (kWh/day), first_day", "outcome": "average daily energy use (kWh/day), first_day", "key": "avg_daily_kwh|day 1", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "average daily energy use (kWh/day), late_4wk", "outcome": "average daily energy use (kWh/day), late_4wk", "key": "avg_daily_kwh|weeks 5 to 8", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "one_week_avg_daily", "outcome": "one_week_avg_daily", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "eight_week_avg_daily", "outcome": "eight_week_avg_daily", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_energy_kwh_one_week", "outcome": "avg_daily_energy_kwh_one_week", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_energy_kwh_eight_week", "outcome": "avg_daily_energy_kwh_eight_week", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_energy_kwh_week_2", "outcome": "avg_daily_energy_kwh_week_2", "key": "avg_daily_kwh|week 2", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_energy_kwh_week_3", "outcome": "avg_daily_energy_kwh_week_3", "key": "avg_daily_kwh|week 3", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_energy_kwh_week_4", "outcome": "avg_daily_energy_kwh_week_4", "key": "avg_daily_kwh|week 4", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_energy_kwh_week_5", "outcome": "avg_daily_energy_kwh_week_5", "key": "avg_daily_kwh|week 5", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_energy_kwh_week_6", "outcome": "avg_daily_energy_kwh_week_6", "key": "avg_daily_kwh|week 6", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_energy_kwh_week_7", "outcome": "avg_daily_energy_kwh_week_7", "key": "avg_daily_kwh|week 7", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "avg_daily_energy_kwh_week_8", "outcome": "avg_daily_energy_kwh_week_8", "key": "avg_daily_kwh|week 8", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "one_week_average_daily_energy_kwh", "outcome": "one_week_average_daily_energy_kwh", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "eight_week_average_daily_energy_kwh", "outcome": "eight_week_average_daily_energy_kwh", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "week_1_average_daily_energy_kwh", "outcome": "week_1_average_daily_energy_kwh", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "week_2_average_daily_energy_kwh", "outcome": "week_2_average_daily_energy_kwh", "key": "avg_daily_kwh|week 2", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "week_3_average_daily_energy_kwh", "outcome": "week_3_average_daily_energy_kwh", "key": "avg_daily_kwh|week 3", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "week_4_average_daily_energy_kwh", "outcome": "week_4_average_daily_energy_kwh", "key": "avg_daily_kwh|week 4", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "week_5_average_daily_energy_kwh", "outcome": "week_5_average_daily_energy_kwh", "key": "avg_daily_kwh|week 5", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "week_6_average_daily_energy_kwh", "outcome": "week_6_average_daily_energy_kwh", "key": "avg_daily_kwh|week 6", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "week_7_average_daily_energy_kwh", "outcome": "week_7_average_daily_energy_kwh", "key": "avg_daily_kwh|week 7", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "week_8_average_daily_energy_kwh", "outcome": "week_8_average_daily_energy_kwh", "key": "avg_daily_kwh|week 8", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "week1_energy", "outcome": "week1_energy", "key": "kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "week8_energy", "outcome": "week8_energy", "key": "kwh|week 8", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "one_week_energy", "outcome": "one_week_energy", "key": "kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "eight_week_energy", "outcome": "eight_week_energy", "key": "kwh|8 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "weeks_2_8_energy", "outcome": "weeks_2_8_energy", "key": "kwh|weeks 2 to 8", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "cumulative_kwh\u001fITT effect of being mailed energy-feedback letters on average daily energy use (kWh/day) during the one week after expected receipt of the first letter (Aug 22-28, 2018).", "outcome": "cumulative_kwh", "key": "total_kwh|1 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "cumulative_kwh\u001fITT effect of being mailed four energy-feedback letters on average daily energy use (kWh/day) during the eight weeks after expected receipt of the first letter (Aug 22-Oct 16, 2018).", "outcome": "cumulative_kwh", "key": "total_kwh|8 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "cumulative_kwh\u001fSecondary/attenuation estimand: ITT effect on average daily energy use (kWh/day) during week 4 of the mailing period (Sep 12-18, 2018).", "outcome": "cumulative_kwh", "key": "total_kwh|week 4", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "cumulative_kwh\u001fSecondary/attenuation estimand: ITT effect on average daily energy use (kWh/day) during the final week of the eight-week period (Oct 10-16, 2018).", "outcome": "cumulative_kwh", "key": "total_kwh|8 week", "added": "2026-12-28T05:08:15+00:00"}
+{"id": "Average daily energy use (kWh/day), one-week outcome period (2018-08-22 to 2018-08-28)", "outcome": "Average daily energy use (kWh/day), one-week outcome period (2018-08-22 to 2018-08-28)", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), eight-week outcome period (2018-08-22 to 2018-10-16)", "outcome": "Average daily energy use (kWh/day), eight-week outcome period (2018-08-22 to 2018-10-16)", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), week2 (2018-08-29 to 2018-09-05)", "outcome": "Average daily energy use (kWh/day), week2 (2018-08-29 to 2018-09-05)", "key": "avg_daily_kwh|week 2", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), week3 (2018-09-05 to 2018-09-12)", "outcome": "Average daily energy use (kWh/day), week3 (2018-09-05 to 2018-09-12)", "key": "avg_daily_kwh|week 3", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), week4 (2018-09-12 to 2018-09-19)", "outcome": "Average daily energy use (kWh/day), week4 (2018-09-12 to 2018-09-19)", "key": "avg_daily_kwh|week 4", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), week5 (2018-09-19 to 2018-09-26)", "outcome": "Average daily energy use (kWh/day), week5 (2018-09-19 to 2018-09-26)", "key": "avg_daily_kwh|week 5", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), week6 (2018-09-26 to 2018-10-03)", "outcome": "Average daily energy use (kWh/day), week6 (2018-09-26 to 2018-10-03)", "key": "avg_daily_kwh|week 6", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), week7 (2018-10-03 to 2018-10-10)", "outcome": "Average daily energy use (kWh/day), week7 (2018-10-03 to 2018-10-10)", "key": "avg_daily_kwh|week 7", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), week8 (2018-10-10 to 2018-10-17)", "outcome": "Average daily energy use (kWh/day), week8 (2018-10-10 to 2018-10-17)", "key": "avg_daily_kwh|week 8", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "average daily energy use (kWh/day) during the one week (Aug 22-28, 2018)", "outcome": "average daily energy use (kWh/day) during the one week (Aug 22-28, 2018)", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "average daily energy use (kWh/day) during the eight weeks (Aug 22-Oct 16, 2018)", "outcome": "average daily energy use (kWh/day) during the eight weeks (Aug 22-Oct 16, 2018)", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "avg_daily_energy_kwh_first_day", "outcome": "avg_daily_energy_kwh_first_day", "key": "avg_daily_kwh|day 1", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "avg_daily_energy_kwh_last_week_of_eight", "outcome": "avg_daily_energy_kwh_last_week_of_eight", "key": "avg_daily_kwh|week 8", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), one-week period (Aug 22-28, 2018)", "outcome": "Average daily energy use (kWh/day), one-week period (Aug 22-28, 2018)", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), eight-week period (Aug 22-Oct 16, 2018)", "outcome": "Average daily energy use (kWh/day), eight-week period (Aug 22-Oct 16, 2018)", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), One-week outcome period (2018-08-22 to 2018-08-28, 7 days)", "outcome": "Average daily energy use (kWh/day), One-week outcome period (2018-08-22 to 2018-08-28, 7 days)", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), Eight-week outcome period (2018-08-22 to 2018-10-16, 56 days)", "outcome": "Average daily energy use (kWh/day), Eight-week outcome period (2018-08-22 to 2018-10-16, 56 days)", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), one week (2018-08-22 to 2018-08-28)", "outcome": "Average daily energy use (kWh/day), one week (2018-08-22 to 2018-08-28)", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), eight weeks (2018-08-22 to 2018-10-16)", "outcome": "Average daily energy use (kWh/day), eight weeks (2018-08-22 to 2018-10-16)", "key": "avg_daily_kwh|8 week", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), week 1 (2018-08-22 to 2018-08-28)", "outcome": "Average daily energy use (kWh/day), week 1 (2018-08-22 to 2018-08-28)", "key": "avg_daily_kwh|1 week", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), week 2 (2018-08-29 to 2018-09-04)", "outcome": "Average daily energy use (kWh/day), week 2 (2018-08-29 to 2018-09-04)", "key": "avg_daily_kwh|week 2", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), week 3 (2018-09-05 to 2018-09-11)", "outcome": "Average daily energy use (kWh/day), week 3 (2018-09-05 to 2018-09-11)", "key": "avg_daily_kwh|week 3", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), week 4 (2018-09-12 to 2018-09-18)", "outcome": "Average daily energy use (kWh/day), week 4 (2018-09-12 to 2018-09-18)", "key": "avg_daily_kwh|week 4", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), week 5 (2018-09-19 to 2018-09-25)", "outcome": "Average daily energy use (kWh/day), week 5 (2018-09-19 to 2018-09-25)", "key": "avg_daily_kwh|week 5", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), week 6 (2018-09-26 to 2018-10-02)", "outcome": "Average daily energy use (kWh/day), week 6 (2018-09-26 to 2018-10-02)", "key": "avg_daily_kwh|week 6", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), week 7 (2018-10-03 to 2018-10-09)", "outcome": "Average daily energy use (kWh/day), week 7 (2018-10-03 to 2018-10-09)", "key": "avg_daily_kwh|week 7", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "Average daily energy use (kWh/day), week 8 (2018-10-10 to 2018-10-16)", "outcome": "Average daily energy use (kWh/day), week 8 (2018-10-10 to 2018-10-16)", "key": "avg_daily_kwh|week 8", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "average_daily_energy_use_week_02", "outcome": "average_daily_energy_use_week_02", "key": "avg_daily_kwh|week 2", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "average_daily_energy_use_week_03", "outcome": "average_daily_energy_use_week_03", "key": "avg_daily_kwh|week 3", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "average_daily_energy_use_week_04", "outcome": "average_daily_energy_use_week_04", "key": "avg_daily_kwh|week 4", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "average_daily_energy_use_week_05", "outcome": "average_daily_energy_use_week_05", "key": "avg_daily_kwh|week 5", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "average_daily_energy_use_week_06", "outcome": "average_daily_energy_use_week_06", "key": "avg_daily_kwh|week 6", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "average_daily_energy_use_week_07", "outcome": "average_daily_energy_use_week_07", "key": "avg_daily_kwh|week 7", "added": "2026-12-28T05:08:18+00:00"}
+{"id": "average_daily_energy_use_week_08", "outcome": "average_daily_energy_use_week_08", "key": "avg_daily_kwh|week 8", "added": "2026-12-28T05:08:18+00:00"}
