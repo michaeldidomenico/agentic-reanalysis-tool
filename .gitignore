@@ -90,8 +90,15 @@ opencode.json
 examples/nycha_attempt2/raw_data/nycha_energy.csv
 examples/nycha_attempt2/raw_data/nycha_energy.csv
 
-# run30 shared example: keep analysis artifacts; ignore bulky inputs + agent logs
-examples/run30/input/
-examples/run30/ai_work/runs/*/input/
-examples/run30/ai_work/runs/*/output/opencode_stdout.txt
-examples/run30/ai_work/runs/*/output/opencode_stderr.txt
+# Examples are ignored by default. Only the shared run30 example (for a colleague)
+# and the small fixtures the test suite reads are tracked. Add new examples with
+# `git add -f` if you deliberately want one in the repo.
+examples/*
+!examples/run30/
+!examples/nycha_attempt1/
+!examples/nycha_attempt2/
+# ...but never the bulky inputs or agent event logs inside a kept example
+examples/*/input/
+examples/*/ai_work/runs/*/input/
+examples/*/ai_work/runs/*/output/opencode_stdout.txt
+examples/*/ai_work/runs/*/output/opencode_stderr.txt
