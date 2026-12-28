@@ -174,8 +174,13 @@ def inventory(config_path: str | None) -> None:
               help="OpenCode model override, e.g. openrouter/deepseek/deepseek-v4.1-flash")
 @click.option("--run-timeout", default=DEFAULT_RUN_TIMEOUT, show_default=True, type=int,
               help="Wall-clock budget per agent session (seconds)")
+@click.option("--temperature", default=None, type=float,
+              help="Analyst sampling temperature (default: from config; non-zero enables variability)")
+@click.option("--conformance/--no-conformance", default=True,
+              help="Reject runs whose code contradicts an explicit plan requirement")
 def run(config_path: str | None, n_runs: int | None, workers: int,
-        agent: str | None, model: str | None, run_timeout: int) -> None:
+        agent: str | None, model: str | None, run_timeout: int,
+        temperature: float | None, conformance: bool) -> None:
     """Stage 2: execute isolated analysis runs with OpenCode agents."""
     cfg = _find_config(config_path)
     config = load_config(str(cfg))
@@ -183,10 +188,13 @@ def run(config_path: str | None, n_runs: int | None, workers: int,
     access.ensure_state(State.DATA_INVENTORIED)
 
     n = n_runs if n_runs is not None else config.researcher_simulation.number_of_runs
+    if temperature is not None:
+        config.llm.temperature = temperature
     archetype_ids = allocate_archetypes(n)
     click.echo(
         f"Executing {len(archetype_ids)} isolated runs with "
-        f"{min(workers, len(archetype_ids))} workers (agent={agent or DEFAULT_AGENT})..."
+        f"{min(workers, len(archetype_ids))} workers (agent={agent or DEFAULT_AGENT}, "
+        f"temperature={config.llm.temperature})..."
     )
 
     runs_dir = Path(config.output.ai_work_dir) / "runs"
@@ -196,6 +204,7 @@ def run(config_path: str | None, n_runs: int | None, workers: int,
     def runner(workspace: Path, spec) -> dict:
         return run_opencode(
             workspace, spec, agent=agent, model=model, timeout=run_timeout,
+            config=config, conformance=conformance,
         )
 
     results = run_with_agents(
@@ -238,14 +247,18 @@ def synthesize(config_path: str | None) -> None:
               help=f"OpenCode agent to run each analysis (default: {DEFAULT_AGENT})")
 @click.option("--model", default=None, help="OpenCode model override")
 @click.option("--run-timeout", default=DEFAULT_RUN_TIMEOUT, show_default=True, type=int)
+@click.option("--temperature", default=None, type=float)
+@click.option("--conformance/--no-conformance", default=True)
 def run_all(config_path: str | None, n_runs: int | None, workers: int,
-            agent: str | None, model: str | None, run_timeout: int) -> None:
+            agent: str | None, model: str | None, run_timeout: int,
+            temperature: float | None, conformance: bool) -> None:
     """Execute all stages in order."""
     ctx = click.get_current_context()
     cfg = _find_config(config_path)
     ctx.invoke(inventory, config_path=str(cfg))
     ctx.invoke(run, config_path=str(cfg), n_runs=n_runs, workers=workers,
-               agent=agent, model=model, run_timeout=run_timeout)
+               agent=agent, model=model, run_timeout=run_timeout,
+               temperature=temperature, conformance=conformance)
     ctx.invoke(synthesize, config_path=str(cfg))
 
 

@@ -37,6 +37,10 @@ This project is both a Python package and a runnable analysis project.
 - The OpenCode CLI must be on `PATH`; agents read a shared plan + raw data and write
   `output/results.json`. Requires `OPENROUTER_API_KEY` (or an OpenCode-configured provider).
 - `synthesize` consumes the normalized `runs/*/output/results.json` wrappers.
+- Analyst sampling temperature comes from `llm.temperature`; each run gets a run-scoped
+  `opencode.json` (provider body temperature) since OpenCode V2 ignores per-agent temperature.
+- Plan fidelity is enforced by `conformance.py`: reject on explicit plan contradictions only;
+  ambiguous or unstated choices are discretion and are not validated.
 
 ### Project initialization
 Run `reanalysis init --path /path/to/new/project` to scaffold a new analysis project with the standard directory structure and `config.yaml`.

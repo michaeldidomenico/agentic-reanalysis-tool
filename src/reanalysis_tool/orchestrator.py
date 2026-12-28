@@ -30,15 +30,24 @@ TASK_INSTRUCTIONS = """\
 You are executing ONE independent analysis of the same dataset and plan.
 Multiple runs like yours exist in parallel -- each may make different choices.
 
+## Authority: the plan
+The analysis plan is the source of truth.
+- Anything the plan states **explicitly** MUST be followed exactly.
+- Anything the plan leaves **ambiguous, silent, or vague** is YOUR decision. Make a
+  defensible choice and document it in `work/DECISIONS.md` and `decision_notes`.
+  Do NOT treat the plan's silence as a requirement.
+
 ## Your Inputs
 - `plan_text.md` -- the full analysis plan, extracted verbatim.
 - `work/compact_schema.json` -- deterministic column metadata for all raw data
   files (names, dtypes, missing rates, sample values). Use these to verify your
   code references real columns.
-- `work/analysis_spec.json` -- **optional**. If present, it is a canonical
-  analysis specification (outcome columns, model families, covariates, fixed
-  effects, exclusion rules, transformations). Follow it faithfully. If it is
-  absent, derive the analysis directly from `plan_text.md`.
+- `work/analysis_spec.json` -- **optional, advisory**. If present it is ONE
+  defensible reading of the plan produced by a deterministic extractor. It is
+  useful context, but it is NOT binding: follow the plan's explicit requirements,
+  and where the extractor's spec is a default or an inference (rather than explicit
+  plan language), you may choose differently. If it is absent, work from
+  `plan_text.md` directly.
 - `input/raw_data/` -- raw data files (CSV, Parquet, Excel).
 
 ## What You Must Produce
@@ -66,6 +75,27 @@ Multiple runs like yours exist in parallel -- each may make different choices.
    - Outcome variables are often DERIVED (not raw columns) -> compute them first.
    - Treatment must have BOTH levels (0 and 1) remaining after filtering.
 """
+
+
+def _write_opencode_config(workspace: Path, provider: str, temperature: float | None) -> None:
+    """Write a run-scoped OpenCode config that sets the analyst sampling temperature.
+
+    OpenCode V2 does not send per-agent ``request.body.temperature``; sampling
+    temperature is configured on the provider/model.  A config placed in the run
+    workspace is discovered from the agent's working directory and merged over the
+    project-level bridge, so this controls the analyst without editing shared config.
+    """
+    if temperature is None:
+        return
+    payload = {
+        "$schema": "https://opencode.ai/config.json",
+        "providers": {
+            provider: {"body": {"temperature": float(temperature)}},
+        },
+    }
+    (workspace / "opencode.json").write_text(
+        json.dumps(payload, indent=2), encoding="utf-8",
+    )
 
 
 def _prepare_workspace(
@@ -109,6 +139,9 @@ def _prepare_workspace(
 
     # Instructions
     (workspace / "TASK.md").write_text(TASK_INSTRUCTIONS, encoding="utf-8")
+
+    # Sampling temperature for the analyst agent (non-zero enables variability)
+    _write_opencode_config(workspace, config.llm.provider, config.llm.temperature)
 
     # Optional canonical spec extraction
     try:

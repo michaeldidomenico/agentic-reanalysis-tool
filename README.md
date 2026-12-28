@@ -76,6 +76,8 @@ Useful `run` options:
 | `--agent` | OpenCode agent to run each analysis (default `AgentManager`) |
 | `--model` | OpenCode model override, e.g. `openrouter/deepseek/deepseek-v4.1-flash` |
 | `--run-timeout` | Wall-clock budget per agent session, seconds |
+| `--temperature` | Analyst sampling temperature (default: `llm.temperature` in `config.yaml`) |
+| `--conformance` / `--no-conformance` | Reject runs whose code contradicts an explicit plan requirement (default: on) |
 
 ## How a run works
 
@@ -100,6 +102,24 @@ ai_work/runs/run_0001/
 `reanalysis synthesize` reads every `runs/*/output/results.json`, groups estimates
 by outcome, and summarizes the distribution of effects plus the decision patterns
 across runs.
+
+## Stochasticity and plan fidelity
+
+Runs are intentionally **non-deterministic**. The analyst agent samples at a non-zero
+temperature (`llm.temperature`, default `0.7`), so independent runs make different
+defensible choices — the variation is the signal, not noise.
+
+The analysis plan is the source of truth:
+
+- Anything the plan states **explicitly** must be followed, and a plan-fidelity
+  auditor rejects any run whose code contradicts an explicit requirement.
+- Anything the plan leaves **ambiguous, silent, or vague** is analyst discretion.
+  Those choices are recorded in `work/DECISIONS.md` and `decision_notes`, and are
+  deliberately **not** validated.
+
+The optional `work/analysis_spec.json` is an advisory reading produced by a
+deterministic extractor; it is not binding, and the analyst may deviate from it
+wherever the plan is silent.
 
 ## Outputs
 

@@ -171,6 +171,8 @@ def run_opencode(
     env: dict[str, str] | None = None,
     settle_timeout: float = SETTLE_TIMEOUT,
     settle_stable_for: float = SETTLE_STABLE_FOR,
+    config: Any = None,
+    conformance: bool = True,
 ) -> dict[str, Any]:
     """Run one OpenCode agent session inside *workspace* and normalize results.
 
@@ -273,6 +275,26 @@ def run_opencode(
             result["security_issues"] = security_scan(code_text)
         except Exception:  # noqa: BLE001 - scan is best-effort
             result["security_issues"] = []
+
+    # Plan fidelity: reject only when the code contradicts an EXPLICIT plan
+    # requirement.  Ambiguous or unstated choices are analyst discretion.
+    if conformance and config is not None:
+        plan_path = workspace / "plan_text.md"
+        code_path = output_dir / "generated_code.py"
+        if plan_path.exists() and code_path.exists():
+            from reanalysis_tool.conformance import check_conformance
+
+            model_name = getattr(config.llm, "conformance_model", None) or config.llm.plan_model
+            audit = check_conformance(
+                plan_path.read_text(encoding="utf-8", errors="replace"),
+                code_path.read_text(encoding="utf-8", errors="replace"),
+                model_name,
+            )
+            result["plan_conformance"] = audit
+            if not audit["conforms"] and not audit.get("skipped"):
+                result["validation_status"] = "rejected"
+                detail = "; ".join(audit["violations"]) or audit.get("reasoning", "")
+                result["error"] = f"Plan conformance failed: {detail}"
 
     return _finalize(result, start, output_dir)
 

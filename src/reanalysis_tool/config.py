@@ -23,6 +23,7 @@ class LLMConfig(pydantic.BaseModel):
     plan_model: str
     code_model: str
     debug_model: str | None = None
+    conformance_model: str | None = None
     temperature: float = 0.7
     max_tokens: int = 4096
     code_max_tokens: int | None = None

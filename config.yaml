@@ -20,11 +20,12 @@ researcher_simulation:
 
 llm:
   provider: "openrouter"
-  plan_model: "openrouter/qwen/qwen3-6-plus"
+  plan_model: "deepseek/deepseek-v4.1-flash-1017"
   code_model: "deepseek/deepseek-v4.1-flash-1017"
   debug_model: "openrouter/qwen/qwen3-coder-flash"
+  # Analyst sampling temperature. Non-zero makes independent runs vary.
   temperature: 0.7
-  max_tokens: 4096
+  max_tokens: 18000
   code_max_tokens: 32768
   log_prompts: true
   log_dir: "./ai_work/logs"

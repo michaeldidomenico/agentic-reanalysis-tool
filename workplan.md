@@ -1041,3 +1041,58 @@ The direct-LLM execution path was deleted with the cutover:
 - Not yet exercised end-to-end with a live OpenCode agent in this session;
   a stub-runner smoke test confirmed workspace prep, result normalization, and
   synthesis on `examples/nycha_attempt2`.
+
+
+### 3.4.8 Reintroducing Stochasticity with Plan-Fidelity Validation
+
+**Date:** 2026-12-28
+**Branch:** `opencode-implementation`
+
+#### Problem
+
+The OpenCode cutover had left the pipeline effectively deterministic:
+
+- The only intended diversity knobs (`llm.temperature`, archetypes) were inert — nothing read them.
+- OpenCode V2 does **not** send per-agent `request.body.temperature`; it must be set on the
+  provider/model. The analyst therefore sampled at whatever the model defaulted to, unmanaged.
+- The canonical spec was injected as "follow it faithfully", which suppressed analyst discretion
+  even where the plan was silent.
+
+#### Changes
+
+**Non-zero analyst temperature.**
+`llm.temperature` (default `0.7`) now drives the analyst. Since OpenCode V2 ignores per-agent
+temperature, `orchestrator._write_opencode_config()` writes a run-scoped `opencode.json` in each
+workspace setting `providers.<provider>.body.temperature`. OpenCode discovers it from the agent's
+working directory and merges it over the project bridge (verified with `opencode debug config`).
+`reanalysis run --temperature` overrides it. Archetypes remain out of scope for now.
+
+**Plan fidelity vs. discretion.**
+The plan is the source of truth:
+
+- Explicit requirements must be followed.
+- Ambiguous, silent, or vague points are analyst discretion.
+
+`conformance.py` (restored and modernized) runs an LLM auditor at `temperature=0.0` over the plan
+text and the generated code. It reports a violation only when the plan is explicit and the code
+contradicts it; inferences and defaults are not flagged. A non-conforming run is rejected
+(`plan_conformance` recorded on the result). The auditor is disabled with `--no-conformance`.
+
+**TASK.md / prompt reworded.** The spec is now explicitly *advisory*: "follow the plan's explicit
+requirements; where the spec is a default or inference rather than explicit plan language, you may
+choose differently."
+
+#### Files
+
+| File | Change |
+|---|---|
+| `orchestrator.py` | run-scoped `opencode.json` with temperature; advisory spec wording; plan-authority instructions |
+| `conformance.py` | restored plan-fidelity auditor (explicit-contradiction only) |
+| `opencode_runner.py` | `config`/`conformance` params; reject on explicit plan conflict |
+| `config.py` | optional `llm.conformance_model` |
+| `cli.py` | `--temperature`, `--conformance/--no-conformance` |
+
+#### Tests
+
+`tests/test_plan_fidelity.py` covers the config writer, the auditor (skip/parse/error paths), and
+the runner's accept/reject/skip gating. Suite: 77 passed.
