@@ -1,4 +1,4 @@
-"""Tests that the model reads the whole analysis plan before it summarizes it.
+"""Tests that the models and the agents read the whole analysis plan.
 
 Before the runs, the tool asks a model to summarize the plan, and every agent can
 read that summary.  Plans often describe the estimator late.  In the Metaketa I plan
@@ -17,7 +17,8 @@ from openai.resources.chat.completions import Completions
 
 from reanalysis_tool.cli import main
 from reanalysis_tool.config import load_config
-from reanalysis_tool.orchestrator import run_with_agents
+from reanalysis_tool.opencode_runner import _build_run_prompt
+from reanalysis_tool.orchestrator import TASK_INSTRUCTIONS, run_with_agents
 from reanalysis_tool.spec_generator import extract_analysis_spec
 
 ESTIMATOR = "Estimate the effects with OLS and cluster by politician."
@@ -90,3 +91,17 @@ def test_runs_go_ahead_without_a_summary_if_the_plan_is_too_long(
     assert not (workspace / "work" / "analysis_spec.json").exists()
     agent_has_whole_plan = (workspace / "plan_text.md").read_text() == LONG_PLAN
     assert agent_has_whole_plan
+
+
+def test_agents_are_told_to_read_every_line(tmp_path):
+    """OpenCode shows an agent about 50,000 characters of a file at a time.
+
+    The pre-analysis plan for the Benin study has 103,445 characters.  An agent that
+    reads such a file once sees only the first part, so the prompt must tell it to
+    continue to the end.
+    """
+    prompt = " ".join(_build_run_prompt(tmp_path, has_spec=False).split())
+    assert "Read it ONCE" not in prompt
+    assert "until you reach the end" in prompt
+    for text in (prompt, TASK_INSTRUCTIONS):
+        assert "Read every line of the plan carefully" in text
