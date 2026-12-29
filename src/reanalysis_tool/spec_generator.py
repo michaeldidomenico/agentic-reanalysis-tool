@@ -106,16 +106,7 @@ class AnalysisSpec(BaseModel):
 # Helpers for compact LLM input
 # ---------------------------------------------------------------------------
 
-_MAX_PLAN_CHARS = 8000  # Cap plan text sent to LLM at ~2k tokens
 _SPEC_OUTPUT_TOKENS = 16384  # Generous budget for structured JSON output
-
-
-def _truncate_plan(text: str, limit: int = _MAX_PLAN_CHARS) -> str:
-    """Truncate long plan text while preserving beginning sections."""
-    if len(text) <= limit:
-        return text
-    cut = text[:limit].rsplit("\n", 1)[0]
-    return cut + "\n\n[plan text truncated; remaining content not shown]"
 
 
 def format_schema_summary(schema: dict[str, Any]) -> str:
@@ -283,10 +274,8 @@ def extract_analysis_spec(
         data_section = json.dumps(data_inventory_or_schema, indent=2)
         data_heading = "## Data Inventory (JSON)\n"
 
-    plan_section = _truncate_plan(plan_extraction)
-
     user_content = f"""## Plan Extraction (markdown)
-{plan_section}
+{plan_extraction}
 
 {data_heading}{data_section}
 """
