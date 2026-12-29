@@ -12,7 +12,7 @@ from typing import Any
 
 from openai import OpenAI
 
-OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+from reanalysis_tool.providers import KNOWN_SERVICES, Service
 
 CONFORMANCE_SYSTEM = (
     "You are a research methods auditor. You judge only whether generated analysis "
@@ -71,6 +71,7 @@ def check_conformance(
     code_str: str,
     model: str,
     *,
+    service: Service = KNOWN_SERVICES["openrouter"],
     api_key: str | None = None,
     timeout: float = 120.0,
 ) -> dict[str, Any]:
@@ -80,15 +81,15 @@ def check_conformance(
     key or an auditor failure degrades gracefully to ``conforms=True, skipped=True``
     so that infrastructure problems never silently reject a run.
     """
-    key = api_key or os.environ.get("OPENROUTER_API_KEY")
+    key = api_key or os.environ.get(service.api_key_env)
     if not key:
         return {
             "conforms": True, "violations": [],
-            "reasoning": "OPENROUTER_API_KEY not set; conformance check skipped.",
+            "reasoning": f"{service.api_key_env} not set; conformance check skipped.",
             "skipped": True,
         }
 
-    client = OpenAI(base_url=OPENROUTER_BASE_URL, api_key=key, timeout=timeout)
+    client = OpenAI(base_url=service.base_url, api_key=key, timeout=timeout)
     try:
         response = client.chat.completions.create(
             model=model,

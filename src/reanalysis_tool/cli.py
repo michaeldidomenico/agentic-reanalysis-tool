@@ -84,6 +84,7 @@ def init(path: str) -> None:
             '  force_diversity: false\n'
             '  blind_runs: true\n\n'
             'llm:\n'
+            '  # "openrouter" or "lumen".  The README explains how to use another service.\n'
             '  provider: "openrouter"\n'
             '  plan_model: "upstage/solar-mini-4-5"\n'
             '  code_model: "qwen/qwen3-coder-30b-a3b-instruct"\n'

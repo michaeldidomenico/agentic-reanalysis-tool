@@ -6,6 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+from reanalysis_tool.config import LLMConfig
 from reanalysis_tool.orchestrator import _write_opencode_config
 
 # ---------------------------------------------------------------------------
@@ -98,7 +99,9 @@ def _seed_ws(tmp_path: Path) -> Path:
 
 
 def _config():
-    return SimpleNamespace(llm=SimpleNamespace(plan_model="plan-model", conformance_model=None))
+    return SimpleNamespace(
+        llm=LLMConfig(provider="openrouter", plan_model="plan-model", code_model="code-model"),
+    )
 
 
 class TestRunnerConformanceGate:

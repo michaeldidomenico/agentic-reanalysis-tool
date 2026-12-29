@@ -348,6 +348,7 @@ def run_opencode(
                 plan_path.read_text(encoding="utf-8", errors="replace"),
                 code_path.read_text(encoding="utf-8", errors="replace"),
                 model_name,
+                service=config.llm.service,
             )
             result["plan_conformance"] = audit
             if not audit["conforms"] and not audit.get("skipped"):

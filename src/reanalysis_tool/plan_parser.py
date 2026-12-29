@@ -106,14 +106,15 @@ def _usage_from_response(response, model: str) -> dict[str, Any]:
 def _structure_with_llm(text: str, config: Config) -> tuple[str, dict[str, Any]]:
     from openai import OpenAI
 
-    api_key = os.environ.get("OPENROUTER_API_KEY")
+    service = config.llm.service
+    api_key = os.environ.get(service.api_key_env)
     if not api_key:
         raise OSError(
-            "OPENROUTER_API_KEY is not set. Set it to use LLM-assisted plan parsing."
+            f"{service.api_key_env} is not set. Set it to use LLM-assisted plan parsing."
         )
 
     client = OpenAI(
-        base_url="https://openrouter.ai/api/v1",
+        base_url=service.base_url,
         api_key=api_key,
     )
 

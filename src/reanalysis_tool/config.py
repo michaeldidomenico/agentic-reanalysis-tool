@@ -6,6 +6,8 @@ from pathlib import Path
 import pydantic
 import yaml
 
+from reanalysis_tool.providers import Service, find_service
+
 
 class InputConfig(pydantic.BaseModel):
     analysis_plan_dir: str
@@ -20,6 +22,9 @@ class OutputConfig(pydantic.BaseModel):
 
 class LLMConfig(pydantic.BaseModel):
     provider: str
+    # Needed only for a service that is not in providers.KNOWN_SERVICES.
+    base_url: str | None = None
+    api_key_env: str | None = None
     plan_model: str
     code_model: str
     debug_model: str | None = None
@@ -29,6 +34,17 @@ class LLMConfig(pydantic.BaseModel):
     code_max_tokens: int | None = None
     log_prompts: bool = True
     log_dir: str = "./ai_work/logs"
+
+    @property
+    def service(self) -> Service:
+        """The model service that these settings describe."""
+        return find_service(self.provider, self.base_url, self.api_key_env)
+
+    @pydantic.model_validator(mode="after")
+    def _refuse_unclear_service(self) -> LLMConfig:
+        # Look the service up now, so that a mistake stops the tool before any run.
+        self.service  # noqa: B018
+        return self
 
 
 class ExecutionConfig(pydantic.BaseModel):
