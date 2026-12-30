@@ -111,9 +111,9 @@ class TestResultRecordValidation:
         assert ok is True
 
     def test_rejects_nan_estimate(self):
-        from reanalysis_tool.result_validator import validate_run_output
+        from reanalysis_tool.result_validator import validate_run_output_lenient
 
-        _, err = validate_run_output([{
+        records, dropped = validate_run_output_lenient([{
             "outcome": "y",
             "estimate": float("nan"),
             "standard_error": 0.1,
@@ -121,7 +121,8 @@ class TestResultRecordValidation:
             "n_analytic": 100,
             "confidence_interval": [0.3, 0.7],
         }])
-        assert "NaN" in err
+        assert records == []
+        assert any("NaN" in d for d in dropped)
 
     def test_rejects_zero_se(self):
         from reanalysis_tool.result_validator import ResultRecord
@@ -154,9 +155,9 @@ class TestResultRecordValidation:
         assert "lower" in reason.lower()
 
     def test_rejects_non_positive_n(self):
-        from reanalysis_tool.result_validator import validate_run_output
+        from reanalysis_tool.result_validator import validate_run_output_lenient
 
-        _, err = validate_run_output([{
+        records, dropped = validate_run_output_lenient([{
             "outcome": "y",
             "estimate": 0.5,
             "standard_error": 0.1,
@@ -164,12 +165,13 @@ class TestResultRecordValidation:
             "n_analytic": 0,
             "confidence_interval": [0.3, 0.7],
         }])
-        assert err != ""
+        assert records == []
+        assert dropped
 
     def test_wraps_dict_to_list(self):
-        from reanalysis_tool.result_validator import validate_run_output
+        from reanalysis_tool.result_validator import validate_run_output_lenient
 
-        records, err = validate_run_output({
+        records, dropped = validate_run_output_lenient({
             "outcome": "y",
             "estimate": 0.5,
             "standard_error": 0.1,
@@ -177,7 +179,7 @@ class TestResultRecordValidation:
             "n_analytic": 50,
             "confidence_interval": [0.2, 0.8],
         })
-        assert err == ""
+        assert dropped == []
         assert len(records) == 1
 
 
@@ -249,9 +251,9 @@ res = smf.ols("y ~ x", data=df).fit()
 
 
 def test_decision_notes_string_is_coerced_to_list():
-    from reanalysis_tool.result_validator import validate_run_output
+    from reanalysis_tool.result_validator import validate_run_output_lenient
 
-    records, err = validate_run_output([{
+    records, dropped = validate_run_output_lenient([{
         "outcome": "y",
         "estimate": 0.5,
         "standard_error": 0.1,
@@ -260,14 +262,14 @@ def test_decision_notes_string_is_coerced_to_list():
         "confidence_interval": [0.3, 0.7],
         "decision_notes": "complete case analysis",
     }])
-    assert err == ""
+    assert dropped == []
     assert records[0].decision_notes == ["complete case analysis"]
 
 
 def test_decision_notes_null_is_coerced_to_empty_list():
-    from reanalysis_tool.result_validator import validate_run_output
+    from reanalysis_tool.result_validator import validate_run_output_lenient
 
-    records, err = validate_run_output([{
+    records, dropped = validate_run_output_lenient([{
         "outcome": "y",
         "estimate": 0.5,
         "standard_error": 0.1,
@@ -276,7 +278,7 @@ def test_decision_notes_null_is_coerced_to_empty_list():
         "confidence_interval": [0.3, 0.7],
         "decision_notes": None,
     }])
-    assert err == ""
+    assert dropped == []
     assert records[0].decision_notes == []
 
 

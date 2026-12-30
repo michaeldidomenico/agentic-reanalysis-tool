@@ -185,10 +185,9 @@ def validate_run_output_lenient(
 ) -> tuple[list[ResultRecord], list[str]]:
     """Per-record validation: keep valid records, drop invalid ones.
 
-    Unlike :func:`validate_run_output` (which rejects the whole run on the first
-    bad record), this lets a run survive a malformed *secondary* outcome while
-    still requiring at least one valid record. Returns ``(records, dropped)``
-    where ``dropped`` describes each record that was discarded.
+    This lets a run survive a malformed *secondary* outcome while still
+    requiring at least one valid record. Returns ``(records, dropped)`` where
+    ``dropped`` describes each record that was discarded.
     """
     if isinstance(raw_output, dict):
         raw_output = [raw_output]
@@ -212,30 +211,3 @@ def validate_run_output_lenient(
         records.append(record)
 
     return records, dropped
-
-
-def validate_run_output(raw_output: Any) -> tuple[list[ResultRecord] | None, str]:
-    """Validate raw stdout JSON against ResultRecord schema.
-
-    Returns (records, error_msg). If error_msg is empty, records are valid.
-    """
-    if isinstance(raw_output, dict):
-        raw_output = [raw_output]
-
-    if not isinstance(raw_output, list) or not raw_output:
-        return None, "Empty or non-list result output."
-
-    records: list[ResultRecord] = []
-    for i, item in enumerate(raw_output):
-        try:
-            record = ResultRecord.model_validate(item)
-        except Exception as exc:  # noqa: BLE001 - surface Pydantic errors to caller
-            return None, f"Result[{i}] failed schema validation: {exc}"
-
-        ok, reason = record.check_finite()
-        if not ok:
-            return None, f"Result[{i}] sanity check: {reason}"
-
-        records.append(record)
-
-    return records, ""
