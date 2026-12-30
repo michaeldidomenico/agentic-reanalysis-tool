@@ -31,14 +31,16 @@ OPENROUTER = ("https://openrouter.ai/api/v1", "openrouter-key")
 LUMEN = ("https://lumen.computes.illinois.edu/v1", "lumen-key")
 CAMPUS = ("https://models.example.edu/v1", "campus-key")
 
-# A service the tool does not know needs an address and the name of its key.
+# The tool knows only OpenRouter by name.  Any other service needs an address and the
+# name of its key.  Lumen, at the University of Illinois, is the README's example.
 CAMPUS_SETTINGS = {"base_url": CAMPUS[0], "api_key_env": "CAMPUS_KEY"}
+LUMEN_SETTINGS = {"base_url": LUMEN[0], "api_key_env": "LUMEN_API_KEY"}
 
 # What a person writes under ``llm:`` in config.yaml, and the (address, key) that
 # each request must then use.
 SERVICES = [
     pytest.param({"provider": "openrouter"}, OPENROUTER, id="openrouter"),
-    pytest.param({"provider": "lumen"}, LUMEN, id="lumen"),
+    pytest.param({"provider": "lumen", **LUMEN_SETTINGS}, LUMEN, id="lumen"),
     pytest.param({"provider": "campus", **CAMPUS_SETTINGS}, CAMPUS, id="campus"),
 ]
 
@@ -160,7 +162,8 @@ def test_missing_lumen_key_is_named_and_nothing_is_sent(
     """
     monkeypatch.setenv("OPENROUTER_API_KEY", OPENROUTER[1])
     monkeypatch.delenv("LUMEN_API_KEY", raising=False)
-    audit = run_plan_check(tmp_path, make_config(tmp_path, provider="lumen"))
+    audit = run_plan_check(
+        tmp_path, make_config(tmp_path, provider="lumen", **LUMEN_SETTINGS))
     assert requests_sent == []
     assert audit["skipped"] is True
     assert "LUMEN_API_KEY" in audit["reasoning"]
@@ -178,7 +181,7 @@ def test_summary_and_parser_stop_without_lumen_key(
     monkeypatch.setenv("OPENROUTER_API_KEY", OPENROUTER[1])
     monkeypatch.setenv("OPENAI_API_KEY", "openai-key")
     monkeypatch.delenv("LUMEN_API_KEY", raising=False)
-    config = make_config(tmp_path, provider="lumen")
+    config = make_config(tmp_path, provider="lumen", **LUMEN_SETTINGS)
     with pytest.raises(OSError, match="LUMEN_API_KEY"):
         extract_analysis_spec(config, "# Plan", {"n_files": 0, "files": []})
     with pytest.raises(OSError, match="LUMEN_API_KEY"):
@@ -194,8 +197,18 @@ def test_unknown_service_is_refused(tmp_path):
     """The error for a misspelled name lists the names the tool knows."""
     with pytest.raises(ValueError) as error:
         make_config(tmp_path, provider="lumne")
-    for name in ("lumne", "lumen", "openrouter"):
+    for name in ("lumne", "openrouter"):
         assert name in str(error.value)
+
+
+def test_no_other_service_is_built_in(tmp_path):
+    """The tool names no university's or company's service besides OpenRouter.
+
+    A person at Illinois writes Lumen's address in config.yaml, as a person anywhere
+    else writes the address of the service they use.
+    """
+    with pytest.raises(ValueError, match="base_url"):
+        make_config(tmp_path, provider="lumen")
 
 
 def test_address_without_key_name_is_refused(tmp_path):

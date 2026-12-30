@@ -17,7 +17,6 @@ class Service(NamedTuple):
 
 KNOWN_SERVICES = {
     "openrouter": Service("https://openrouter.ai/api/v1", "OPENROUTER_API_KEY"),
-    "lumen": Service("https://lumen.computes.illinois.edu/v1", "LUMEN_API_KEY"),
 }
 
 

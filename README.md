@@ -42,7 +42,7 @@ OpenCode agent/model selection is inherited from the project `opencode.json`
 bridge (see `run-agent.sh` at the harness root). You can override the model per
 run with `--model`.
 
-To use a service other than OpenRouter, such as the University of Illinois's Lumen, see
+To use a service other than OpenRouter, see
 [Choose a model service](#choose-a-model-service).
 
 ## Set up a project
@@ -143,17 +143,16 @@ llm:
   provider: "openrouter"
 ```
 
-| `provider` | Key the tool uses |
-|---|---|
-| `"openrouter"` (the default) | `OPENROUTER_API_KEY` |
-| `"lumen"` | `LUMEN_API_KEY` |
+With this line the tool sends both jobs to OpenRouter and reads your key from
+`OPENROUTER_API_KEY`.
 
 The `plan_model` line in `config.yaml` names the model for these two jobs. Each service
 has its own list of models, so change this line when you change `provider`. If you do
 not set the key, the tool skips the summary and the comparison. It can then mark a run
 `accepted` although nothing has compared its code with the plan.
 
-You can also use another service, if it accepts requests in OpenAI's format. Make up a
+You can use any other service that accepts requests in OpenAI's format. It can be a
+service that your university runs, or a model on your own hardware. Make up a
 name for it and write that name as `provider`. Then add two lines. `base_url` is the
 web address of the service. `api_key_env` is the name of the environment variable that
 holds your key:
@@ -168,17 +167,19 @@ llm:
 Use the same name for the service in your OpenCode settings. The tool writes the
 sampling temperature for the analysis agents under that name.
 
-## Use Lumen instead of OpenRouter
+## Example: a service other than OpenRouter
 
-The University of Illinois runs [Lumen](https://lumen.computes.illinois.edu), which
-gives its users access to language models. Before you start, get a Lumen API key and
-[set up a project](#set-up-a-project).
+This example uses [Lumen](https://lumen.computes.illinois.edu), which the University
+of Illinois runs for its own users. For another service, change the name, the address,
+the name of the key, and the model. Before you start, get an API key for the service
+and [set up a project](#set-up-a-project).
 
 ### Step 1. Write the settings
 
 Go to your project directory, the one that `reanalysis init` made. These commands
 write the OpenCode settings and a file of shell settings, `env.sh`. They also
-change `provider` and `plan_model` in `config.yaml`.
+change `provider` and `plan_model` in `config.yaml`, and they add the service's
+address and the name of its key there.
 
 ```bash
 mkdir -p opencode_home/config/opencode
@@ -220,7 +221,9 @@ export XDG_DATA_HOME="$PWD/opencode_home/data"
 export XDG_STATE_HOME="$PWD/opencode_home/state"
 export OPENCODE_DISABLE_CLAUDE_CODE=1
 SH
-sed -i.bak -e 's/provider: "openrouter"/provider: "lumen"/' \
+sed -i.bak -e 's#provider: "openrouter"#provider: "lumen"\
+  base_url: "https://lumen.computes.illinois.edu/v1"\
+  api_key_env: "LUMEN_API_KEY"#' \
   -e 's#plan_model: .*#plan_model: "deepseek-v4.1-flash-1214"#' config.yaml
 ```
 
