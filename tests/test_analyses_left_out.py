@@ -284,7 +284,7 @@ def test_the_model_is_told_when_to_leave_an_analysis_out(project, model_service)
     assert messages[0]["role"] == "system"
     told = " ".join(messages[0]["content"].split())
     # What to leave out, and where to say so.
-    assert "leave it out of the estimands and add an entry to analyses_left_out" in told
+    assert "do not list it in estimands. List it in analyses_left_out instead" in told
     assert "no column for the outcome" in told
     assert "no column for the treatment" in told
     assert "blocks or strata" in told
@@ -293,7 +293,7 @@ def test_the_model_is_told_when_to_leave_an_analysis_out(project, model_service)
     # What the model cannot judge from the first 1000 rows.
     assert "at most the first 1000 rows of each file" in told
     assert "constant or mostly missing" in told
-    assert "may still be the plan's binary variable" in told
+    assert "A binary variable of the plan may look constant in those rows" in told
     assert "do not leave the analysis out for that reason alone" in told
     assert "Say what you saw in decision_notes" in told
 
