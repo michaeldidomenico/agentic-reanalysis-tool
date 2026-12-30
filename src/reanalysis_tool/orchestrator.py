@@ -61,30 +61,74 @@ The analysis plan is the source of truth.
   files before you choose columns: a column's name alone may not tell you what
   the column measures.
 
+## Matching columns to the plan
+For each variable of the plan (an outcome, the treatment, a covariate, a block or
+stratum), decide which column of the data it is.
+1. To find the column, first use the files in `input/metadata/`, if there are any:
+   they say what each column measures.
+2. If they do not settle it, and the plan does not name the column, look for the
+   best column yourself. A similar name is a reason to consider a column, not a
+   reason to choose it. Look at the column's values in the whole data: its type,
+   its distinct values, and how many values are missing. Compare them with what
+   the plan says about the variable. If the plan describes a binary variable and
+   the column is not binary, do not choose the column for its name.
+3. `work/analysis_spec.json`, if present, names columns too. They are one reading
+   of the plan, so check each of them in the same way before you use it.
+4. Record each such choice and its reason in `work/DECISIONS.md`.
+
+## When an analysis cannot be done
+Do not run an analysis that the data do not allow. The data do not allow an
+analysis when:
+- there is no column for the outcome, or no column for the treatment;
+- the plan's design requires a variable, such as the blocks or strata of a
+  blocked design, and no column records it;
+- the outcome or the treatment is constant among the rows that the analysis uses;
+- too much of the data is missing for the analysis to estimate what the plan
+  intends. If the plan says how to treat missing data, follow the plan. Say how
+  much is missing and why that is too much;
+- the data have another fault that you cannot repair in a defensible way, such as
+  repeated IDs where the plan expects one row per unit.
+Do not put a column that measures something else in its place, and do not make up
+data. List the analysis in `analyses_left_out` in `output/results.json`, with the
+reason. Give the numbers that support the reason, and compute them in
+`output/generated_code.py`. A difficult analysis is not an analysis that the data
+do not allow. `work/analysis_spec.json` may list analyses that it
+left out. It was written from a sample of the rows, so check each one against the
+whole data: you may run an analysis that it left out, or leave out one that it
+kept.
+
 ## What You Must Produce
-- `output/results.json` -- JSON array of result objects, one per estimand.
-  Every object must contain:
+- `output/results.json` -- a JSON object with two lists:
+    {"primary_results": [...], "analyses_left_out": [...]}
+  `primary_results` has one result object per analysis that you ran. Every
+  result object must contain:
     outcome, estimate, standard_error, p_value, n_analytic, confidence_interval,
     model_summary, estimand, decision_notes
+  `analyses_left_out` has one object per analysis of the plan that you did not
+  run, with two texts: `analysis`, which names the analysis in the plan's words,
+  and `reason`. It is an empty list if you ran every analysis. A run with no
+  result is acceptable only if this list says why.
 - `output/generated_code.py` -- your final executed analysis script.
 - `work/DECISIONS.md` -- document every methodological choice not specified in
   the analysis plan (missing data handling, covariate selection, SE type, etc.).
 
 ## Execution Rules
-1. Read the plan (and the spec, if present). Every outcome_column, covariate, and
-   fixed effect MUST appear in your code with that EXACT name. Do NOT invent columns.
+1. Read the plan (and the spec, if present). Every column in your code MUST be a
+   real column of the data, written with its EXACT name. Do NOT invent columns.
 2. Load data from `input/raw_data/`. Check actual column names match the plan/spec.
 3. Apply any exclusion rules BEFORE fitting models.
 4. Create derived outcome variables as described in the plan/spec transformations.
 5. Fit models using statsmodels (smf.ols or smf.logit) with the requested
    variance estimator.
-6. Write results to `output/results.json` as a valid JSON array.
+6. Write results to `output/results.json` as a valid JSON object, in the form
+   given above.
 7. If you get errors, diagnose them from the actual traceback and fix the issue.
 8. Common pitfalls:
    - After exclusions, some categorical columns may collapse to 1 level -> drop
-     them from the formula or relax the filter.
+     them from the formula. Keep every exclusion that the plan requires.
    - Outcome variables are often DERIVED (not raw columns) -> compute them first.
-   - Treatment must have BOTH levels (0 and 1) remaining after filtering.
+   - Treatment must have BOTH levels (0 and 1) remaining after filtering. If it
+     does not, and the plan requires the filter, leave the analysis out.
 """
 
 
