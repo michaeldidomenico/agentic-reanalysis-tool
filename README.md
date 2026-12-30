@@ -53,7 +53,13 @@ Then:
 
 1. Put your analysis plan (PDF or DOCX) in `input/analysis_plan/`.
 2. Put your raw data (CSV or Excel) in `input/raw_data/`.
-3. Edit `config.yaml` (number of runs, model, timeouts).
+3. Put files that describe the data, such as a data dictionary, in `input/metadata/`.
+   Each agent gets its own copy of every file there and is told to read them before
+   it chooses columns. Do this whenever the names of the columns do not say what the
+   columns measure. Plain text files, such as `.csv`, `.md` and `.txt`, are the
+   safest choice, because nobody has checked whether an agent can read a PDF or a
+   Word file. The tool does not treat these files as data.
+4. Edit `config.yaml` (number of runs, model, timeouts).
 
 ## Run
 
@@ -89,6 +95,7 @@ ai_work/runs/run_0001/
 ├── TASK.md                 # the per-run instructions
 ├── plan_text.md            # the analysis plan, verbatim (shared)
 ├── input/raw_data/         # symlinks to the shared raw data
+├── input/metadata/         # this run's copy of the files that describe the data
 ├── work/
 │   ├── compact_schema.json # deterministic column metadata (shared)
 │   ├── analysis_spec.json  # optional canonical spec (best-effort)

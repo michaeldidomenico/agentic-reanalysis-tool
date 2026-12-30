@@ -129,9 +129,13 @@ def init(path: str) -> None:
         f"  1. Place your analysis plan PDF/DOCX in {target / 'input' / 'analysis_plan'}"
     )
     click.echo(f"  2. Place your raw data in {target / 'input' / 'raw_data'}")
-    click.echo("  3. Run: reanalysis inventory")
-    click.echo("  4. Run: reanalysis run")
-    click.echo("  5. Run: reanalysis synthesize")
+    click.echo(
+        "  3. Place files that describe the data, such as a data dictionary, in "
+        f"{target / 'input' / 'metadata'}"
+    )
+    click.echo("  4. Run: reanalysis inventory")
+    click.echo("  5. Run: reanalysis run")
+    click.echo("  6. Run: reanalysis synthesize")
 
 
 @main.command()

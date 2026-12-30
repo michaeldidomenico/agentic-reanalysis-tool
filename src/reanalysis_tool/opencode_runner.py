@@ -51,6 +51,7 @@ def _build_run_prompt(workspace: Path, has_spec: bool) -> str:
     plan = ws / "plan_text.md"
     schema = ws / "work" / "compact_schema.json"
     raw = ws / "input" / "raw_data"
+    metadata = ws / "input" / "metadata"
     spec_line = (
         f"- Canonical spec (advisory, one reading of the plan): `{ws / 'work' / 'analysis_spec.json'}`\n"
         if has_spec else ""
@@ -65,6 +66,8 @@ source code, or other runs -- everything you need is here:
 - `{plan}` -- the full analysis plan. Read it ONCE.
 - `{schema}` -- deterministic column metadata; verify column names against it.
 {spec_line}- `{raw}` -- the raw data files.
+- `{metadata}` -- files that describe the data, such as a data dictionary. The
+  folder may be empty. Read these files before you choose columns.
 - `{ws / 'TASK.md'}` -- full task instructions.
 
 You are ONE independent analyst of a shared dataset and analysis plan. Other runs
