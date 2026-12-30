@@ -80,6 +80,7 @@ Thumbs.db
 # Environment and secrets
 .env
 .env.*
+!.env.example
 .secrets
 
 # OpenCode harness-level config (shared across projects)

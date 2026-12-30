@@ -76,6 +76,22 @@ class TestConformanceAuditor:
         assert out["conforms"] is True
         assert out["skipped"] is True
 
+    def test_respects_custom_provider_settings(self):
+        from reanalysis_tool.conformance import check_conformance
+
+        client = MagicMock()
+        client.chat.completions.create.return_value = _fake_response(
+            '{"conforms": true, "violations": [], "reasoning": "ok"}'
+        )
+        with patch.dict("os.environ", {"MY_KEY": "k"}, clear=True), \
+                patch("reanalysis_tool.conformance.OpenAI", return_value=client) as mock_openai:
+            out = check_conformance(
+                "# plan", "print(1)", "m",
+                api_key_env="MY_KEY", base_url="http://localhost:11434/v1",
+            )
+        assert out["skipped"] is False
+        assert mock_openai.call_args.kwargs["base_url"] == "http://localhost:11434/v1"
+
 
 # ---------------------------------------------------------------------------
 # Runner gating on non-conformance
@@ -98,7 +114,14 @@ def _seed_ws(tmp_path: Path) -> Path:
 
 
 def _config():
-    return SimpleNamespace(llm=SimpleNamespace(plan_model="plan-model", conformance_model=None))
+    return SimpleNamespace(
+        llm=SimpleNamespace(
+            plan_model="plan-model",
+            conformance_model=None,
+            base_url="https://openrouter.ai/api/v1",
+            api_key_env="OPENROUTER_API_KEY",
+        )
+    )
 
 
 class TestRunnerConformanceGate:

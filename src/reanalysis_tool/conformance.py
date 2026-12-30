@@ -72,6 +72,8 @@ def check_conformance(
     model: str,
     *,
     api_key: str | None = None,
+    base_url: str = OPENROUTER_BASE_URL,
+    api_key_env: str = "OPENROUTER_API_KEY",
     timeout: float = 120.0,
 ) -> dict[str, Any]:
     """Audit *code_str* against *plan_text* for explicit-plan contradictions.
@@ -80,15 +82,15 @@ def check_conformance(
     key or an auditor failure degrades gracefully to ``conforms=True, skipped=True``
     so that infrastructure problems never silently reject a run.
     """
-    key = api_key or os.environ.get("OPENROUTER_API_KEY")
+    key = api_key or os.environ.get(api_key_env)
     if not key:
         return {
             "conforms": True, "violations": [],
-            "reasoning": "OPENROUTER_API_KEY not set; conformance check skipped.",
+            "reasoning": f"{api_key_env} not set; conformance check skipped.",
             "skipped": True,
         }
 
-    client = OpenAI(base_url=OPENROUTER_BASE_URL, api_key=key, timeout=timeout)
+    client = OpenAI(base_url=base_url, api_key=key, timeout=timeout)
     try:
         response = client.chat.completions.create(
             model=model,

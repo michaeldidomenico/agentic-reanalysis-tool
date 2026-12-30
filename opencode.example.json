@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "openrouter/deepseek/deepseek-v4.1-flash",
+  "default_agent": "AgentManager",
+  "agents": {
+    "AgentManager": {
+      "mode": "primary",
+      "model": "openrouter/deepseek/deepseek-v4.1-flash",
+      "description": "Independent reanalysis analyst: reads the plan, executes it with the data, and writes results.",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" }
+      ]
+    }
+  }
+}
