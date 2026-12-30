@@ -25,6 +25,7 @@ other runs.
 - [Configure your model provider](#configure-your-model-provider)
 - [Set up your analysis project](#set-up-your-analysis-project)
 - [Run the analysis](#run-the-analysis)
+- [Run on a shared server](#run-on-a-shared-server)
 - [How a run works](#how-a-run-works)
 - [Outputs](#outputs)
 - [Stochasticity and plan fidelity](#stochasticity-and-plan-fidelity)
@@ -74,7 +75,7 @@ run workspace. Any provider OpenCode can talk to can drive the analysts.
 | Requirement | Notes |
 |---|---|
 | **Python 3.14+** | See [Getting Python 3.14](#getting-python-314). |
-| **[OpenCode CLI](https://opencode.ai/docs)** on your `PATH` | Verify with `opencode --version`. |
+| **[OpenCode CLI](https://opencode.ai/docs)** on your `PATH` | See [Installing OpenCode](#installing-opencode). |
 | **A model provider + API key** | OpenRouter works out of the box; OpenAI, Groq, Azure, or a local server also work (see [Configure your model provider](#configure-your-model-provider)). |
 | **Git** | To clone the repo. |
 
@@ -91,6 +92,26 @@ it explicitly:
 > If your platform lacks prebuilt wheels for a dependency on 3.14, `pip` may try
 > to build it from source (which needs a C compiler). Using `uv` or conda usually
 > avoids this.
+
+### Installing OpenCode
+
+On macOS or Linux, this command installs OpenCode in `~/.opencode/bin`, inside your
+home directory, so you do not need administrator rights:
+
+```bash
+curl -fsSL https://opencode.ai/install | bash
+```
+
+Open a new terminal afterwards, so that your shell finds the program. On a Mac with
+[Homebrew](https://brew.sh), `brew install opencode` also works. On Windows, follow
+the [OpenCode installation page](https://opencode.ai/docs).
+
+Then check the version. The tool was written for OpenCode version 2, so the command
+should print a number that begins with 2, such as `2.7.0`:
+
+```bash
+opencode --version
+```
 
 ## Quickstart
 
@@ -464,6 +485,36 @@ UNINITIALIZED → DATA_INVENTORIED → RUNS_COMPLETE → SYNTHESIZED
 ```
 
 To start over, delete the generated `ai_work/` directory and re-run.
+
+## Run on a shared server
+
+The tool also works on a Linux server where you can write only to your home
+directory, such as a university cluster. Nothing in the installation needs
+administrator rights when you install Python with `uv` and OpenCode with the `curl`
+command in [Installing OpenCode](#installing-opencode). The installed files take
+about 1 GB, so check your quota first.
+
+The server must be able to reach your model provider. This command tests the
+connection to OpenRouter without a key. For another provider, put its address in
+place of OpenRouter's. `200` means that the provider answered. `000` means that the
+server cannot reach it.
+
+```bash
+curl -s -o /dev/null -m 15 -w '%{http_code}\n' https://openrouter.ai/api/v1/models
+```
+
+The model provider does most of the computing, so the runs need little from the
+server itself. If the server does not use Slurm or another job scheduler, type
+`nohup` in front of the command and `&` after it. The runs then continue after you
+log out, and `run.log` holds what the tool would have printed:
+
+```bash
+nohup reanalysis run-all --n-runs 6 --workers 4 > run.log 2>&1 &
+```
+
+On a Slurm cluster, put the `reanalysis` command in a job script instead. First use
+`srun` to run the connection test on a compute node, because some clusters let only
+the login nodes reach the internet.
 
 ## How a run works
 
