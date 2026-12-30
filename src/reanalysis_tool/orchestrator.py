@@ -65,8 +65,9 @@ The analysis plan is the source of truth.
   the analysis plan (missing data handling, covariate selection, SE type, etc.).
 
 ## Execution Rules
-1. Read every line of the plan carefully before you write any code. Read the spec too,
-   if present. Every outcome_column, covariate, and fixed effect MUST appear in your
+1. Read every line of the plan carefully before you write any code. If the text you
+   get stops before the end of the file, keep reading from the next line until you
+   reach the end. Read the spec too, if present. Every outcome_column, covariate, and fixed effect MUST appear in your
    code with that EXACT name. Do NOT invent columns.
 2. Load data from `input/raw_data/`. Check actual column names match the plan/spec.
 3. Apply any exclusion rules BEFORE fitting models.
