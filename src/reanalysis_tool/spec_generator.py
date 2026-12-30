@@ -234,8 +234,16 @@ unstructured analysis plan (in markdown) plus a deterministic data schema summar
 JSON analysis specification.
 
 Rules:
-1. Every column you reference MUST appear in the schema summary's available columns. If the plan \
-mentions a column not present, note it in decision_notes and pick the closest match.
+1. Every column you reference MUST appear in the schema summary's available columns. To find \
+the column for a variable of the plan, first use the files that describe the data, if any are \
+given: they say what each column measures. If they do not settle it, and the plan does not name \
+the column, look for the best column yourself. A similar name is a reason to consider a column, \
+not a reason to choose it. Compare the column's type and sample values in the schema summary \
+with what the plan says about the variable. If the plan describes a binary variable and the \
+column is not binary, or the files say that the column measures something else, do not choose \
+the column for its name. Record each such choice and its reason in decision_notes. If no column \
+fits, leave that analysis out of the estimands, and say in decision_notes which variable of the \
+plan has no column in the data.
 2. Be explicit about exclusion rules — map each to a real column and concrete operation.
 3. If the plan is ambiguous about model family, default to "OLS" for continuous outcomes \
 and "logistic" for binary outcomes. Note ambiguity in decision_notes.
@@ -254,6 +262,7 @@ def extract_analysis_spec(
     data_profile: str = "",
     plan_id: str = "",
     spec_id: str = "",
+    data_description: str = "",
 ) -> tuple[AnalysisSpec, dict[str, Any]]:
     """Ask the LLM to compile plan + data schema into a canonical AnalysisSpec.
 
@@ -267,6 +276,10 @@ def extract_analysis_spec(
     - A full DataInventory dict from :func:`data_inventory.inspect_data`
       (**legacy** — supported for backward compatibility, but may exceed context
       limits on large datasets).
+
+    ``data_description`` is the text of the files that describe the data, from
+    :func:`metadata_text.describe_data_files`, or "" if the researcher gave none.
+    It goes last in the request, after the columns that it describes.
 
     Returns (spec, usage_info).
     """
@@ -292,6 +305,8 @@ def extract_analysis_spec(
 """
     if data_profile:
         user_content += f"\n## Data Profile (markdown)\n{data_profile}\n"
+    if data_description:
+        user_content += f"\n{data_description}"
 
     max_retries = 3
     for attempt in range(max_retries):
