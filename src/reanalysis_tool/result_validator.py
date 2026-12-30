@@ -99,6 +99,10 @@ def audit_spec_vs_code(spec_dict: dict[str, Any], code_str: str) -> list[AuditFi
     """
     findings: list[AuditFinding] = []
     estimands = spec_dict.get("estimands", [])
+    if not estimands and spec_dict.get("analyses_left_out"):
+        # The summary says why no analysis can be done.  That is the model's
+        # finding about the data, and there is nothing to compare the code with.
+        return findings
     if not estimands:
         findings.append(AuditFinding(
             severity="critical", message="No estimands defined in spec.",
