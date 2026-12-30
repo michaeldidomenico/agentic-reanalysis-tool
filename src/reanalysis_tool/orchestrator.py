@@ -9,6 +9,7 @@ which dispatches an OpenCode agent; in tests it can be any callable.
 from __future__ import annotations
 
 import json
+import shutil
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -54,6 +55,10 @@ The analysis plan is the source of truth.
   plan language), you may choose differently. If it is absent, work from
   `plan_text.md` directly.
 - `input/raw_data/` -- raw data files (CSV, Parquet, Excel).
+- `input/metadata/` -- files from the researcher that describe the data, such as a
+  data dictionary. The folder is empty if the researcher gave none. Read these
+  files before you choose columns: a column's name alone may not tell you what
+  the column measures.
 
 ## What You Must Produce
 - `output/results.json` -- JSON array of result objects, one per estimand.
@@ -103,6 +108,33 @@ def _write_opencode_config(workspace: Path, provider: str, temperature: float | 
     )
 
 
+def _copy_metadata(source: Path, destination: Path) -> None:
+    """Give one agent its own copy of the files that describe the data.
+
+    These files, such as a data dictionary, say what each column means.  They are
+    copied and not linked, unlike the raw data, for two reasons.  They are small.
+    And an agent that wrote to a link would change the researcher's original and
+    what every other agent reads.  A copy also keeps, in the run folder, exactly
+    what that agent was given.
+
+    The destination always exists, even if empty, because TASK.md names it.
+    """
+    destination.mkdir(parents=True, exist_ok=True)
+    if not source.is_dir():
+        return
+    for path in sorted(source.rglob("*")):
+        relative = path.relative_to(source)
+        # Hidden files and folders (.DS_Store, .git, an editor's lock file) are
+        # not part of a codebook.  The file's type is not checked: a codebook
+        # may be a README with no extension.
+        if any(part.startswith(".") for part in relative.parts):
+            continue
+        if path.is_file():
+            target = destination / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, target)
+
+
 def _prepare_workspace(
     config: Config,
     workspace: Path,
@@ -132,6 +164,8 @@ def _prepare_workspace(
                         target.symlink_to(f.resolve())
                     except (OSError, NotImplementedError):
                         target.write_bytes(f.read_bytes())
+
+    _copy_metadata(Path(config.input.metadata_dir), workspace / "input" / "metadata")
 
     # Plan text (verbatim, shared across runs)
     (workspace / "input" / "analysis_plan").mkdir(parents=True, exist_ok=True)
