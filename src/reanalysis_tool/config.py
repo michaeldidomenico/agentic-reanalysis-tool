@@ -19,7 +19,9 @@ class OutputConfig(pydantic.BaseModel):
 
 
 class LLMConfig(pydantic.BaseModel):
-    provider: str
+    provider: str = "openrouter"
+    base_url: str = "https://openrouter.ai/api/v1"
+    api_key_env: str = "OPENROUTER_API_KEY"
     plan_model: str
     code_model: str
     debug_model: str | None = None

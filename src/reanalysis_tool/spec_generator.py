@@ -270,11 +270,11 @@ def extract_analysis_spec(
 
     Returns (spec, usage_info).
     """
-    api_key = os.environ.get("OPENROUTER_API_KEY")
+    api_key = os.environ.get(config.llm.api_key_env)
     if not api_key:
-        raise OSError("OPENROUTER_API_KEY is not set.")
+        raise OSError(f"{config.llm.api_key_env} is not set.")
 
-    client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
+    client = OpenAI(base_url=config.llm.base_url, api_key=api_key)
 
     if _is_compact_schema(data_inventory_or_schema):
         data_section = format_schema_summary(data_inventory_or_schema)

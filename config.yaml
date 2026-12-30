@@ -20,6 +20,10 @@ researcher_simulation:
 
 llm:
   provider: "openrouter"
+  # Provider connection for the tool's own OpenAI-compatible calls
+  # (canonical spec extraction + plan-fidelity conformance).
+  base_url: "https://openrouter.ai/api/v1"
+  api_key_env: "OPENROUTER_API_KEY"
   plan_model: "deepseek/deepseek-v4.1-flash-1017"
   code_model: "deepseek/deepseek-v4.1-flash-1017"
   debug_model: "openrouter/qwen/qwen3-coder-flash"

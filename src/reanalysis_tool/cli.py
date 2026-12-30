@@ -85,6 +85,8 @@ def init(path: str) -> None:
             '  blind_runs: true\n\n'
             'llm:\n'
             '  provider: "openrouter"\n'
+            '  base_url: "https://openrouter.ai/api/v1"\n'
+            '  api_key_env: "OPENROUTER_API_KEY"\n'
             '  plan_model: "upstage/solar-mini-4-5"\n'
             '  code_model: "qwen/qwen3-coder-30b-a3b-instruct"\n'
             '  debug_model: "deepseek/deepseek-v4.1-flash-1017"\n'
@@ -109,6 +111,35 @@ def init(path: str) -> None:
         click.echo(f"Created {config_path}")
     else:
         click.echo(f"Config already exists: {config_path}")
+
+    # Create opencode.json (portable agent config) so the project runs out of the box.
+    opencode_path = target / "opencode.json"
+    if not opencode_path.exists():
+        opencode_template = {
+            "$schema": "https://opencode.ai/config.json",
+            "model": "openrouter/deepseek/deepseek-v4.1-flash",
+            "default_agent": "AgentManager",
+            "agents": {
+                "AgentManager": {
+                    "mode": "primary",
+                    "model": "openrouter/deepseek/deepseek-v4.1-flash",
+                    "description": (
+                        "Independent reanalysis analyst: reads the plan, executes it "
+                        "with the data, and writes results."
+                    ),
+                    "permissions": [
+                        {"action": "edit", "resource": "*", "effect": "allow"},
+                        {"action": "shell", "resource": "*", "effect": "allow"},
+                    ],
+                },
+            },
+        }
+        opencode_path.write_text(
+            json.dumps(opencode_template, indent=2) + "\n", encoding="utf-8",
+        )
+        click.echo(f"Created {opencode_path}")
+    else:
+        click.echo(f"Config already exists: {opencode_path}")
 
     # Create .gitignore entries
     gitignore = target / ".gitignore"
