@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from openai import OpenAI
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from reanalysis_tool.config import Config
 
@@ -39,6 +39,17 @@ class VariableTransform(BaseModel):
 class EstimandSpec(BaseModel):
     """One estimand/target the analysis must estimate."""
     outcome_column: str = Field(description="Dependent variable — must exist in data profile")
+
+    @field_validator("outcome_column")
+    @classmethod
+    def _outcome_is_named(cls, value: str) -> str:
+        # A model with no column for an outcome lists the analysis in
+        # AnalysisSpec.analyses_left_out.  A blank name here would be an analysis
+        # that is neither done nor explained.
+        if not value.strip():
+            raise ValueError("outcome_column is blank")
+        return value
+
     treatment_column: str = Field(
         default="", description="Primary independent variable or regressor"
     )
@@ -63,15 +74,40 @@ class EstimandSpec(BaseModel):
     notes: str = ""
 
 
+class LeftOutAnalysis(BaseModel):
+    """An analysis of the plan that cannot be done with these data, and why."""
+    analysis: str = Field(description="The analysis, in the plan's own words")
+    reason: str = Field(description="Why the data do not allow it")
+
+    @field_validator("analysis", "reason")
+    @classmethod
+    def _is_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("an analysis that is left out needs a name and a reason")
+        return value
+
+
 class AnalysisSpec(BaseModel):
     """Complete canonical analysis specification for one run."""
     schema_version: str = "1.0"
     spec_id: str = ""
     plan_id: str = ""
-    estimands: list[EstimandSpec] = Field(min_length=1)
+    estimands: list[EstimandSpec] = Field(default_factory=list)
     primary_outcome: str = Field(
-        description="The main outcome column used for classification"
+        default="", description="The main outcome column used for classification"
     )
+    analyses_left_out: list[LeftOutAnalysis] = Field(
+        default_factory=list,
+        description="Analyses of the plan that the data do not allow, each with a reason",
+    )
+
+    @model_validator(mode="after")
+    def _holds_an_analysis_or_a_reason(self) -> AnalysisSpec:
+        # A summary with no analysis is of use only if it says why.  Without a
+        # reason nobody could tell it from a failure of the model.
+        if not self.estimands and not self.analyses_left_out:
+            raise ValueError("the summary holds no analysis and gives no reason")
+        return self
     decision_notes: list[str] = Field(
         default_factory=list,
         description="Ambiguities resolved during spec extraction",
@@ -165,7 +201,7 @@ def _is_compact_schema(data: dict[str, Any]) -> bool:
 
 _SPEC_JSON_SCHEMA = {
     "type": "object",
-    "required": ["estimands", "primary_outcome"],
+    "required": ["estimands", "primary_outcome", "analyses_left_out"],
     "additionalProperties": False,
     "properties": {
         "schema_version": {"type": "string"},
@@ -173,9 +209,20 @@ _SPEC_JSON_SCHEMA = {
         "plan_id": {"type": "string"},
         "primary_outcome": {"type": "string"},
         "decision_notes": {"type": "array", "items": {"type": "string"}},
+        "analyses_left_out": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["analysis", "reason"],
+                "additionalProperties": False,
+                "properties": {
+                    "analysis": {"type": "string"},
+                    "reason": {"type": "string"},
+                },
+            },
+        },
         "estimands": {
             "type": "array",
-            "minItems": 1,
             "items": {
                 "type": "object",
                 "required": ["outcome_column", "model_family"],
@@ -234,8 +281,15 @@ unstructured analysis plan (in markdown) plus a deterministic data schema summar
 JSON analysis specification.
 
 Rules:
-1. Every column you reference MUST appear in the schema summary's available columns. If the plan \
-mentions a column not present, note it in decision_notes and pick the closest match.
+1. Every column you reference MUST appear in the schema summary's available columns. To find \
+the column for a variable of the plan, first use the files that describe the data, if any are \
+given: they say what each column measures. If they do not settle it, and the plan does not name \
+the column, look for the best column yourself. A similar name is a reason to consider a column, \
+not a reason to choose it. Compare the column's type and sample values in the schema summary \
+with what the plan says about the variable. If the plan describes a binary variable and the column is not binary, do not choose the \
+column for its name. Do the same if the files say that the column measures something else. \
+Record each such choice and its reason in decision_notes. If no column fits, leave that \
+analysis out, as rule 7 says.
 2. Be explicit about exclusion rules — map each to a real column and concrete operation.
 3. If the plan is ambiguous about model family, default to "OLS" for continuous outcomes \
 and "logistic" for binary outcomes. Note ambiguity in decision_notes.
@@ -244,7 +298,19 @@ and "logistic" for binary outcomes. Note ambiguity in decision_notes.
    Even when multiple outcomes share the same model, covariates, and fixed effects,
    each must be its own object in the estimands array. Never collapse multiple
    outcomes into a single estimand or bury secondary outcomes in the notes field.
-6. Return ONLY valid JSON matching the provided JSON schema — no commentary."""
+6. Return ONLY valid JSON matching the provided JSON schema — no commentary.
+7. If an analysis of the plan cannot be done with these data, do not list it in estimands. \
+List it in analyses_left_out instead: name the analysis in the plan's words and give the \
+reason. Leave an analysis out when the data have no column for the outcome, no column for the \
+treatment, or no column for a variable that the plan's design requires. The blocks or strata \
+of a blocked design are such a variable. Do not put a column that measures something else in \
+its place. If no analysis can be done, return an empty list of estimands and an empty string \
+for primary_outcome. If every analysis can be done, return an empty list for analyses_left_out.
+8. The schema summary shows at most the first 1000 rows of each file. When a file has more \
+rows than that, a column that looks constant or mostly missing in the summary may differ in \
+the rest of the file. A binary variable of the plan may look constant in those rows. So do \
+not leave the analysis out for that reason alone. Say what you saw in decision_notes, so that \
+the analyst checks the whole data."""
 
 
 def extract_analysis_spec(
@@ -254,6 +320,7 @@ def extract_analysis_spec(
     data_profile: str = "",
     plan_id: str = "",
     spec_id: str = "",
+    data_description: str = "",
 ) -> tuple[AnalysisSpec, dict[str, Any]]:
     """Ask the LLM to compile plan + data schema into a canonical AnalysisSpec.
 
@@ -267,6 +334,10 @@ def extract_analysis_spec(
     - A full DataInventory dict from :func:`data_inventory.inspect_data`
       (**legacy** — supported for backward compatibility, but may exceed context
       limits on large datasets).
+
+    ``data_description`` is the text of the files that describe the data, from
+    :func:`metadata_text.describe_data_files`, or "" if the researcher gave none.
+    It goes last in the request, after the columns that it describes.
 
     Returns (spec, usage_info).
     """
@@ -292,6 +363,8 @@ def extract_analysis_spec(
 """
     if data_profile:
         user_content += f"\n## Data Profile (markdown)\n{data_profile}\n"
+    if data_description:
+        user_content += f"\n{data_description}"
 
     max_retries = 3
     for attempt in range(max_retries):

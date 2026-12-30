@@ -16,6 +16,7 @@ from typing import Any
 
 from reanalysis_tool.config import Config
 from reanalysis_tool.data_inventory import compact_schema_summary
+from reanalysis_tool.metadata_text import describe_data_files
 from reanalysis_tool.plan_parser import _extract_text
 from reanalysis_tool.spec_generator import AnalysisSpec, extract_analysis_spec, save_spec
 
@@ -226,6 +227,7 @@ def run_with_agents(
         spec, _ = extract_analysis_spec(
             config, plan_extraction_text, schema_summary,
             data_profile="", plan_id=plan_id, spec_id="shared",
+            data_description=describe_data_files(Path(config.input.metadata_dir)),
         )
     except Exception:  # noqa: BLE001 - spec extraction is best-effort
         spec = None
