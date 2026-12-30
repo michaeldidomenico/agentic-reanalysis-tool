@@ -179,9 +179,10 @@ def test_model_is_told_how_to_match_columns_to_the_plan(project, sent_requests):
     ) in told
     assert "If the plan describes a binary variable and the column is not binary" in told
     assert "Record each such choice and its reason in decision_notes" in told
-    # 3. The model may decide that no column fits, and must say so.
+    # 3. The model may decide that no column fits, and must say so.  The tests in
+    # test_analyses_left_out.py cover how it says so.
     assert "If no column fits, leave that analysis out" in told
-    assert "Say in decision_notes which variable of the plan has no column" in told
+    assert "analyses_left_out" in told
 
 
 def test_the_folder_named_in_config_yaml_is_the_one_read(project, sent_requests):

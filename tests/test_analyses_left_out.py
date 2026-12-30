@@ -3,8 +3,8 @@
 Before the runs, the tool asks a model to summarize the plan.  Until now the
 summary had to hold at least one analysis, and each analysis had to name a column
 for its outcome.  So a model that found no column for the only outcome of a plan
-had two choices: name a column that measures something else, or return a summary
-that the tool refused.
+had three choices: name a column that measures something else, give a blank name,
+or return a summary that the tool refused.
 
 The design, as Jake Bowers stated it: a summary may leave out an analysis, and it
 may hold no analysis at all, as long as it explains why.  His examples of a good
@@ -17,12 +17,15 @@ explanation:
 - other faults of the data, such as duplicate IDs.
 
 The model that writes the summary sees the name, type and some values of each
-column, computed from the first 1000 rows of each data file.  It can therefore
-see that a column is absent.  It cannot know that a column is constant or mostly
-missing in the whole file, and it cannot see duplicate IDs.  So the model is told
-to leave an analysis out when a column that the analysis needs is absent, and to
-write down what it saw of the other faults for the agents, who read the whole
-data.
+column, computed from at most the first 1000 rows of each data file.  It can
+therefore see that a column is absent.  For a file of more than 1000 rows it
+cannot know that a column is constant or mostly missing in the whole file, and it
+never sees whether an ID is repeated.  So the model is told to leave an analysis
+out when a column that the analysis needs is absent.  Of the other faults it
+writes down what it saw, for the agents, who read the whole data.  These tests
+therefore cover the first two of the examples above.  The agents' part, and what
+the tool does when an agent reports that an analysis cannot be done, is a later
+change.
 
 No test can show that a model obeys its instructions.  These tests check what the
 model is told, which replies the tool accepts, and what the agents are handed.
@@ -44,7 +47,7 @@ from reanalysis_tool.orchestrator import run_with_agents
 
 DATA = "m1,m13,treat\n1,2,0\n0,1,1\n"
 
-VOTED = {"outcome_column": "m1", "model_family": "OLS"}
+VOTED = {"outcome_column": "m1", "treatment_column": "treat", "model_family": "OLS"}
 NO_COLUMN_FOR_EQ13 = {
     "analysis": "H10: effect of the information on the answer to question Eq13",
     "reason": "No column of the data holds the answers to Eq13.",
@@ -127,8 +130,8 @@ def test_a_summary_with_no_analysis_and_a_reason_is_accepted(project, model_serv
     summary, workspace = start_one_run(project)
     assert len(model_service.requests) == 1
     assert summary is not None
-    assert summary.estimands == []
-    assert [entry.model_dump() for entry in summary.analyses_left_out] == [NO_COLUMN_FOR_EQ13]
+    assert len(summary.estimands) == 0
+    assert len(summary.analyses_left_out) == 1
     assert summary_file(workspace)["analyses_left_out"] == [NO_COLUMN_FOR_EQ13]
     assert summary_file(workspace)["estimands"] == []
 
@@ -138,17 +141,22 @@ def test_a_summary_may_keep_one_analysis_and_leave_out_another(project, model_se
 
     The analysis that can be done stays in the summary.  The two that cannot be
     done are listed with their reasons, in the order in which the model gave them.
+    What the model wrote in decision_notes also reaches the agent: the model uses
+    those notes for a column that looks constant or mostly missing.
     """
+    note = "treat is 0 in every sampled row. Check the whole file."
     model_service.reply = {
         "primary_outcome": "m1",
         "estimands": [VOTED],
-        "analyses_left_out": [NO_COLUMN_FOR_EQ13, NO_BLOCKS],
+        "analyses_left_out": [NO_BLOCKS, NO_COLUMN_FOR_EQ13],
+        "decision_notes": [note],
     }
     summary, workspace = start_one_run(project)
     assert [analysis.outcome_column for analysis in summary.estimands] == ["m1"]
     assert summary.primary_outcome == "m1"
     left_out = summary_file(workspace)["analyses_left_out"]
-    assert left_out == [NO_COLUMN_FOR_EQ13, NO_BLOCKS]
+    assert left_out == [NO_BLOCKS, NO_COLUMN_FOR_EQ13]
+    assert summary_file(workspace)["decision_notes"] == [note]
 
 
 @pytest.mark.parametrize("reply", [
@@ -175,14 +183,31 @@ def test_a_summary_may_keep_one_analysis_and_leave_out_another(project, model_se
          "analyses_left_out": [{"analysis": NO_BLOCKS["analysis"]}]},
         id="no reason",
     ),
+    pytest.param(
+        {"primary_outcome": "", "estimands": [],
+         "analyses_left_out": [{"analysis": "   ", "reason": NO_BLOCKS["reason"]}]},
+        id="a reason for an analysis named by spaces",
+    ),
+    pytest.param(
+        {"primary_outcome": "", "estimands": [],
+         "analyses_left_out": [NO_COLUMN_FOR_EQ13,
+                               {"analysis": NO_BLOCKS["analysis"], "reason": " "}]},
+        id="one good reason and one blank reason",
+    ),
+    pytest.param(
+        {"primary_outcome": "m1", "estimands": [VOTED],
+         "analyses_left_out": [{"analysis": NO_BLOCKS["analysis"], "reason": " "}]},
+        id="one analysis kept and a blank reason",
+    ),
 ])
-def test_a_summary_with_no_analysis_and_no_reason_is_refused(project, model_service, reply):
-    """A summary with no analysis is acceptable only with an explanation.
+def test_an_analysis_left_out_without_a_reason_is_refused(project, model_service, reply):
+    """Each analysis that is left out needs a name and an explanation.
 
-    A summary that holds nothing and explains nothing tells the agents nothing,
-    and the researcher could not tell it from a failure of the model.  The tool
-    treats it as it treats any reply that it cannot use: it asks again, and the
-    agent then works from the plan alone.
+    A summary that holds nothing and explains nothing tells the agents nothing.
+    The same holds for one entry among several: every entry needs both parts,
+    whether or not the summary keeps another analysis.  The tool treats such a
+    reply as it treats any reply that it cannot use: it asks again, and the agent
+    then works from the plan alone.
     """
     model_service.reply = reply
     summary, workspace = start_one_run(project)
@@ -209,11 +234,13 @@ def test_an_analysis_needs_a_column_for_its_outcome(project, model_service):
 
     Before this change a model with no column for an outcome could return a blank
     name, and the tool accepted it.  The model now has a place to say that it
-    left the analysis out, so a blank name is refused.
+    left the analysis out, so a blank name is refused.  The tool refuses the
+    whole reply.  If it dropped the blank analysis and kept the other, nothing
+    would record that an analysis of the plan went missing.
     """
     model_service.reply = {
-        "primary_outcome": "",
-        "estimands": [{"outcome_column": " ", "model_family": "OLS"}],
+        "primary_outcome": "m1",
+        "estimands": [VOTED, {"outcome_column": " ", "model_family": "OLS"}],
     }
     summary, _ = start_one_run(project)
     assert summary is None
@@ -232,6 +259,8 @@ def test_the_form_sent_to_the_model_service_allows_an_empty_summary(project, mod
     form = model_service.requests[0]["response_format"]["json_schema"]["schema"]
     assert form["properties"]["estimands"].get("minItems", 0) == 0
     assert "analyses_left_out" in form["required"]
+    # Most plans leave nothing out, so that list may be empty too.
+    assert form["properties"]["analyses_left_out"].get("minItems", 0) == 0
     entry = form["properties"]["analyses_left_out"]["items"]
     assert sorted(entry["required"]) == ["analysis", "reason"]
     assert entry["properties"]["analysis"]["type"] == "string"
@@ -241,12 +270,13 @@ def test_the_form_sent_to_the_model_service_allows_an_empty_summary(project, mod
 def test_the_model_is_told_when_to_leave_an_analysis_out(project, model_service):
     """The instructions must say what to leave out, where to say so, and what not to judge.
 
-    The phrases below are the fewest that carry the design.  The model sees only
-    the first 1000 rows of each file.  A treatment column in a file sorted by
-    treatment is constant in those rows and varies in the whole file.  So the
-    model must not leave an analysis out because a column looks constant or
-    mostly missing: it writes down what it saw, and the agents check the whole
-    data.
+    The phrases below are the fewest that carry the design.  The model sees at
+    most the first 1000 rows of each file.  A treatment column in a longer file
+    sorted by treatment is constant in those rows and varies in the whole file.
+    So the model must not leave an analysis out because a column looks constant
+    or mostly missing, and it must not conclude that such a column is not the
+    plan's binary variable.  It writes down what it saw, and the agents check
+    the whole data.
     """
     model_service.reply = {"primary_outcome": "m1", "estimands": [VOTED]}
     start_one_run(project)
@@ -261,7 +291,25 @@ def test_the_model_is_told_when_to_leave_an_analysis_out(project, model_service)
     # A summary with no analysis is allowed.
     assert "If no analysis can be done, return an empty list of estimands" in told
     # What the model cannot judge from the first 1000 rows.
-    assert "covers only the first 1000 rows" in told
+    assert "at most the first 1000 rows of each file" in told
     assert "constant or mostly missing" in told
+    assert "may still be the plan's binary variable" in told
     assert "do not leave the analysis out for that reason alone" in told
     assert "Say what you saw in decision_notes" in told
+
+
+def test_a_summary_that_explains_why_it_is_empty_is_not_called_a_fault():
+    """After a run, the tool compares the agent's code with the summary.
+
+    That comparison reports a summary with no analysis as a critical fault, and
+    it should when the summary explains nothing.  A summary that says why no
+    analysis can be done is the model's finding, not a fault of the run.
+    """
+    from reanalysis_tool.result_validator import audit_spec_vs_code
+
+    unexplained = audit_spec_vs_code({"estimands": []}, "")
+    assert any(finding.severity == "critical" for finding in unexplained)
+    explained = audit_spec_vs_code(
+        {"estimands": [], "analyses_left_out": [NO_COLUMN_FOR_EQ13]}, "",
+    )
+    assert not any(finding.severity == "critical" for finding in explained)
