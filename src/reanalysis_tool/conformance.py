@@ -21,7 +21,37 @@ CONFORMANCE_SYSTEM = (
 )
 
 
-def conformance_prompt(plan_text: str, code_str: str) -> str:
+def _left_out_section(analyses_left_out: list[dict[str, str]] | None) -> tuple[str, str]:
+    """Return the section and the rule that tell the auditor what the analyst left out.
+
+    Both are empty when nothing was left out, so that the prompt of an ordinary
+    run reads as it always did.
+    """
+    if not analyses_left_out:
+        return "", ""
+    lines = "\n".join(
+        f"- {entry['analysis']} Reason given: {entry['reason']}"
+        for entry in analyses_left_out
+    )
+    section = (
+        "## Analyses that the analyst left out\n"
+        "The analyst did not run these analyses of the plan, and said that the data "
+        "do not allow them:\n"
+        f"{lines}\n\n"
+    )
+    rule = (
+        "- An analysis listed above as left out is not a contradiction of the plan, "
+        "unless the reason given is not a fault of the data.\n"
+    )
+    return section, rule
+
+
+def conformance_prompt(
+    plan_text: str,
+    code_str: str,
+    analyses_left_out: list[dict[str, str]] | None = None,
+) -> str:
+    left_out_section, left_out_rule = _left_out_section(analyses_left_out)
     return f"""Compare the analysis plan against the generated analysis code.
 
 ## Analysis plan
@@ -32,7 +62,7 @@ def conformance_prompt(plan_text: str, code_str: str) -> str:
 {code_str}
 ```
 
-## Task
+{left_out_section}## Task
 Decide whether the code contradicts anything the plan states EXPLICITLY.
 
 Rules:
@@ -43,7 +73,7 @@ Rules:
   or vague. Do NOT report those as violations.
 - The code MAY use different but defensible operationalizations of vague plan language.
 - The code MAY omit analyses the plan does not clearly require.
-- Report a violation ONLY when the plan is explicit and the code contradicts it.
+{left_out_rule}- Report a violation ONLY when the plan is explicit and the code contradicts it.
 
 Return ONLY a JSON object with this exact schema:
 {{
@@ -75,6 +105,7 @@ def check_conformance(
     base_url: str = OPENROUTER_BASE_URL,
     api_key_env: str = "OPENROUTER_API_KEY",
     timeout: float = 120.0,
+    analyses_left_out: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
     """Audit *code_str* against *plan_text* for explicit-plan contradictions.
 
@@ -98,7 +129,9 @@ def check_conformance(
             max_tokens=1024,
             messages=[
                 {"role": "system", "content": CONFORMANCE_SYSTEM},
-                {"role": "user", "content": conformance_prompt(plan_text, code_str)},
+                {"role": "user", "content": conformance_prompt(
+                    plan_text, code_str, analyses_left_out,
+                )},
             ],
         )
     except Exception as exc:  # noqa: BLE001 - never let the audit crash a run
