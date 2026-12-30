@@ -353,7 +353,7 @@ my_project/
 └── input/
     ├── analysis_plan/     # put your plan PDF or DOCX here
     ├── raw_data/          # put your data (CSV/XLSX/Parquet) here
-    └── metadata/          # optional
+    └── metadata/          # optional: files that describe the data
 ```
 
 **Inputs**
@@ -361,6 +361,13 @@ my_project/
 - **Analysis plan:** one `.pdf` or `.docx` file in `input/analysis_plan/`.
 - **Raw data:** one or more `.csv`, `.xlsx`/`.xls`, or `.parquet` files in
   `input/raw_data/`.
+- **Files that describe the data (optional):** put a data dictionary, or any other
+  file that says what the columns measure, in `input/metadata/`. Each agent gets its
+  own copy of every file there and is told to read them before it chooses columns.
+  Do this whenever the names of the columns do not say what the columns measure.
+  Plain text files, such as `.csv`, `.md` and `.txt`, are the safest choice, because
+  nobody has checked whether an agent can read a PDF or a Word file. The tool does
+  not treat these files as data.
 
 Then edit `config.yaml` for your run (number of runs, model, temperature).
 
@@ -475,6 +482,7 @@ ai_work/runs/run_0001/
 ├── TASK.md                 # the per-run instructions
 ├── plan_text.md            # the analysis plan, verbatim (shared)
 ├── input/raw_data/         # symlinks to the shared raw data
+├── input/metadata/         # this run's copy of the files that describe the data
 ├── work/
 │   ├── compact_schema.json # deterministic column metadata (shared)
 │   ├── analysis_spec.json  # optional canonical spec (advisory, best-effort)
