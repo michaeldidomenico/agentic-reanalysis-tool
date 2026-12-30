@@ -1,18 +1,27 @@
-"""Tests that the model that summarizes the plan can look up what each column means.
+"""Tests of how the model that summarizes the plan matches columns to the plan.
 
 Before the runs, the tool asks a model to summarize the plan, and the summary names
-a column of the data for each outcome.  Until now the model was sent the plan and
-the names of the columns, and nothing that says what a column measures.  In a trial
-with the Benin study of Metaketa I, hypothesis H10 of the plan used survey question
-Eq13, and the model named the column m13 as its outcome.  The data dictionary says
-that m13 is the sex of the respondent.  Agents are told to use the summary's column
-names, so one wrong name in the summary can mislead every run.
+a column of the data for each outcome.  Until now the model was sent the plan and,
+for each column, its name, type, share missing and some values.  Nothing said what
+a column measures, and the instructions said to "pick the closest match" for a
+variable with no column.  In a trial with the Benin study of Metaketa I, hypothesis
+H10 of the plan used survey question Eq13, and the model named the column m13 as
+its outcome.  The data dictionary says that m13 is the sex of the respondent.
 
-A researcher puts a data dictionary in the folder that `metadata_dir` names in
-config.yaml.  The tool must send the text of the files there to the model.
+The design, as Jake Bowers stated it:
 
-The Benin facts come from that study and are not in this repository.  The
-dictionary below is made up.  No test uses the network.
+1. A researcher may supply files that say which column is which variable of the
+   plan, in the folder that `metadata_dir` names in config.yaml.  The model uses
+   them first.
+2. Without such files, the model looks for the best column.  A similar name is not
+   enough: the model compares the column's type and values with what the plan says
+   about the variable, and it records its choice and its reason.
+3. The model may decide that no column fits.  It then leaves that analysis out and
+   says so.
+
+No test can show that a model obeys its instructions.  These tests check what the
+model is sent and what it is told.  The Benin facts come from that study and are
+not in this repository.  The dictionary below is made up.  No test uses the network.
 """
 from __future__ import annotations
 
@@ -38,6 +47,8 @@ SUMMARY = (
     '{"primary_outcome": "m1",'
     ' "estimands": [{"outcome_column": "m1", "model_family": "OLS"}]}'
 )
+# The tool puts the files that describe the data under this heading.
+HEADING = "## Files that describe the data"
 
 
 @pytest.fixture
@@ -52,7 +63,7 @@ def project(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def requests(monkeypatch):
+def sent_requests(monkeypatch):
     """Stand in for the model service, and keep each request that the tool sends.
 
     Each item is the list of messages of one request: the instructions to the
@@ -74,9 +85,9 @@ def requests(monkeypatch):
 
 
 def start_one_run(project: Path) -> list:
-    """Do what `reanalysis run` does before and around one agent.
+    """Call `run_with_agents`, as `reanalysis run` does, with one made-up agent.
 
-    Returns the plan summary that the agent was handed.
+    Returns a list with the plan summary that the agent was handed.
     """
     summaries = []
 
@@ -90,41 +101,84 @@ def start_one_run(project: Path) -> list:
     return summaries
 
 
-def material(requests) -> str:
+def material(sent_requests) -> str:
     """The material that the model was sent to read, in the one request made."""
-    assert len(requests) == 1
-    return requests[0][-1]["content"]
+    assert len(sent_requests) == 1
+    assert sent_requests[0][-1]["role"] == "user"
+    return sent_requests[0][-1]["content"]
 
 
-def test_model_is_sent_the_data_dictionary(project, requests):
-    """The model can only use a description of the columns that it is sent."""
-    (project / "input" / "metadata" / "data_dictionary.csv").write_text(DICTIONARY)
-    start_one_run(project)
-    sent = material(requests)
-    assert DICTIONARY in sent
-    assert "data_dictionary.csv" in sent
+def instructions(sent_requests) -> str:
+    """The instructions that the model was sent, with line breaks removed."""
+    assert sent_requests[0][0]["role"] == "system"
+    return " ".join(sent_requests[0][0]["content"].split())
 
 
-def test_model_is_told_what_the_dictionary_is_for(project, requests):
-    """A dictionary that arrives unexplained is one more block of text.
+def metadata_of(project: Path) -> Path:
+    return project / "input" / "metadata"
 
-    The dictionary must come under its own heading, after the list of columns, so
-    that the model does not take it for part of the plan or of the data.  The
-    instructions must tell the model to use it when it matches columns to the plan.
+
+def test_model_is_sent_the_data_dictionary(project, sent_requests):
+    """The model can only use a description of the columns that it is sent.
+
+    The file is named by its path inside the metadata folder.  The full path would
+    send the name of the researcher's home folder to the model service.
     """
-    (project / "input" / "metadata" / "data_dictionary.csv").write_text(DICTIONARY)
+    (metadata_of(project) / "data_dictionary.csv").write_text(DICTIONARY)
     start_one_run(project)
-    sent = material(requests)
-    headings = [line for line in sent.splitlines() if line.startswith("## ")]
-    assert len(headings) == 3
-    assert "describe the data" in headings[2]
-    assert sent.index(headings[2]) < sent.index(DICTIONARY)
-    instructions = " ".join(requests[0][0]["content"].split())
-    assert requests[0][0]["role"] == "system"
-    assert "describe the data" in instructions
+    sent = material(sent_requests)
+    assert DICTIONARY in sent
+    assert '<file path="data_dictionary.csv">' in sent
+    assert str(project) not in sent
 
 
-def test_the_folder_named_in_config_yaml_is_the_one_read(project, requests):
+def test_model_can_tell_each_file_from_the_plan_and_the_columns(project, sent_requests):
+    """A dictionary that arrives unmarked is one more block of text.
+
+    The files come last, under their own heading, after the list of columns.  Each
+    file's text sits between a line that opens it and a line that closes it, so
+    that a codebook with headings of its own does not read as part of the request.
+    """
+    codebook = "## Section B\nB4. Quel est votre sexe?\n"
+    (metadata_of(project) / "codebook.md").write_text(codebook)
+    start_one_run(project)
+    sent = material(sent_requests)
+    places = [
+        sent.index("## Plan Extraction"),
+        sent.index("## Data Schema Summary"),
+        sent.index(HEADING),
+        sent.index('<file path="codebook.md">'),
+        sent.index(codebook),
+        sent.index("</file>"),
+    ]
+    assert places == sorted(places)
+    assert sent.count(HEADING) == 1
+
+
+def test_model_is_told_how_to_match_columns_to_the_plan(project, sent_requests):
+    """The three parts of the design must each be in the instructions.
+
+    The old instruction, "pick the closest match", must be gone: it told the model
+    to choose m13 for Eq13.  The phrases below are the fewest that carry the
+    design.  A rewording that drops one of them drops a part of the design.
+    """
+    (metadata_of(project) / "data_dictionary.csv").write_text(DICTIONARY)
+    start_one_run(project)
+    told = instructions(sent_requests)
+    assert "pick the closest match" not in told
+    # 1. The researcher's files come first.
+    assert "first use the files that describe the data" in told
+    # 2. A similar name is not enough.  The model compares values and records.
+    assert "A similar name is a reason to consider a column, not a reason to choose it" in told
+    assert "sample values" in told
+    assert "binary" in told
+    assert "Record each such choice and its reason in decision_notes" in told
+    # 3. The model may decide that no column fits, and must say so.
+    assert "If no column fits, leave that analysis out" in told
+    assert "say in decision_notes which variable of the plan has no column" in told
+
+
+def test_the_folder_named_in_config_yaml_is_the_one_read(project, sent_requests):
     """A researcher may keep the files elsewhere and say where in config.yaml."""
     settings = project / "config.yaml"
     assert "./input/metadata" in settings.read_text()
@@ -132,75 +186,126 @@ def test_the_folder_named_in_config_yaml_is_the_one_read(project, requests):
     (project / "codebooks").mkdir()
     (project / "codebooks" / "data_dictionary.csv").write_text(DICTIONARY)
     start_one_run(project)
-    assert DICTIONARY in material(requests)
+    assert DICTIONARY in material(sent_requests)
 
 
-@pytest.mark.parametrize("metadata_folder", ["empty", "missing"])
-def test_request_is_unchanged_without_files_that_describe_the_data(
-    project, requests, metadata_folder,
+@pytest.mark.parametrize("metadata_folder", ["empty", "missing", "only a hidden file"])
+def test_nothing_is_added_without_files_that_describe_the_data(
+    project, sent_requests, metadata_folder,
 ):
-    """Mike's NYCHA example has no data dictionary, and its summary must not change.
+    """Mike's NYCHA example has no data dictionary.
 
-    With nothing to send, the request has the two headings that it had before, for
-    the plan and for the list of columns, and the agent still gets a summary.
+    With nothing to send, the material has no heading for such files, and the
+    agent still gets a summary.  The Finder writes .DS_Store into a folder that
+    someone has opened, and that file describes no data.  The instructions are the
+    same with and without files, because the second and third parts of the design
+    are about a project with no dictionary.
     """
     if metadata_folder == "missing":
-        (project / "input" / "metadata").rmdir()
+        metadata_of(project).rmdir()
+    if metadata_folder == "only a hidden file":
+        (metadata_of(project) / ".DS_Store").write_text("written by the Finder")
     summaries = start_one_run(project)
-    sent = material(requests)
-    headings = [line for line in sent.splitlines() if line.startswith("## ")]
-    assert len(headings) == 2
-    assert "describe the data" not in sent
+    assert HEADING not in material(sent_requests)
+    assert "<file" not in material(sent_requests)
     assert summaries[0] is not None
     assert summaries[0].primary_outcome == "m1"
+    told_without_files = instructions(sent_requests)
+
+    sent_requests.clear()
+    metadata_of(project).mkdir(exist_ok=True)
+    (metadata_of(project) / "data_dictionary.csv").write_text(DICTIONARY)
+    workspace = project / "ai_work" / "runs" / "run_0002"
+    run_with_agents(
+        load_config(project / "config.yaml"), [workspace], ["any"],
+        lambda run_dir, summary: {"validation_status": "accepted"},
+    )
+    assert instructions(sent_requests) == told_without_files
 
 
-def test_every_text_file_is_sent_in_a_fixed_order(project, requests):
+def test_every_text_file_is_sent_in_a_fixed_order(project, sent_requests):
     """A codebook may be a folder of files, and the same folder must give the same request.
 
-    The summary is asked for at temperature 0, so that it is the same each time.
-    That only holds if the request is the same each time.  So the files go in the
-    order of their paths, each under its own path.
+    The summary is asked for at temperature 0, to make it as repeatable as the
+    model service allows.  That needs the same request each time.  So the files go
+    in the order in which Python sorts their paths, which puts capital letters
+    first, and each file's text follows the line that names it.
     """
-    metadata = project / "input" / "metadata"
+    metadata = metadata_of(project)
     (metadata / "codebook").mkdir()
     (metadata / "codebook" / "survey_questions.md").write_text("B4. Quel est votre sexe?\n")
     (metadata / "README").write_text("The codebook folder has the survey questions.\n")
     (metadata / "data_dictionary.csv").write_text(DICTIONARY)
     start_one_run(project)
-    sent = material(requests)
+    sent = material(sent_requests)
     places = [
-        sent.index("README"),
+        sent.index('<file path="README">'),
         sent.index("The codebook folder has the survey questions."),
-        sent.index("codebook/survey_questions.md"),
+        sent.index('<file path="codebook/survey_questions.md">'),
         sent.index("B4. Quel est votre sexe?"),
-        sent.index("data_dictionary.csv"),
+        sent.index('<file path="data_dictionary.csv">'),
         sent.index(DICTIONARY),
     ]
     assert places == sorted(places)
 
 
-def test_hidden_files_and_files_that_are_not_text_are_left_out(project, requests):
-    """The model reads text.  A PDF sent as raw bytes would only fill the request.
+def test_a_long_dictionary_is_sent_whole(project, sent_requests):
+    """The row that the model needs may be the last one.
 
-    A file that is not text must not stop the summary either.  The request names
-    each file that was left out, so that the model does not assume it saw every
-    file and a person who reads the request can see what was missing.
+    If the model service refuses a request this long, the tool goes on without a
+    summary, as it does for a plan that is too long.  It must not shorten the
+    dictionary to get a summary.
     """
-    metadata = project / "input" / "metadata"
-    (metadata / "data_dictionary.csv").write_text(DICTIONARY)
-    (metadata / ".DS_Store").write_text("written by the Finder")
+    rows = [f"q{number},Survey question number {number},free text\n" for number in range(2000)]
+    long_dictionary = "column,description,codes\n" + "".join(rows) + (
+        "m13,Sex of the respondent,1=man; 2=woman\n"
+    )
+    (metadata_of(project) / "data_dictionary.csv").write_text(long_dictionary)
+    start_one_run(project)
+    # Compare True or False, so that a failure does not print the whole dictionary.
+    whole_dictionary_was_sent = long_dictionary in material(sent_requests)
+    assert whole_dictionary_was_sent
+
+
+def test_a_dictionary_saved_by_excel_on_windows_is_read(project, sent_requests):
+    """Accented letters must arrive as letters, whichever way the file stores them.
+
+    Excel on Windows saves a csv file in the encoding Windows-1252, or in UTF-8
+    with a mark of three bytes at the start of the file.  The Benin survey is in
+    French.  A tool that read only plain UTF-8 would leave such a dictionary out,
+    and the mark would otherwise arrive glued to the name of the first column.
+    """
+    # The escapes are e with a circumflex and e with an acute accent.
+    row = "m13,Sexe de l'enqu\u00eat\u00e9,1=homme; 2=femme\n"
+    (metadata_of(project) / "windows.csv").write_bytes(row.encode("cp1252"))
+    (metadata_of(project) / "with_mark.csv").write_bytes(row.encode("utf-8-sig"))
+    start_one_run(project)
+    sent = material(sent_requests)
+    assert sent.count(row) == 2
+    assert "\ufeff" not in sent
+
+
+def test_files_that_are_not_text_are_named_and_left_out(project, sent_requests):
+    """The model reads text.  A workbook sent as raw bytes would only fill the request.
+
+    Such a file must not cost the researcher the summary.  The material names each
+    file that was left out, so that the model does not take the files it was sent
+    for all of them.  This holds when the only file is one that was left out.  The
+    two files here are not real documents: only their first bytes are.
+    """
+    metadata = metadata_of(project)
+    (metadata / "codebook.pdf").write_bytes(b"%PDF-1.7\n\xff\xfe\x00\x9c binary")
+    (metadata / "codebook.xlsx").write_bytes(b"PK\x03\x04\x14\x00\xff\xfe\x00\x9c")
     (metadata / ".git").mkdir()
     (metadata / ".git" / "notes.md").write_text("not for the model")
-    (metadata / "codebook.pdf").write_bytes(b"%PDF-1.7\n\xff\xfe\x00\x9c binary")
     summaries = start_one_run(project)
-    sent = material(requests)
-    assert DICTIONARY in sent
-    assert "written by the Finder" not in sent
-    assert "not for the model" not in sent
+    sent = material(sent_requests)
+    assert HEADING in sent
+    for name in ("codebook.pdf", "codebook.xlsx"):
+        naming = [line for line in sent.splitlines() if name in line]
+        assert len(naming) == 1
+        assert "left out" in naming[0]
     assert "%PDF" not in sent
-    left_out = [line for line in sent.splitlines() if "codebook.pdf" in line]
-    assert len(left_out) == 1
-    assert "not text" in left_out[0]
-    assert ".DS_Store" not in sent
+    assert "PK\x03" not in sent
+    assert "not for the model" not in sent
     assert summaries[0] is not None
