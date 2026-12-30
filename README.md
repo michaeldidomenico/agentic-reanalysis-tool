@@ -22,25 +22,81 @@ other runs.
 
 ## Install
 
-These commands work on macOS and Linux. They put everything in your home
-directory, so you do not need administrator rights.
+You type the commands below in a Unix command line. On a Mac, the Terminal app gives
+you one. On Linux, any terminal does. Windows has no Unix command line of its own, so
+on Windows you first install Ubuntu Linux inside Windows. The Windows part below says
+how.
 
-1. Install [uv](https://docs.astral.sh/uv/). It installs the Python packages, and it
-   downloads Python 3.14 if you do not have it.
+Before you install the tool you need three programs: [uv](https://docs.astral.sh/uv/),
+OpenCode, and git. uv installs the Python packages, and it downloads Python 3.14 if
+you do not have it. Do the part below for your computer. Then do
+[Install the tool](#install-the-tool).
 
-   ```bash
-   curl -LsSf https://astral.sh/uv/install.sh | sh
+### macOS
+
+If you use [Homebrew](https://brew.sh), this command installs all three programs:
+
+```bash
+brew install uv opencode git
+```
+
+If you do not use Homebrew, type the two `curl` commands in the Linux part below.
+They work on a Mac too. Then type `git --version`. If your Mac has no git, a window
+offers to install Apple's command line developer tools, which include git.
+
+### Linux
+
+These two commands install uv and OpenCode. They put both in your home directory, so
+you do not need administrator rights. The second command puts OpenCode in
+`~/.opencode/bin`.
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+curl -fsSL https://opencode.ai/install | bash
+```
+
+Most Linux computers already have git and `curl`. Afterwards, open a new terminal, so
+that your shell finds both programs.
+
+### Windows
+
+Nobody has tested the tool in PowerShell or in the Windows Command Prompt. The
+commands in this file do not work there. Use the Windows Subsystem for Linux (WSL),
+which runs Ubuntu Linux inside Windows. It needs Windows 11, or Windows 10 version
+2004 or later.
+
+1. Open PowerShell as administrator and type the command below. Then restart the
+   computer.
+
+   ```powershell
+   wsl --install
    ```
 
-2. Install OpenCode. This command puts it in `~/.opencode/bin`.
+2. Open Ubuntu from the Start menu. The first time, it asks you to choose a username
+   and a password. The window that opens is a Linux terminal. Type every other
+   command in this file there, not in PowerShell.
+
+3. In the Ubuntu terminal, make sure that git and `curl` are installed. Then do the
+   Linux part above.
 
    ```bash
-   curl -fsSL https://opencode.ai/install | bash
+   sudo apt update && sudo apt install -y git curl
    ```
 
-3. Open a new terminal, so that your shell finds both programs. Then install the
-   tool into a virtual environment. This is a folder, `.venv`, that keeps the tool's
-   Python packages apart from any others you have.
+Keep the tool and your projects in your Ubuntu home directory, which is where the
+Ubuntu terminal starts. Microsoft's documentation says that Linux programs read and
+write files there faster than files on the Windows drive, which Ubuntu shows as
+`/mnt/c`. To copy a plan or a data file from Windows, type `explorer.exe .` in the
+Ubuntu terminal. The Windows File Explorer then opens the directory that you are in.
+
+If you use VS Code, install its WSL extension in Windows. Then type `code .` in the
+Ubuntu terminal. VS Code opens that directory, and its terminal is an Ubuntu
+terminal.
+
+### Install the tool
+
+1. Download the tool and install it into a virtual environment. This is a folder,
+   `.venv`, that keeps the tool's Python packages apart from any others you have.
 
    ```bash
    git clone https://github.com/michaeldidomenico/agentic-reanalysis-tool.git
@@ -51,8 +107,9 @@ directory, so you do not need administrator rights.
    uv pip install -e .
    ```
 
-4. Check the installation. The first command prints a version number, and the second
-   prints a list of commands.
+2. Check the installation. The first command prints the version of OpenCode, such as
+   `2.7.0`. The tool was written for version 2, which is the version that the commands
+   above install. The second command prints a list of commands.
 
    ```bash
    opencode --version
