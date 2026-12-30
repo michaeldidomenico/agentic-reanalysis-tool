@@ -181,7 +181,7 @@ def test_model_is_told_how_to_match_columns_to_the_plan(project, sent_requests):
     assert "Record each such choice and its reason in decision_notes" in told
     # 3. The model may decide that no column fits, and must say so.
     assert "If no column fits, leave that analysis out" in told
-    assert "say in decision_notes which variable of the plan has no column" in told
+    assert "Say in decision_notes which variable of the plan has no column" in told
 
 
 def test_the_folder_named_in_config_yaml_is_the_one_read(project, sent_requests):

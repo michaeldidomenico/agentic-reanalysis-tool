@@ -239,11 +239,10 @@ the column for a variable of the plan, first use the files that describe the dat
 given: they say what each column measures. If they do not settle it, and the plan does not name \
 the column, look for the best column yourself. A similar name is a reason to consider a column, \
 not a reason to choose it. Compare the column's type and sample values in the schema summary \
-with what the plan says about the variable. If the plan describes a binary variable and the \
-column is not binary, or the files say that the column measures something else, do not choose \
-the column for its name. Record each such choice and its reason in decision_notes. If no column \
-fits, leave that analysis out of the estimands, and say in decision_notes which variable of the \
-plan has no column in the data.
+with what the plan says about the variable. If the plan describes a binary variable and the column is not binary, do not choose the \
+column for its name. Do the same if the files say that the column measures something else. \
+Record each such choice and its reason in decision_notes. If no column fits, leave that \
+analysis out. Say in decision_notes which variable of the plan has no column in the data.
 2. Be explicit about exclusion rules — map each to a real column and concrete operation.
 3. If the plan is ambiguous about model family, default to "OLS" for continuous outcomes \
 and "logistic" for binary outcomes. Note ambiguity in decision_notes.
