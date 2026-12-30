@@ -4,7 +4,7 @@ Estimate **researcher-decision uncertainty** in a pre-analysis plan.
 
 You give the tool one pre-analysis plan and one raw dataset. The tool executes the
 plan many times, independently, each time letting an AI analyst make its own
-defensible choices where the plan is silent (missing-data handling, covariate
+defensible choices wherever the plan is silent (missing-data handling, covariate
 adjustment, standard errors, derived outcomes, ...). It then reports how the
 estimated effect and the methodological choices vary across runs.
 
@@ -12,77 +12,380 @@ Runs are executed by [OpenCode](https://opencode.ai) agents, one isolated
 workspace per run, so every run sees only the shared plan and data — never the
 other runs.
 
----
+> **New here?** The [Quickstart](#quickstart) takes you from `git clone` to a
+> finished report. Everything is run from a terminal on macOS, Linux, or Windows.
+
+## Contents
+
+- [What it does](#what-it-does)
+- [How it works](#how-it-works)
+- [Requirements](#requirements)
+- [Quickstart](#quickstart)
+- [Install in detail](#install-in-detail)
+- [Configure your model provider](#configure-your-model-provider)
+- [Set up your analysis project](#set-up-your-analysis-project)
+- [Run the analysis](#run-the-analysis)
+- [How a run works](#how-a-run-works)
+- [Outputs](#outputs)
+- [Stochasticity and plan fidelity](#stochasticity-and-plan-fidelity)
+- [Cost, runtime, and scale](#cost-runtime-and-scale)
+- [Troubleshooting and FAQ](#troubleshooting-and-faq)
+- [Try the bundled example](#try-the-bundled-example)
+- [Development](#development)
+- [Security and scope](#security-and-scope)
+
+## What it does
+
+Given **one** pre-analysis plan and **one** raw dataset, the tool produces a
+distribution of results rather than a single number:
+
+- **N independent runs.** Each run is executed by a fresh OpenCode agent in its
+  own workspace. Runs are intentionally non-deterministic, so they make different
+  defensible choices.
+- **Plan fidelity enforced.** Anything the plan states *explicitly* must be
+  followed; an LLM auditor rejects runs whose code contradicts an explicit
+  requirement. Anything the plan leaves *ambiguous, silent, or vague* is analyst
+  discretion and is deliberately **not** validated.
+- **A synthesis report.** Estimates are grouped by outcome and summarized
+  (distributions, outliers, and the methodological choices behind them).
+
+## How it works
+
+```
+                 plan (PDF/DOCX)          raw data (CSV/XLSX/Parquet)
+                        │                          │
+                        └──────────────┬───────────┘
+                                       ▼
+        ┌──────────────────────────────────────────────────┐
+        │  reanalysis inventory   →  deterministic profile  │
+        │  reanalysis run         →  N isolated workspaces  │
+        │      each workspace: one OpenCode agent session   │
+        │      → output/results.json (+ code, decisions)    │
+        │  reanalysis synthesize  →  summary + report       │
+        └──────────────────────────────────────────────────┘
+```
+
+The Python package owns orchestration, validation, and synthesis. **OpenCode is
+the execution harness**: the Python tool simply launches `opencode run` once per
+run workspace. Any provider OpenCode can talk to can drive the analysts.
 
 ## Requirements
 
-- Python 3.14+
-- The [OpenCode CLI](https://opencode.ai) on your `PATH` (`opencode --version`)
-- An OpenRouter API key (or any OpenCode-configured provider)
+| Requirement | Notes |
+|---|---|
+| **Python 3.14+** | See [Getting Python 3.14](#getting-python-314). |
+| **[OpenCode CLI](https://opencode.ai/docs)** on your `PATH` | Verify with `opencode --version`. |
+| **A model provider + API key** | OpenRouter works out of the box; OpenAI, Groq, Azure, or a local server also work (see [Configure your model provider](#configure-your-model-provider)). |
+| **Git** | To clone the repo. |
 
-## Install
+### Getting Python 3.14
+
+3.14 is newer than the Python most systems ship with, so you may need to install
+it explicitly:
+
+- **`uv`** (any OS): `uv python install 3.14`
+- **`pyenv`** (macOS/Linux): `pyenv install 3.14.0 && pyenv local 3.14.0`
+- **conda** (any OS): `conda create -n reanalysis python=3.14 && conda activate reanalysis`
+- **python.org** (Windows): download the 3.14 installer and check "Add to PATH".
+
+> If your platform lacks prebuilt wheels for a dependency on 3.14, `pip` may try
+> to build it from source (which needs a C compiler). Using `uv` or conda usually
+> avoids this.
+
+## Quickstart
+
+A complete path from clone to report. The only commands that differ by OS are the
+environment activation and the environment variable export — both variants are shown.
 
 ```bash
+# 1. Clone
+git clone https://github.com/<owner>/agentic-reanalysis-tool.git
+cd agentic-reanalysis-tool
+
+# 2. Create and activate an isolated environment
+python3 -m venv .venv
+source .venv/bin/activate                 # macOS/Linux
+# .venv\Scripts\Activate.ps1              # Windows PowerShell
+# .venv\Scripts\activate.bat              # Windows cmd.exe
+
+# 3. Install the package (editable)
+pip install -e .
+
+# 4. Make your provider key available
+export OPENROUTER_API_KEY="sk-or-..."     # macOS/Linux
+# $env:OPENROUTER_API_KEY="sk-or-..."     # Windows PowerShell
+# set OPENROUTER_API_KEY=sk-or-...        # Windows cmd.exe
+
+# 5. Scaffold a new analysis project (creates config.yaml, opencode.json, folders)
+reanalysis init --path ~/my_project
+
+# 6. Add your inputs
+#    ~/my_project/input/analysis_plan/   <- put your plan PDF or DOCX here
+#    ~/my_project/input/raw_data/        <- put your data (CSV/XLSX/Parquet) here
+
+# 7. Run the whole pipeline
+cd ~/my_project
+reanalysis run-all --n-runs 6 --workers 4
+```
+
+When it finishes, read `ai_work/synthesis/final_report.md`.
+
+## Install in detail
+
+Clone the repository, then install it into an isolated environment. Any of these
+work; pick the one you already use.
+
+**venv (built in)**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate          # macOS/Linux
+# .venv\Scripts\Activate.ps1       # Windows PowerShell
 pip install -e .
 ```
 
-## Provide your keys
-
-The OpenCode agents need a model provider. Export your key before running:
+**uv**
 
 ```bash
-export OPENROUTER_API_KEY="sk-or-..."
+uv venv --python 3.14
+source .venv/bin/activate          # macOS/Linux
+uv pip install -e .
 ```
 
-OpenCode reads this key automatically. The same key is used by the optional
-canonical-spec extraction step; if it is absent, runs still execute from the raw
-plan text alone.
+**conda**
 
-OpenCode agent/model selection is inherited from the project `opencode.json`
-bridge (see `run-agent.sh` at the harness root). You can override the model per
-run with `--model`.
+```bash
+conda create -n reanalysis python=3.14 -y
+conda activate reanalysis
+pip install -e .
+```
 
-## Set up a project
+**Dev container / VS Code** — a Python 3.14 environment is enough; run
+`pip install -e .` inside it.
+
+Verify the install:
+
+```bash
+reanalysis --version
+```
+
+## Configure your model provider
+
+There are **two** configuration surfaces, and they do different jobs:
+
+| Surface | File | What it controls |
+|---|---|---|
+| OpenCode agent | `opencode.json` | **Which model runs the analysts.** OpenCode's own config, using `provider/model` strings. |
+| Tool LLM calls | `config.yaml` → `llm` | The tool's *own* OpenAI-compatible calls: canonical spec extraction and plan-fidelity conformance. |
+
+`reanalysis init` writes a working `opencode.json` for you; the bundled
+`opencode.example.json` is the same thing, for reference. Edit the model strings
+to match your provider.
+
+### OpenCode agent model (`opencode.json`)
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "openrouter/deepseek/deepseek-v4.1-flash",
+  "default_agent": "AgentManager",
+  "agents": {
+    "AgentManager": {
+      "mode": "primary",
+      "model": "openrouter/deepseek/deepseek-v4.1-flash",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" }
+      ]
+    }
+  }
+}
+```
+
+- The model string always has the form `provider/model-id`. The `provider` part
+  must be a provider OpenCode knows about.
+- You can override the model for a single invocation with `--model`, e.g.
+  `reanalysis run --model openai/gpt-4o`.
+- The default agent is `AgentManager`; pass `--agent <name>` to use another.
+
+### Tool LLM calls (`config.yaml` → `llm`)
+
+```yaml
+llm:
+  provider: "openrouter"                       # OpenCode provider id (sets sampling temperature)
+  base_url: "https://openrouter.ai/api/v1"     # any OpenAI-compatible endpoint
+  api_key_env: "OPENROUTER_API_KEY"            # env var the key is read from
+  plan_model: "deepseek/deepseek-v4.1-flash"   # model for the tool's own calls
+  temperature: 0.7
+```
+
+_(Abbreviated; the full field list is in the [config reference](#configyaml-reference) below.)_
+
+- **`base_url`** and **`api_key_env`** make the tool's auxiliary calls work with
+  any OpenAI-compatible provider. The defaults reproduce OpenRouter.
+- **`provider`** must match the OpenCode provider id so the run-scoped sampling
+  temperature is applied (otherwise temperature silently has no effect).
+- These auxiliary calls use **structured JSON output**, so the endpoint must
+  support `response_format: json_schema` (OpenRouter, OpenAI, Groq, and most
+  local servers do). If a call fails, spec extraction falls back to the raw plan
+  text and conformance is skipped — runs still execute.
+
+### Provider examples
+
+| Provider | `opencode.json` model | `config.yaml` `base_url` | `config.yaml` `api_key_env` |
+|---|---|---|---|
+| OpenRouter | `openrouter/deepseek/deepseek-v4.1-flash` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
+| OpenAI | `openai/gpt-4o` | `https://api.openai.com/v1` | `OPENAI_API_KEY` |
+| Groq | `groq/llama-3.3-70b-versatile` | `https://api.groq.com/openai/v1` | `GROQ_API_KEY` |
+| Ollama (local) | `ollama/llama3.1` | `http://localhost:11434/v1` | `OLLAMA_API_KEY` |
+| vLLM / LM Studio | `openai/<served-model>` | `http://localhost:8000/v1` | `OPENAI_API_KEY` |
+
+(There is no universal model name — use the exact id your provider exposes.)
+
+### Never hard-code keys
+
+Export the key in your shell, or copy `.env.example` to `.env`, fill it in, and
+load it before running:
+
+```bash
+set -a && source .env && set +a           # macOS/Linux
+# PowerShell: $env:OPENROUTER_API_KEY = "sk-or-..."
+```
+
+`.env` is git-ignored; `.env.example` is the template.
+
+## Set up your analysis project
 
 ```bash
 reanalysis init --path /path/to/my_project
 cd /path/to/my_project
 ```
 
-Then:
+This creates:
 
-1. Put your analysis plan (PDF or DOCX) in `input/analysis_plan/`.
-2. Put your raw data (CSV or Excel) in `input/raw_data/`.
-3. Edit `config.yaml` (number of runs, model, timeouts).
+```
+my_project/
+├── config.yaml            # project settings (see the reference below)
+├── opencode.json          # agent/model config (edit the model to match your provider)
+└── input/
+    ├── analysis_plan/     # put your plan PDF or DOCX here
+    ├── raw_data/          # put your data (CSV/XLSX/Parquet) here
+    └── metadata/          # optional
+```
 
-## Run
+**Inputs**
+
+- **Analysis plan:** one `.pdf` or `.docx` file in `input/analysis_plan/`.
+- **Raw data:** one or more `.csv`, `.xlsx`/`.xls`, or `.parquet` files in
+  `input/raw_data/`.
+
+Then edit `config.yaml` for your run (number of runs, model, temperature).
+
+### `config.yaml` reference
+
+```yaml
+schema_version: "1.0"
+project_name: "my_project"
+
+input:
+  analysis_plan_dir: "./input/analysis_plan"
+  raw_data_dir: "./input/raw_data"
+  metadata_dir: "./input/metadata"
+
+output:
+  ai_work_dir: "./ai_work"          # all generated artifacts land here
+  run_isolation: true
+
+researcher_simulation:
+  mode: "archetype_stochastic"
+  number_of_runs: 6                 # default number of independent runs
+  archetype_sampling:
+    mode: "equal_allocation"
+  force_diversity: false
+  blind_runs: true
+
+llm:
+  provider: "openrouter"                       # OpenCode provider id (temperature plumbing)
+  base_url: "https://openrouter.ai/api/v1"     # provider connection for the tool's own calls
+  api_key_env: "OPENROUTER_API_KEY"
+  plan_model: "upstage/solar-mini-4-5"         # model for the tool's own calls
+  code_model: "qwen/qwen3-coder-30b-a3b-instruct"
+  debug_model: "deepseek/deepseek-v4.1-flash-1017"
+  temperature: 0.7                             # analyst sampling temperature
+  max_tokens: 4096
+
+execution:
+  timeout_seconds: 30
+  debug_retries: 2
+  security_scan: true               # AST-scan generated code for dangerous operations
+
+validation:
+  reject_plan_contradictions: true
+  reject_forbidden_file_access: true
+  reject_missing_primary_outcome_mapping: true
+  reject_empty_analytic_sample: true
+  reject_incompatible_model: true
+```
+
+The most important knobs:
+
+| Field | Meaning |
+|---|---|
+| `researcher_simulation.number_of_runs` | Default number of independent runs (`--n-runs` overrides). |
+| `llm.temperature` | Analyst sampling temperature. `0` → identical runs; non-zero → variation. |
+| `llm.base_url` / `llm.api_key_env` | Provider connection for the tool's own LLM calls. |
+| `llm.plan_model` | Model for spec extraction / conformance. |
+| `output.ai_work_dir` | Where run workspaces and the synthesis report are written. |
+
+## Run the analysis
+
+All commands auto-discover `config.yaml` from the current directory, or accept an
+explicit path (e.g. `reanalysis run /path/to/config.yaml`).
 
 ```bash
 # Full pipeline: inventory -> run -> synthesize
 reanalysis run-all --n-runs 6 --workers 4
 
 # Or stage by stage:
-reanalysis inventory
-reanalysis run --n-runs 6 --workers 4
-reanalysis synthesize
+reanalysis inventory          # deterministic data profile
+reanalysis run --n-runs 6     # execute N isolated agent runs
+reanalysis synthesize         # aggregate into a report
 ```
 
-Useful `run` options:
+Validate your config/inputs first if you like:
+
+```bash
+reanalysis validate-config
+```
+
+### `run` / `run-all` options
 
 | Option | Meaning |
 |---|---|
-| `--n-runs` | Number of independent runs (overrides `config.yaml`) |
-| `--workers` | Parallel agent sessions |
-| `--agent` | OpenCode agent to run each analysis (default `AgentManager`) |
-| `--model` | OpenCode model override, e.g. `openrouter/deepseek/deepseek-v4.1-flash` |
-| `--run-timeout` | Wall-clock budget per agent session, seconds |
-| `--temperature` | Analyst sampling temperature (default: `llm.temperature` in `config.yaml`) |
-| `--conformance` / `--no-conformance` | Reject runs whose code contradicts an explicit plan requirement (default: on) |
+| `--n-runs` | Number of independent runs (overrides `config.yaml`). |
+| `--workers` | Parallel agent sessions (default `4`). |
+| `--agent` | OpenCode agent name to run each analysis (default `AgentManager`). |
+| `--model` | OpenCode model override, e.g. `openrouter/deepseek/deepseek-v4.1-flash`. |
+| `--run-timeout` | Wall-clock budget per agent session, in seconds (default `1800`). |
+| `--temperature` | Analyst sampling temperature (default: `llm.temperature`). |
+| `--conformance` / `--no-conformance` | Reject runs whose code contradicts an explicit plan requirement (default: on). |
+| `--standalone` / `--shared` | `--shared` (default) uses one OpenCode server for all runs (lower memory); `--standalone` gives each run its own private server. |
+
+### Stage order is enforced
+
+A small state machine gates the stages, so you cannot run them out of order:
+
+```
+UNINITIALIZED → DATA_INVENTORIED → RUNS_COMPLETE → SYNTHESIZED
+   inventory        run                synthesize
+```
+
+To start over, delete the generated `ai_work/` directory and re-run.
 
 ## How a run works
 
-For each run the orchestrator creates an isolated workspace and then hands it to
-an OpenCode agent:
+For each run the orchestrator creates an isolated workspace and hands it to an
+OpenCode agent:
 
 ```
 ai_work/runs/run_0001/
@@ -91,7 +394,7 @@ ai_work/runs/run_0001/
 ├── input/raw_data/         # symlinks to the shared raw data
 ├── work/
 │   ├── compact_schema.json # deterministic column metadata (shared)
-│   ├── analysis_spec.json  # optional canonical spec (best-effort)
+│   ├── analysis_spec.json  # optional canonical spec (advisory, best-effort)
 │   └── DECISIONS.md        # the agent's documented choices
 └── output/
     ├── results.json        # normalized results (consumed by synthesis)
@@ -99,19 +402,25 @@ ai_work/runs/run_0001/
     └── opencode_*.txt      # agent stdout/stderr
 ```
 
-`reanalysis synthesize` reads every `runs/*/output/results.json`, groups estimates
-by outcome, and summarizes the distribution of effects plus the decision patterns
-across runs.
+## Outputs
+
+| Path | Description |
+|---|---|
+| `ai_work/synthesis/summary.json` | Machine-readable aggregates (per-outcome distributions, decision patterns, cost/usage). |
+| `ai_work/synthesis/final_report.md` | Human-readable report with histograms, outliers, and rejection reasons. |
+| `ai_work/runs/run_XXXX/` | Per-run artifacts (code, decisions, logs). |
+| `ai_work/data_inventory.json` | Deterministic data profile from the `inventory` stage. |
 
 ## Stochasticity and plan fidelity
 
-Runs are intentionally **non-deterministic**. The analyst agent samples at a non-zero
+Runs are intentionally **non-deterministic**. The analyst samples at a non-zero
 temperature (`llm.temperature`, default `0.7`), so independent runs make different
-defensible choices — the variation is the signal, not noise.
+defensible choices — the variation is the signal, not noise. Set
+`--temperature 0` if you want to isolate infrastructure behavior.
 
 The analysis plan is the source of truth:
 
-- Anything the plan states **explicitly** must be followed, and a plan-fidelity
+- Anything the plan states **explicitly** must be followed. A plan-fidelity
   auditor rejects any run whose code contradicts an explicit requirement.
 - Anything the plan leaves **ambiguous, silent, or vague** is analyst discretion.
   Those choices are recorded in `work/DECISIONS.md` and `decision_notes`, and are
@@ -121,18 +430,60 @@ The optional `work/analysis_spec.json` is an advisory reading produced by a
 deterministic extractor; it is not binding, and the analyst may deviate from it
 wherever the plan is silent.
 
-## Outputs
+## Cost, runtime, and scale
 
-- `ai_work/synthesis/summary.json` — machine-readable aggregates
-- `ai_work/synthesis/final_report.md` — human-readable report
-- `ai_work/runs/run_XXXX/` — per-run artifacts (code, decisions, logs)
+- Cost and token usage are captured per run and aggregated into
+  `summary.json` (`total_llm_usage`) and the report.
+- Each run is one agent session; wall-clock is dominated by the model. Raise
+  `--workers` to run more in parallel (subject to provider rate limits and local
+  memory), and lower `--run-timeout` to bound slow sessions.
+- Start small (`--n-runs 3`) to validate your setup and estimate cost before
+  scaling up.
 
-## Try it on the bundled example
+## Troubleshooting and FAQ
+
+**`opencode: command not found`** — install the OpenCode CLI and confirm
+`opencode --version` works in the same shell before running `reanalysis`.
+
+**`No config file specified and no config.yaml found`** — run from inside your
+project directory, or pass the path explicitly:
+`reanalysis run /path/to/config.yaml`.
+
+**Runs finish but `results.json` is missing / empty** — usually the agent could
+not authenticate or the agent name doesn't exist. Check
+`ai_work/runs/run_XXXX/output/opencode_stderr.txt`, confirm your key is exported,
+and confirm the agent in `opencode.json` matches `--agent` (default
+`AgentManager`).
+
+**`Expected state ... but current state is ...`** — the stages were run out of
+order. Delete `ai_work/` and start from `inventory`.
+
+**Python version errors during install** — you're not on 3.14. See
+[Getting Python 3.14](#getting-python-314).
+
+**Provider auth / model-not-found errors** — the model id doesn't exist for your
+provider. Use the exact id your provider exposes and make sure the `provider`
+prefix matches OpenCode's provider id.
+
+**Conformance always "skipped"** — the tool couldn't reach an LLM for the audit
+(no key, or the endpoint lacks JSON-schema support). Runs still execute; set
+`--no-conformance` to silence the check.
+
+**Behind a corporate proxy/firewall** — set `HTTPS_PROXY`/`HTTP_PROXY` in your
+environment; both the tool and OpenCode honor standard proxy variables.
+
+## Try the bundled example
+
+The repo ships a small example. From the repository root:
 
 ```bash
 cd examples/nycha_attempt2
+cp ../../opencode.example.json opencode.json     # if you haven't already
 reanalysis run-all
 ```
+
+(If your provider isn't OpenRouter, edit both `opencode.json` and `config.yaml`
+first.)
 
 ## Development
 
@@ -141,11 +492,20 @@ ruff check --fix
 pytest
 ```
 
-## Notes on scope
+Source modules live in `src/reanalysis_tool/`.
 
-- The generated analysis code is scanned for dangerous operations
+## Security and scope
+
+- Generated analysis code is scanned for dangerous operations
   (`security_scanner.py`) and results are schema-validated
   (`result_validator.py`) before a run is accepted.
-- Failed runs are recorded, not hidden: `synthesis` reports acceptance rate and
+- Failed runs are recorded, not hidden: synthesis reports the acceptance rate and
   rejection reasons.
+- Agents execute LLM-generated Python and shell commands. Run workspaces are
+  isolated by directory, but this is **not** an OS sandbox — run the tool in an
+  environment you are comfortable giving that access to.
 - This is a single-user research tool. It is not a multi-tenant service.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
