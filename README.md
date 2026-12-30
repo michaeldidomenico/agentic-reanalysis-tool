@@ -239,8 +239,91 @@ _(Abbreviated; the full field list is in the [config reference](#configyaml-refe
 | Groq | `groq/llama-3.3-70b-versatile` | `https://api.groq.com/openai/v1` | `GROQ_API_KEY` |
 | Ollama (local) | `ollama/llama3.1` | `http://localhost:11434/v1` | `OLLAMA_API_KEY` |
 | vLLM / LM Studio | `openai/<served-model>` | `http://localhost:8000/v1` | `OPENAI_API_KEY` |
+| Lumen (NCSA / Illinois) | `lumen/<model-id>` | `https://lumen.computes.illinois.edu/v1` | `LUMEN_API_KEY` |
 
 (There is no universal model name — use the exact id your provider exposes.)
+
+### Lumen (NCSA / University of Illinois)
+
+[Lumen](https://lumen.ncsa.illinois.edu) is NCSA's OpenAI-compatible LLM gateway —
+reachable as `lumen.computes.illinois.edu` (also `llm.ncsa.illinois.edu`). It plugs
+into both configuration surfaces above. Access normally requires an issued API key
+**and** the university network (VPN or a campus host); from off-network the endpoint
+does not respond.
+
+**1. `opencode.json` — the agent model (OpenCode V2 shape):**
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "lumen": {
+      "name": "Lumen",
+      "env": ["LUMEN_API_KEY"],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://lumen.computes.illinois.edu/v1"
+      },
+      "models": {
+        "MODEL_ID": { "name": "Model via Lumen" }
+      }
+    }
+  }
+}
+```
+
+- Replace `MODEL_ID` with an id Lumen serves; you reference it as `lumen/MODEL_ID`.
+  If the upstream id differs from the alias, add `"modelID": "<upstream-id>"` to it.
+- Make it the default with a top-level `"model": "lumen/MODEL_ID"`, or pass
+  `--model lumen/MODEL_ID` per run.
+- If Lumen exposes `GET /v1/models`, you can skip the explicit `models` map and add
+  `"discovery": { "format": "openai" }` to the provider instead.
+
+**2. `config.yaml` — the tool's own calls:**
+
+```yaml
+llm:
+  provider: "lumen"
+  base_url: "https://lumen.computes.illinois.edu/v1"
+  api_key_env: "LUMEN_API_KEY"
+  plan_model: "MODEL_ID"
+```
+
+**3. Verify before running a batch.** With your key exported, check each layer in
+order — this isolates authentication from the tool itself:
+
+```bash
+export LUMEN_API_KEY="..."
+BASE="https://lumen.computes.illinois.edu/v1"
+
+# (a) reachability + auth + model inventory
+curl -sS -H "Authorization: Bearer $LUMEN_API_KEY" "$BASE/models" | head
+
+# (b) a plain chat completion
+curl -sS -X POST "$BASE/chat/completions" \
+  -H "Authorization: Bearer $LUMEN_API_KEY" -H "Content-Type: application/json" \
+  -d '{"model":"MODEL_ID","messages":[{"role":"user","content":"ping"}],"max_tokens":5}'
+
+# (c) structured output — the tool's spec extractor depends on this
+curl -sS -X POST "$BASE/chat/completions" \
+  -H "Authorization: Bearer $LUMEN_API_KEY" -H "Content-Type: application/json" \
+  -d '{"model":"MODEL_ID","messages":[{"role":"user","content":"Return a JSON object with ok set to true."}],
+       "response_format":{"type":"json_schema","json_schema":{"name":"ping","schema":{"type":"object","properties":{"ok":{"type":"boolean"}},"required":["ok"]}}}}'
+```
+
+How to read the results:
+
+- **(a)** `HTTP 200` and a JSON `data` array of model ids → the endpoint and key
+  work; pick one of those ids for `MODEL_ID`.
+- **(b)** a JSON `choices[0].message` → basic chat works.
+- **(c)** valid JSON in `choices[0].message.content` → structured output works.
+- If **(a)/(b)** pass but **(c)** fails, the tool still runs: spec extraction falls
+  back to the raw plan text and the conformance audit is skipped.
+- If all three **time out**, you're off the required network — connect to the
+  university VPN (or run on a campus host) and retry.
+
+Then run `reanalysis validate-config`, followed by a small batch to confirm:
+`reanalysis run --n-runs 2 --workers 2`.
 
 ### Never hard-code keys
 
