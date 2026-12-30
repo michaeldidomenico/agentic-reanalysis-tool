@@ -161,17 +161,23 @@ def test_model_is_told_how_to_match_columns_to_the_plan(project, sent_requests):
     The old instruction, "pick the closest match", must be gone: it told the model
     to choose m13 for Eq13.  The phrases below are the fewest that carry the
     design.  A rewording that drops one of them drops a part of the design.
+    The instructions already had the word "binary" in another rule, so the test
+    asks for the whole clause about a binary variable.
     """
     (metadata_of(project) / "data_dictionary.csv").write_text(DICTIONARY)
     start_one_run(project)
     told = instructions(sent_requests)
-    assert "pick the closest match" not in told
+    assert "closest" not in told
+    assert "nearest" not in told
     # 1. The researcher's files come first.
     assert "first use the files that describe the data" in told
     # 2. A similar name is not enough.  The model compares values and records.
     assert "A similar name is a reason to consider a column, not a reason to choose it" in told
-    assert "sample values" in told
-    assert "binary" in told
+    assert (
+        "Compare the column's type and sample values in the schema summary with what"
+        " the plan says about the variable"
+    ) in told
+    assert "If the plan describes a binary variable and the column is not binary" in told
     assert "Record each such choice and its reason in decision_notes" in told
     # 3. The model may decide that no column fits, and must say so.
     assert "If no column fits, leave that analysis out" in told
@@ -253,10 +259,10 @@ def test_a_long_dictionary_is_sent_whole(project, sent_requests):
     """The row that the model needs may be the last one.
 
     If the model service refuses a request this long, the tool goes on without a
-    summary, as it does for a plan that is too long.  It must not shorten the
-    dictionary to get a summary.
+    summary, as it does whenever the request for a summary fails.  It must not
+    shorten the dictionary to get a summary.
     """
-    rows = [f"q{number},Survey question number {number},free text\n" for number in range(2000)]
+    rows = [f"q{number},Survey question number {number},free text\n" for number in range(5000)]
     long_dictionary = "column,description,codes\n" + "".join(rows) + (
         "m13,Sex of the respondent,1=man; 2=woman\n"
     )
@@ -275,8 +281,10 @@ def test_a_dictionary_saved_by_excel_on_windows_is_read(project, sent_requests):
     French.  A tool that read only plain UTF-8 would leave such a dictionary out,
     and the mark would otherwise arrive glued to the name of the first column.
     """
-    # The escapes are e with a circumflex and e with an acute accent.
-    row = "m13,Sexe de l'enqu\u00eat\u00e9,1=homme; 2=femme\n"
+    # The escapes are e with a circumflex, e with an acute accent, and the joined
+    # letters oe of "soeur".  Windows-1252 and Latin-1 store the first two as the
+    # same bytes and differ on the third, so the third shows which one was used.
+    row = "m13,Sexe de l'enqu\u00eat\u00e9 ou de sa s\u0153ur,1=homme; 2=femme\n"
     (metadata_of(project) / "windows.csv").write_bytes(row.encode("cp1252"))
     (metadata_of(project) / "with_mark.csv").write_bytes(row.encode("utf-8-sig"))
     start_one_run(project)
@@ -291,21 +299,30 @@ def test_files_that_are_not_text_are_named_and_left_out(project, sent_requests):
     Such a file must not cost the researcher the summary.  The material names each
     file that was left out, so that the model does not take the files it was sent
     for all of them.  This holds when the only file is one that was left out.  The
-    two files here are not real documents: only their first bytes are.
+    files here are not real documents: only their first bytes are.
+
+    The tool cannot know every kind of file by the end of its name, and Stata's
+    .dta is one kind among many.  A file with a byte of value zero is not text.
     """
     metadata = metadata_of(project)
     (metadata / "codebook.pdf").write_bytes(b"%PDF-1.7\n\xff\xfe\x00\x9c binary")
     (metadata / "codebook.xlsx").write_bytes(b"PK\x03\x04\x14\x00\xff\xfe\x00\x9c")
+    (metadata / "survey.dta").write_bytes(b"<stata_dta>\x00\x00release 118")
+    (metadata / "codebook").mkdir()
+    (metadata / "codebook" / ".DS_Store").write_bytes(b"\x00\x00Bud1")
     (metadata / ".git").mkdir()
     (metadata / ".git" / "notes.md").write_text("not for the model")
     summaries = start_one_run(project)
     sent = material(sent_requests)
     assert HEADING in sent
-    for name in ("codebook.pdf", "codebook.xlsx"):
+    for name in ("codebook.pdf", "codebook.xlsx", "survey.dta"):
         naming = [line for line in sent.splitlines() if name in line]
         assert len(naming) == 1
         assert "left out" in naming[0]
     assert "%PDF" not in sent
     assert "PK\x03" not in sent
+    assert "stata_dta" not in sent
+    assert ".DS_Store" not in sent
+    assert str(project) not in sent
     assert "not for the model" not in sent
     assert summaries[0] is not None
