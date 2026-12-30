@@ -1,0 +1,267 @@
+"""Tests of a plan summary that leaves out an analysis and says why.
+
+Before the runs, the tool asks a model to summarize the plan.  Until now the
+summary had to hold at least one analysis, and each analysis had to name a column
+for its outcome.  So a model that found no column for the only outcome of a plan
+had two choices: name a column that measures something else, or return a summary
+that the tool refused.
+
+The design, as Jake Bowers stated it: a summary may leave out an analysis, and it
+may hold no analysis at all, as long as it explains why.  His examples of a good
+explanation:
+
+- no column of the data is the plan's outcome or treatment;
+- the design is stratified, and no column records the strata or blocks;
+- the outcome or the treatment is constant;
+- too much of the data is missing;
+- other faults of the data, such as duplicate IDs.
+
+The model that writes the summary sees the name, type and some values of each
+column, computed from the first 1000 rows of each data file.  It can therefore
+see that a column is absent.  It cannot know that a column is constant or mostly
+missing in the whole file, and it cannot see duplicate IDs.  So the model is told
+to leave an analysis out when a column that the analysis needs is absent, and to
+write down what it saw of the other faults for the agents, who read the whole
+data.
+
+No test can show that a model obeys its instructions.  These tests check what the
+model is told, which replies the tool accepts, and what the agents are handed.
+The replies are made up.  No test uses the network.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from click.testing import CliRunner
+from openai.resources.chat.completions import Completions
+
+from reanalysis_tool.cli import main
+from reanalysis_tool.config import load_config
+from reanalysis_tool.orchestrator import run_with_agents
+
+DATA = "m1,m13,treat\n1,2,0\n0,1,1\n"
+
+VOTED = {"outcome_column": "m1", "model_family": "OLS"}
+NO_COLUMN_FOR_EQ13 = {
+    "analysis": "H10: effect of the information on the answer to question Eq13",
+    "reason": "No column of the data holds the answers to Eq13.",
+}
+NO_BLOCKS = {
+    "analysis": "H1: effect of the information on turnout, within blocks",
+    "reason": "The plan assigns treatment within blocks, and no column records the blocks.",
+}
+
+
+@pytest.fixture
+def project(tmp_path, monkeypatch):
+    """A new project with one data file and a made-up key."""
+    monkeypatch.setenv("OPENROUTER_API_KEY", "made-up-key")
+    folder = tmp_path / "project"
+    outcome = CliRunner().invoke(main, ["init", "--path", str(folder)])
+    assert outcome.exit_code == 0, outcome.output
+    (folder / "input" / "raw_data" / "data.csv").write_text(DATA)
+    return folder
+
+
+@pytest.fixture
+def model_service(monkeypatch):
+    """Stand in for the model service.
+
+    `model_service.reply` is the summary that the made-up model returns, as a
+    Python dict.  `model_service.requests` keeps what the tool sent each time.
+    """
+    service = SimpleNamespace(reply={}, requests=[])
+
+    def fake_create(self, **kwargs):
+        service.requests.append(kwargs)
+        return SimpleNamespace(
+            choices=[SimpleNamespace(
+                finish_reason="stop",
+                message=SimpleNamespace(content=json.dumps(service.reply)),
+            )],
+            usage={},
+        )
+
+    monkeypatch.setattr(Completions, "create", fake_create)
+    return service
+
+
+def start_one_run(project: Path):
+    """Call `run_with_agents`, as `reanalysis run` does, with one made-up agent.
+
+    Returns the plan summary that the agent was handed, or None if it got none,
+    and the folder of the run.
+    """
+    handed = []
+
+    def agent(run_dir, summary):
+        handed.append(summary)
+        return {"validation_status": "accepted"}
+
+    workspace = project / "ai_work" / "runs" / "run_0001"
+    run_with_agents(load_config(project / "config.yaml"), [workspace], ["any"], agent)
+    assert len(handed) == 1
+    return handed[0], workspace
+
+
+def summary_file(workspace: Path) -> dict:
+    """The summary as the agent finds it in its own folder."""
+    return json.loads((workspace / "work" / "analysis_spec.json").read_text())
+
+
+def test_a_summary_with_no_analysis_and_a_reason_is_accepted(project, model_service):
+    """The plan's only outcome has no column, and the model says so.
+
+    The tool takes the first reply: it does not ask again, as it does after a
+    reply that it refuses.  The agent is handed the summary, and the explanation
+    is in the file that the agent reads.
+    """
+    model_service.reply = {
+        "primary_outcome": "",
+        "estimands": [],
+        "analyses_left_out": [NO_COLUMN_FOR_EQ13],
+    }
+    summary, workspace = start_one_run(project)
+    assert len(model_service.requests) == 1
+    assert summary is not None
+    assert summary.estimands == []
+    assert [entry.model_dump() for entry in summary.analyses_left_out] == [NO_COLUMN_FOR_EQ13]
+    assert summary_file(workspace)["analyses_left_out"] == [NO_COLUMN_FOR_EQ13]
+    assert summary_file(workspace)["estimands"] == []
+
+
+def test_a_summary_may_keep_one_analysis_and_leave_out_another(project, model_service):
+    """Most plans have several analyses, and one missing column should cost only one.
+
+    The analysis that can be done stays in the summary.  The two that cannot be
+    done are listed with their reasons, in the order in which the model gave them.
+    """
+    model_service.reply = {
+        "primary_outcome": "m1",
+        "estimands": [VOTED],
+        "analyses_left_out": [NO_COLUMN_FOR_EQ13, NO_BLOCKS],
+    }
+    summary, workspace = start_one_run(project)
+    assert [analysis.outcome_column for analysis in summary.estimands] == ["m1"]
+    assert summary.primary_outcome == "m1"
+    left_out = summary_file(workspace)["analyses_left_out"]
+    assert left_out == [NO_COLUMN_FOR_EQ13, NO_BLOCKS]
+
+
+@pytest.mark.parametrize("reply", [
+    pytest.param(
+        {"primary_outcome": "", "estimands": [], "analyses_left_out": []},
+        id="nothing left out",
+    ),
+    pytest.param(
+        {"primary_outcome": "", "estimands": []},
+        id="no list of what was left out",
+    ),
+    pytest.param(
+        {"primary_outcome": "", "estimands": [],
+         "analyses_left_out": [{"analysis": NO_BLOCKS["analysis"], "reason": "  "}]},
+        id="a blank reason",
+    ),
+    pytest.param(
+        {"primary_outcome": "", "estimands": [],
+         "analyses_left_out": [{"analysis": "", "reason": NO_BLOCKS["reason"]}]},
+        id="a reason for no named analysis",
+    ),
+    pytest.param(
+        {"primary_outcome": "", "estimands": [],
+         "analyses_left_out": [{"analysis": NO_BLOCKS["analysis"]}]},
+        id="no reason",
+    ),
+])
+def test_a_summary_with_no_analysis_and_no_reason_is_refused(project, model_service, reply):
+    """A summary with no analysis is acceptable only with an explanation.
+
+    A summary that holds nothing and explains nothing tells the agents nothing,
+    and the researcher could not tell it from a failure of the model.  The tool
+    treats it as it treats any reply that it cannot use: it asks again, and the
+    agent then works from the plan alone.
+    """
+    model_service.reply = reply
+    summary, workspace = start_one_run(project)
+    assert summary is None
+    assert len(model_service.requests) > 1
+    assert not (workspace / "work" / "analysis_spec.json").exists()
+
+
+def test_a_summary_in_the_old_form_is_still_accepted(project, model_service):
+    """A model that leaves nothing out need not say so.
+
+    Some model services do not enforce the form that the tool sends.  A reply
+    with one analysis and no list of analyses left out is a complete summary.
+    """
+    model_service.reply = {"primary_outcome": "m1", "estimands": [VOTED]}
+    summary, workspace = start_one_run(project)
+    assert len(model_service.requests) == 1
+    assert summary.analyses_left_out == []
+    assert summary_file(workspace)["analyses_left_out"] == []
+
+
+def test_an_analysis_needs_a_column_for_its_outcome(project, model_service):
+    """An analysis with a blank outcome is neither done nor explained.
+
+    Before this change a model with no column for an outcome could return a blank
+    name, and the tool accepted it.  The model now has a place to say that it
+    left the analysis out, so a blank name is refused.
+    """
+    model_service.reply = {
+        "primary_outcome": "",
+        "estimands": [{"outcome_column": " ", "model_family": "OLS"}],
+    }
+    summary, _ = start_one_run(project)
+    assert summary is None
+
+
+def test_the_form_sent_to_the_model_service_allows_an_empty_summary(project, model_service):
+    """Many model services force the reply into the form that the tool sends.
+
+    If that form demanded one analysis, such a service would make the model
+    invent one, whatever the instructions said.  So the form must allow an empty
+    list of analyses, and it must demand, for each analysis left out, which
+    analysis it is and why.
+    """
+    model_service.reply = {"primary_outcome": "m1", "estimands": [VOTED]}
+    start_one_run(project)
+    form = model_service.requests[0]["response_format"]["json_schema"]["schema"]
+    assert form["properties"]["estimands"].get("minItems", 0) == 0
+    assert "analyses_left_out" in form["required"]
+    entry = form["properties"]["analyses_left_out"]["items"]
+    assert sorted(entry["required"]) == ["analysis", "reason"]
+    assert entry["properties"]["analysis"]["type"] == "string"
+    assert entry["properties"]["reason"]["type"] == "string"
+
+
+def test_the_model_is_told_when_to_leave_an_analysis_out(project, model_service):
+    """The instructions must say what to leave out, where to say so, and what not to judge.
+
+    The phrases below are the fewest that carry the design.  The model sees only
+    the first 1000 rows of each file.  A treatment column in a file sorted by
+    treatment is constant in those rows and varies in the whole file.  So the
+    model must not leave an analysis out because a column looks constant or
+    mostly missing: it writes down what it saw, and the agents check the whole
+    data.
+    """
+    model_service.reply = {"primary_outcome": "m1", "estimands": [VOTED]}
+    start_one_run(project)
+    messages = model_service.requests[0]["messages"]
+    assert messages[0]["role"] == "system"
+    told = " ".join(messages[0]["content"].split())
+    # What to leave out, and where to say so.
+    assert "leave it out of the estimands and add an entry to analyses_left_out" in told
+    assert "no column for the outcome" in told
+    assert "no column for the treatment" in told
+    assert "blocks or strata" in told
+    # A summary with no analysis is allowed.
+    assert "If no analysis can be done, return an empty list of estimands" in told
+    # What the model cannot judge from the first 1000 rows.
+    assert "covers only the first 1000 rows" in told
+    assert "constant or mostly missing" in told
+    assert "do not leave the analysis out for that reason alone" in told
+    assert "Say what you saw in decision_notes" in told
