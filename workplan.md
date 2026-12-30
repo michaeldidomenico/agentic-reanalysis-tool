@@ -172,13 +172,14 @@ Priority order.
    construct unification can also merge a label variant that is an outlier
    (inflating one group's σ). Consider refining the construct rules or surfacing
    a merge/ambiguity flag in the summary.
-4. **Dead code.** `synthesizer._classify_outcome_from_code`/`_make_canonical`,
-   and the LLM plan-extraction path in `plan_parser.py` (`parse_plan`,
-   `_structure_with_llm`, `_fallback_extraction`) are no longer used by the CLI.
-   `archetypes.py` is inert. Remove or explicitly retire.
-5. **Lint debt.** Fix or annotate the pre-existing `SIM102`/`B023`/`BLE001`
-   findings — notably `B023` (late-binding of a loop variable in a nested
-   function), which is a latent correctness risk.
+4. **Dead code — DONE.** `synthesizer._classify_outcome_from_code`/`_make_canonical`
+   (+ helpers), the `plan_parser.py` legacy LLM path (`parse_plan`,
+   `_structure_with_llm`, `_fallback_extraction`), `workspace.py`, and
+   `result_validator.validate_run_output` were removed together with their orphaned
+   tests. `archetypes.py` is intentionally retained (see item 12).
+5. **Lint debt.** The former `SIM102`/`B023` findings cleared with the dead-code
+   removal. Two pre-existing `BLE001` (blind `except Exception`) findings remain in
+   live code — `data_inventory.py` and `synthesizer._compute_cohens_d`; annotate them.
 6. **Config has inert fields.** `llm.code_model`/`debug_model`/`code_max_tokens`/
    `log_prompts`/`log_dir`, `execution.*`, `researcher_simulation.archetype_sampling`/
    `force_diversity`/`blind_runs`, and `validation.*` are no longer read. Prune,
@@ -199,3 +200,18 @@ Priority order.
     dedupe a run's notes globally in the outlier section instead of per outcome.
 12. **Archetypes.** Either implement researcher archetypes (inject persona into
     the prompt) or remove the module and its config fields; currently out of scope.
+    (The module is intentionally kept for now.)
+13. **Plan-fidelity conformance skips on reasoning models.** `conformance.py`
+    hard-codes `max_tokens=1024`. A reasoning `plan_model` (e.g.
+    `qwen/qwen3.6-plus`) spends the whole completion budget on reasoning and
+    returns empty content, so the audit degrades to `skipped=True`
+    (`"Auditor returned non-JSON output: "`) and the explicit-contradiction gate
+    never actually runs. Verified end to end: the same call with `max_tokens=4096`
+    returns valid JSON. Raise the cap (or make it configurable via `config.yaml`),
+    then re-run a 2-run check to confirm the gate evaluates.
+14. **Security: rotate the exposed GitHub PAT.** A fine-grained PAT had been
+    written into `.git/config` `remote.origin.url`. It has been removed locally and
+    pushes now authenticate via the Codespaces credential helper, but the value was
+    surfaced in a session transcript, so it must be revoked/rotated in GitHub ->
+    Settings -> Developer settings -> Personal access tokens (and the
+    `GH_TOKEN`/`GITHUB_TOKEN` secret regenerated if it shares the value).
