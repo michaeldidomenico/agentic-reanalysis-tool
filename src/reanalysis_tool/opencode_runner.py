@@ -62,7 +62,10 @@ Execute the per-run reanalysis task. Your workspace is:
 
 Work ONLY inside that directory. Do NOT explore the surrounding repository, its
 source code, or other runs -- everything you need is here:
-- `{plan}` -- the full analysis plan. Read it ONCE.
+- `{plan}` -- the full analysis plan. Read every line of the plan carefully before
+  you write any code. A long plan may not fit in one reading. If the text you get
+  stops before the end of the file, keep reading from the next line until you reach
+  the end.
 - `{schema}` -- deterministic column metadata; verify column names against it.
 {spec_line}- `{raw}` -- the raw data files.
 - `{ws / 'TASK.md'}` -- full task instructions.
