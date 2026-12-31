@@ -43,17 +43,20 @@ HYPOTHESES_RULE = f"""\
 plan's order, one entry for each. List a hypothesis whether or not the data allow its test: \
 a hypothesis whose analysis is in the field named "analyses_left_out" still belongs in \
 "hypotheses". If the plan states no hypothesis, for example because the study is \
-exploratory, return an empty list for "hypotheses". Do not make a hypothesis from an outcome, a research question or an estimand \
-that the plan does not state as a hypothesis.
-Each entry records only what the plan states about that hypothesis and its test. Rules 3 and \
-4 do not apply here: this rule has no fallback value. Where the plan does not give a part, \
-write exactly "{NOT_STATED}", and for outcomes a list that holds only "{NOT_STATED}". Write \
+exploratory, return an empty list for "hypotheses". Do not make a hypothesis from an \
+outcome, a research question or an estimand that the plan does not state as a hypothesis.
+Each entry records only what the plan states about that hypothesis and its test. Each entry \
+has the fields listed at the end of this rule. This rule calls them the parts of the entry. \
+Rules 3 and 4 do not apply here: this rule has no fallback value. Where the plan does not \
+give a part, write exactly "{NOT_STATED}". For the field named "outcomes" write a list that \
+holds only "{NOT_STATED}". Write \
 "none" only when the plan itself says that the researchers will not do it, for example "we make no \
 adjustment for multiple comparisons". A plan that says nothing about an adjustment gets \
 "{NOT_STATED}", not "none". Do not infer one part from another, from common practice, from \
 the estimands of rule 5, or from another hypothesis. Where one sentence of the plan covers \
 several hypotheses, for example "all tests are two-sided at the 0.05 level", that sentence \
-states the part for each of them. Use the plan's words. The parts of an entry:
+states the part for each of them. Use the plan's words. The fields of an entry follow, \
+each with its name before the colon:
 - label: the plan's name for the hypothesis, such as "H1" or "H2a". If the plan gives none, \
 write a few words that say what the hypothesis is about, such as "SMS and speed of \
 scheduling".
