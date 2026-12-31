@@ -7,8 +7,9 @@ These tests guard against three faults: a form that disagrees with the class
 that reads the reply, a part of the form that the instructions never explain,
 and instructions that invite the model to fill a silence of the plan.
 
-The wording of the rule itself needs a person's reading.  The rule is
-`HYPOTHESES_RULE` in `src/reanalysis_tool/planned_hypotheses.py`.
+The wording of the rule itself needs a person's reading: no check of words can
+show what a rule tells a model to do.  The rule is `HYPOTHESES_RULE` in
+`src/reanalysis_tool/planned_hypotheses.py`.
 """
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ from hypotheses_support import (
     start_one_run,
 )
 
+from reanalysis_tool.planned_hypotheses import HYPOTHESES_RULE
 from reanalysis_tool.spec_generator import AnalysisSpec
 
 
@@ -51,12 +53,6 @@ def instructions(request_sent) -> str:
     return " ".join(system["content"].split())
 
 
-def hypotheses_rule(request_sent) -> str:
-    """The part of the instructions about hypotheses: rule 9, the last rule."""
-    told = instructions(request_sent)
-    return told[told.index(" 9. "):]
-
-
 def test_the_form_requires_the_list_and_every_part_of_an_entry(request_sent):
     """A model service that enforces the form cannot then leave a part out.
 
@@ -78,57 +74,39 @@ def test_the_form_requires_the_list_and_every_part_of_an_entry(request_sent):
     assert set(entry["properties"]) == EVERY_PART
     assert set(entry["required"]) == EVERY_PART
     for key in ("label", "statement", *ITEMS):
-        # Free text, and no list of allowed values: the plan's words go here.
-        assert entry["properties"][key]["type"] == "string"
-        assert "enum" not in entry["properties"][key]
-    assert entry["properties"]["outcomes"]["type"] == "array"
-    assert entry["properties"]["outcomes"]["items"]["type"] == "string"
+        # Free text and nothing else: no allowed values, no limit of length, and
+        # no value for the service to fill in.  The plan's words go here.
+        assert entry["properties"][key] == {"type": "string"}
+    assert entry["properties"]["outcomes"] == {"type": "array", "items": {"type": "string"}}
     # The class that reads the reply has the same parts, and no other.
     read_back = AnalysisSpec.model_validate(reply_with([H1])).hypotheses[0]
     assert set(read_back.model_dump()) == EVERY_PART
 
 
-def test_the_instructions_explain_every_part_of_an_entry(request_sent):
-    """The instructions name the list, each of its parts, and what each part holds."""
-    rule = hypotheses_rule(request_sent)
-    assert "hypotheses" in rule
+def test_the_rule_about_hypotheses_is_sent_and_explains_every_part(request_sent):
+    """The model receives the rule, and the rule names each part of an entry.
+
+    This guards against a part of the form that the instructions never explain,
+    and against a rule that is written and never sent.
+    """
+    assert " ".join(HYPOTHESES_RULE.split()) in instructions(request_sent)
     for part in sorted(EVERY_PART):
-        assert f"{part}:" in rule, f"the instructions never explain `{part}`"
-    lowered = rule.lower()
-    for words in (
-        "weak", "sharp", "potential outcomes", "other than zero",
-        "t-statistic", "wilcoxon", "stephenson",
-        "randomization inference", "one-sided", "two-sided", "significance level",
-        "confidence interval", "confirmatory", "exploratory",
-    ):
-        assert words in lowered, f"the instructions never mention: {words}"
+        assert f"- {part}:" in HYPOTHESES_RULE, f"the rule never explains `{part}`"
 
 
-def test_the_instructions_ask_for_the_hypotheses_of_analyses_left_out(request_sent):
-    """A hypothesis belongs in the list whether or not the data allow its test."""
-    lowered = hypotheses_rule(request_sent).lower()
-    assert "whether or not" in lowered
-    assert "analyses_left_out" in lowered
-
-
-def test_the_instructions_give_no_default_for_a_test(request_sent):
+def test_the_rule_offers_the_model_s_label_and_no_default(request_sent):
     """Where the plan is silent the model writes "not stated" and supplies nothing.
 
     Rules 3 and 4 of the instructions give defaults: OLS, and HC2 standard
     errors.  A default for a test would be worse.  A summary that says
     "two-sided, 0.05" where the plan says nothing would present the tool's
     choice as the plan's commitment, and would remove the variation among the
-    agents' choices that we want to see.  The same holds for the list itself: a
-    plan with no hypothesis gets an empty list, and no hypothesis made from its
-    outcomes.
+    agents' choices that we want to see.
+
+    A check of words cannot show that the rule forbids a default: a rule may
+    hold every right phrase and still say the opposite.  So this test checks
+    two things only.  The rule gives the model the label, and it does not use
+    the words by which rules 3 and 4 offer a default.
     """
-    rule = hypotheses_rule(request_sent)
-    assert f'"{NOT_STATED}"' in rule
-    lowered = rule.lower()
-    assert "only what the plan states" in lowered
-    assert "rules 3 and 4 do not apply" in lowered
-    assert "empty list for hypotheses" in lowered
-    assert "do not make a hypothesis" in lowered
-    assert "do not infer" in lowered
-    # The words that offer a default in rules 3 and 4 appear nowhere in this rule.
-    assert "default to" not in lowered
+    assert f'"{NOT_STATED}"' in HYPOTHESES_RULE
+    assert "default" not in HYPOTHESES_RULE.lower()

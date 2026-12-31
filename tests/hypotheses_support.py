@@ -32,7 +32,7 @@ ITEMS = (
     "sidedness",
     "significance_level",
     "multiple_testing_adjustment",
-    "test_inversion",
+    "confidence_interval",
     "role",
 )
 EVERY_PART = {"label", "statement", "outcomes", *ITEMS}
@@ -46,24 +46,26 @@ H1 = {
     "outcomes": ["vote for the incumbent (M1)"],
     "hypothesis_tested": "The average treatment effect of good news on M1 is zero.",
     "null_type": "weak",
-    "test_statistic": "t-statistic of the coefficient on treatment",
+    "test_statistic": "t-statistic of the difference in means, with HC2 standard errors",
     "p_value_method": "randomization inference with 2000 draws of the assignment",
     "sidedness": "one-sided, in the direction of a positive effect",
     "significance_level": "0.05",
     "multiple_testing_adjustment": "Benjamini-Hochberg across H1 to H4",
-    "test_inversion": "none",
+    "confidence_interval": "estimate plus or minus 1.96 standard errors",
     "role": "confirmatory",
 }
 # The plan states this hypothesis, gives it no label, and says nothing of its test.
 H2 = {
     "label": "",
     "statement": "Bad news about the incumbent lowers turnout.",
-    "outcomes": ["turnout (M3)"],
+    "outcomes": ["turnout (M3)", "intention to vote in the next election"],
     **dict.fromkeys(ITEMS, NOT_STATED),
 }
 # A sharp hypothesis about effects other than zero, tested with a rank statistic,
-# and inverted to make a confidence interval.  It has no label either, and its
-# statement is long.  The words "none" and "5 percent" are the plan's own.
+# and inverted to make a confidence set.  The outcome is an index, so an effect
+# of 0.05 is possible for every voter.  The tests are one-sided, as they must be
+# to speak of the largest effects.  The entry has no label, and its statement is
+# long.  The words "none" and "5 percent" are the plan's own.
 H3 = {
     "label": "",
     "statement": (
@@ -73,18 +75,20 @@ H3 = {
         "effect is concentrated in the upper tail of the distribution of the "
         "outcome and is small or absent for most voters in the study."
     ),
-    "outcomes": ["evaluation of the incumbent (M5)", "vote for the incumbent (M1)"],
+    "outcomes": ["standardized index of evaluations of the incumbent"],
     "hypothesis_tested": (
         "Constant additive effect: y_i(1) = y_i(0) + tau for every voter i, "
-        "for each tau from -1 to 1 in steps of 0.05."
+        "for each tau from 0 to 1 in steps of 0.05."
     ),
     "null_type": "sharp",
     "test_statistic": "Stephenson rank statistic with s = 6",
     "p_value_method": "exact permutation distribution within blocks",
-    "sidedness": "two-sided",
+    "sidedness": "one-sided, against effects larger than tau",
     "significance_level": "5 percent",
     "multiple_testing_adjustment": "none",
-    "test_inversion": "The 95 percent confidence set is every tau not rejected.",
+    "confidence_interval": (
+        "Invert the test: the one-sided 95 percent confidence set holds every tau not rejected."
+    ),
     "role": "secondary",
 }
 NO_COLUMN_FOR_EQ13 = {
@@ -102,7 +106,7 @@ H10 = {
     "sidedness": "two-sided",
     "significance_level": "0.05",
     "multiple_testing_adjustment": NOT_STATED,
-    "test_inversion": NOT_STATED,
+    "confidence_interval": NOT_STATED,
     "role": "exploratory",
 }
 
