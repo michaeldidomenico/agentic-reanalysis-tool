@@ -141,8 +141,8 @@ def test_a_summary_may_keep_one_analysis_and_leave_out_another(project, model_se
 
     The analysis that can be done stays in the summary.  The two that cannot be
     done are listed with their reasons, in the order in which the model gave them.
-    What the model wrote in decision_notes also reaches the agent: the model uses
-    those notes for a column that looks constant or mostly missing.
+    What the model wrote in decision_notes also reaches the agent, whatever it
+    is.  The note below is made up.
     """
     note = "treat is 0 in every sampled row. Check the whole file."
     model_service.reply = {
@@ -271,12 +271,12 @@ def test_the_model_is_told_when_to_leave_an_analysis_out(project, model_service)
     """The instructions must say what to leave out, where to say so, and what not to judge.
 
     The phrases below are the fewest that carry the design.  For a file of more
-    than 1010 rows the summary is computed from 1010 of them, which the summary
-    reports as "rows_used" beside "total_rows".  A treatment that few units
-    received can be constant in the rows used and vary in the whole file.  So
-    the model must not leave an analysis out because a column looks constant or
-    mostly missing.  It writes down what it saw, and the agents check the whole
-    data.  test_rows_used_sent_to_model.py checks the whole of that rule.
+    than 1010 rows the sample values of a column come from 1010 of the rows.  A
+    treatment that few units received can be constant in those rows and vary in
+    the whole file.  So the summary also gives, for each column, two numbers
+    computed from every row, and the model must judge from those whether a
+    column is constant or mostly missing.  A column with one value in the whole
+    file is a reason to leave the analysis out (test_rows_used_sent_to_model.py).
     """
     model_service.reply = {"primary_outcome": "m1", "estimands": [VOTED]}
     start_one_run(project)
@@ -293,11 +293,11 @@ def test_the_model_is_told_when_to_leave_an_analysis_out(project, model_service)
     assert "blocks or strata" in told
     # A summary with no analysis is allowed.
     assert 'If no analysis can be done, return an empty list for "estimands"' in told
-    # What the model cannot judge when the summary is not computed from every row.
-    assert 'When "rows_used" is smaller than "total_rows"' in told
-    assert "a column may look constant or mostly missing when it is not" in told
-    assert "do not leave an analysis out only because a column looks constant" in told
-    assert 'describe the column in the field named "decision_notes"' in told
+    # What the model judges a constant or mostly missing column from.
+    assert "two numbers computed from every row of the file" in told
+    assert 'from "nunique_file" and "missing_pct_file", not from the sample values' in told
+    assert 'A column whose "nunique_file" is 1 is constant in the whole file' in told
+    assert "which is a reason to leave the analysis out, as rule 7 says" in told
 
 
 def test_a_summary_that_explains_why_it_is_empty_is_not_called_a_fault():
