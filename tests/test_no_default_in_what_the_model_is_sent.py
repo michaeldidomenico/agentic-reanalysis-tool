@@ -41,6 +41,14 @@ EXAMPLE_IN_RULE_3 = (
     "For example, a difference of means, used to estimate the average treatment effect, "
     'is a simple calculation that belongs in the "model_family" field.'
 )
+# Rule 5 says when to fill the field "cluster_variable".  It asks for a column
+# of the data, and only if the plan speaks of clusters.  It names no kind of
+# standard error to write in "vcov_type", and for a plan that says nothing of
+# clusters the next sentence asks for null.
+CLUSTER_COLUMN_IN_RULE_5 = (
+    'In "cluster_variable" write the column that records the cluster of each unit, if the plan '
+    "says that the units were assigned in clusters or that the standard errors are clustered."
+)
 # Rule 7 names the column that records clusters as a column that a design may
 # require.  That is a fact about the data, not a kind of standard error.
 CLUSTERS_IN_RULE_7 = (
@@ -179,9 +187,10 @@ def test_nothing_else_in_the_request_names_an_estimator_or_a_kind(request_sent):
     """The default must not move to another rule, to the other message, or to the form.
 
     Rule 4 lists the kinds, and the tests above say what it may do with them.
-    Three other sentences may name a method, and each is given above with the
-    reason: the example of a calculation in rule 3, the clusters of a design in
-    rule 7, and the examples of a test statistic in rule 9.  None of them says
+    Four other sentences may name a method, and each is given above with the
+    reason: the example of a calculation in rule 3, the column of the clusters
+    in rule 5, the clusters of a design in rule 7, and the examples of a test
+    statistic in rule 9.  None of them says
     what to write for a silent plan.  Each is taken out once, whole, so that
     the same words in any other sentence are still found.  Everything else that
     is sent is searched here: both messages, and the form with its
@@ -191,7 +200,10 @@ def test_nothing_else_in_the_request_names_an_estimator_or_a_kind(request_sent):
     messages = " ".join(" ".join(m["content"].split()) for m in request_sent["messages"])
     rule_4 = rule(request_sent, 4)
     rest = messages
-    for allowed in (rule_4, EXAMPLE_IN_RULE_3, CLUSTERS_IN_RULE_7, STATISTICS_IN_RULE_9):
+    for allowed in (
+        rule_4, EXAMPLE_IN_RULE_3, CLUSTER_COLUMN_IN_RULE_5, CLUSTERS_IN_RULE_7,
+        STATISTICS_IN_RULE_9,
+    ):
         assert rest.count(allowed) == 1, allowed
         rest = rest.replace(allowed, "")
     rest += json.dumps(request_sent["response_format"])

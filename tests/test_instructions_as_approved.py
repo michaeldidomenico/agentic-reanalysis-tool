@@ -44,6 +44,14 @@ REMOVED = {
     "that is, the reference distribution": (
         "the reference distribution has a field of its own and is not the p-value's method"
     ),
+    "Every column you reference MUST appear": (
+        "rule 1 now opens by saying what to write where a field asks for a column, and gives "
+        "the one exception, an outcome that the researchers combine from several columns"
+    ),
+    "If no column fits, leave that analysis out, as rule 7 says": (
+        "rule 1 now leaves an analysis out for the outcome, the treatment or a variable of the "
+        "design, and keeps it when only a covariate has no column"
+    ),
 }
 
 

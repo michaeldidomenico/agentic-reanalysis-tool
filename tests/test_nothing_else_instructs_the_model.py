@@ -15,8 +15,7 @@ classes that read the reply, which a later writer may send as the form.  But
 no description may name an estimator or a kind of standard error, say what to
 write for a silent plan other than "not stated", or say that the way of getting
 the p-value is the reference distribution.  A search for words cannot find
-every such sentence.  The words below are those of the wrong versions and of
-the defaults that the instructions once gave.
+every such sentence.  `instructing_support.py` holds the search and its words.
 
 Most tests here are guards: they pass before the implementation and after it.
 The docstring of each test says which it is.
@@ -24,7 +23,6 @@ The docstring of each test says which it is.
 from __future__ import annotations
 
 import json
-import re
 
 import approved_rules
 import pytest
@@ -38,6 +36,7 @@ from hypotheses_support import (
     start_one_run,
     user_message_for,
 )
+from instructing_support import descriptions_in, faults_of, said_in_the_form
 
 from reanalysis_tool import spec_generator
 from reanalysis_tool.planned_hypotheses import HYPOTHESES_RULE, PlannedHypothesis
@@ -49,19 +48,6 @@ DATA_HEADING = (
     'the other numbers from "rows_used" of the "total_rows" rows of each file)\n'
 )
 CUT_NOTE = "[plan text truncated; remaining content not shown]"
-# Names by which a description could hand the model a method, as whole words.
-A_METHOD = re.compile(
-    r"\b(?:ols|regression|logit|logistic|probit|hc[0-3]|hac|nonrobust|robust|cluster(?:ed)?"
-    r"|differences? (?:of|in) means|t-statistic|t-test|t distribution|normal approximation"
-    r"|bootstrap|permutation|two-sided|one-sided)\b",
-    re.IGNORECASE,
-)
-# Words by which a description could say what to write where the plan is silent.
-ABOUT_A_SILENT_PLAN = re.compile(
-    r"\b(?:default|unless|otherwise|silent|if the plan (?:gives|states|says|names) "
-    r"(?:none|nothing|no)|if (?:none|not) (?:is )?(?:given|stated))\b",
-    re.IGNORECASE,
-)
 # Three descriptions in the class of an estimand use such a word, and each is
 # allowed as it stands here and in no other wording.  The first two say what the
 # field holds and give "not stated" for a silent plan.  The third names the value
@@ -96,60 +82,6 @@ def request_sent(project, model_service) -> dict:
     model_service.reply = reply_with([H1])
     start_one_run(project)
     return model_service.requests[0]
-
-
-def said_in_the_form(part, where: str):
-    """Every text of the form that is not the name or the type of a field.
-
-    The names of the fields, their types and the lists of required names say
-    what a reply looks like.  Any other text is prose that the model may read as
-    an instruction: a description, a title, a default, an example.
-    """
-    if isinstance(part, str):
-        yield where, part
-    elif isinstance(part, list):
-        for inner in part:
-            yield from said_in_the_form(inner, where)
-    elif isinstance(part, dict):
-        for key, value in part.items():
-            if key == "properties":
-                # A field may itself be named "description", so names are not keys here.
-                for name, inner in value.items():
-                    yield from said_in_the_form(inner, f"{where}.{name}")
-            elif key not in ("type", "required"):
-                yield from said_in_the_form(value, f"{where}/{key}")
-
-
-def descriptions_in(schema, where: str = "class"):
-    """Every description in a JSON schema that pydantic made from the classes."""
-    if isinstance(schema, list):
-        for inner in schema:
-            yield from descriptions_in(inner, where)
-    elif isinstance(schema, dict):
-        for key, value in schema.items():
-            if key == "description" and isinstance(value, str):
-                yield where, value
-            else:
-                yield from descriptions_in(value, f"{where}.{key}")
-
-
-def faults_of(texts) -> list[str]:
-    """The texts that name a method, speak of a silent plan, or join the two fields."""
-    faults = []
-    for where, text in texts:
-        # A description of one of the two fields may speak of its own subject.
-        about_one_field = re.search(
-            r"\.(?:reference_distribution|p_value_method)(?:/description)?$", where
-        )
-        if A_METHOD.search(text):
-            faults.append(f"{where} names a method: {text}")
-        if ABOUT_A_SILENT_PLAN.search(text) and NOT_STATED not in text:
-            faults.append(f"{where} says what to write for a silent plan: {text}")
-        if "reference distribution" in text.lower() and not about_one_field:
-            faults.append(f"{where} speaks of the reference distribution: {text}")
-        if re.search(r"p[-_ ]value", text, re.IGNORECASE) and "reference distribution" in text:
-            faults.append(f"{where} joins the p-value and the reference distribution: {text}")
-    return faults
 
 
 def test_the_search_finds_each_description_that_a_reviewer_s_wrong_version_sent():

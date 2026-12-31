@@ -12,6 +12,10 @@ A unit test cannot check what a language model does with these sentences.  The
 tests here check that the tool sends them, where they sit, and that no other
 sentence stands between the opening paragraph and the rules.  A person has to
 read the sentences themselves.
+
+Jake Bowers later approved two more sentences for the same paragraph.  They
+say that a field for which a rule gives a list of values takes one of the
+listed values.
 """
 
 from __future__ import annotations
@@ -22,6 +26,10 @@ USE_THE_PLANS_WORDS = (
     "Whatever you record from the plan, record it in the plan's own words wherever the "
     "plan gives them."
 )
+# Between the two, as approved later: a field with a list of values takes one of them.
+A_LISTED_VALUE_IS_WRITTEN_AS_LISTED = (
+    "Some rules below give a list of values. For those fields, write one of the listed values."
+)
 QUOTE_FOR_EACH_INTERPRETATION = (
     "When you interpret the plan, quote the words of the plan that support your "
     'interpretation in the field named "decision_notes", and say which outcome or '
@@ -29,6 +37,7 @@ QUOTE_FOR_EACH_INTERPRETATION = (
 )
 # The opening paragraph as Jake Bowers rewrote it ends with these words.
 END_OF_THE_OPENING = "in each field of that object."
+START_OF_THE_RULES = " Rules: 1. Where a field asks for a column"
 START_OF_RULE_9 = '9. In the field named "hypotheses"'
 REMINDER_IN_RULE_9 = (
     "Where the plan says what belongs in a field, write the plan's own words in that field."
@@ -49,19 +58,29 @@ def instructions_sent(tmp_path, monkeypatch) -> str:
     return " ".join(system["content"].split())
 
 
-def test_the_two_sentences_alone_stand_between_the_opening_and_the_rules(tmp_path, monkeypatch):
-    """Nothing before or after them may narrow them to one rule or take them back."""
+def test_the_approved_sentences_alone_stand_between_the_opening_and_the_rules(
+    tmp_path, monkeypatch,
+):
+    """Nothing before or after them may narrow them to one rule or take them back.
+
+    The paragraph holds the two sentences about the plan's words and, between
+    them, the two about a field with a list of values.
+    """
     sent = instructions_sent(tmp_path, monkeypatch)
     assert sent.count(END_OF_THE_OPENING) == 1
-    assert sent.count(" Rules: 1. Every column you reference") == 1
-    between = sent.split(END_OF_THE_OPENING)[1].split(" Rules: 1. Every column you reference")[0]
-    assert between.strip() == f"{USE_THE_PLANS_WORDS} {QUOTE_FOR_EACH_INTERPRETATION}"
+    assert sent.count(START_OF_THE_RULES) == 1
+    between = sent.split(END_OF_THE_OPENING)[1].split(START_OF_THE_RULES)[0]
+    assert between.strip() == (
+        f"{USE_THE_PLANS_WORDS} {A_LISTED_VALUE_IS_WRITTEN_AS_LISTED} "
+        f"{QUOTE_FOR_EACH_INTERPRETATION}"
+    )
 
 
 def test_each_sentence_is_sent_once(tmp_path, monkeypatch):
     """A second copy further down could differ from the first after an edit."""
     sent = instructions_sent(tmp_path, monkeypatch)
     assert sent.count(USE_THE_PLANS_WORDS) == 1
+    assert sent.count(A_LISTED_VALUE_IS_WRITTEN_AS_LISTED) == 1
     assert sent.count(QUOTE_FOR_EACH_INTERPRETATION) == 1
 
 

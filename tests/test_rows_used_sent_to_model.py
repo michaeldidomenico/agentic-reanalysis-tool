@@ -26,6 +26,15 @@ from whole_file_support import (
     request_sent,
 )
 
+# Two sentences of rule 1 name a number of a column, and each is allowed as it
+# stands here.  The first says what the summary gives for a column.  The second
+# judges whether a column is binary from "nunique_file", the count from every
+# row of the file, as rule 8 asks, and not from the sample values.
+WHAT_THE_SUMMARY_GIVES_IN_RULE_1 = (
+    'The schema summary gives the column\'s type, its "nunique_file" and its sample values.'
+)
+BINARY_EXAMPLE_IN_RULE_1 = 'If "nunique_file" is then above 2, do not choose the column for its name.'
+
 
 def test_the_request_holds_both_numbers_for_the_data_file(tmp_path, monkeypatch):
     """The real path, from the project's folder to the request."""
@@ -100,18 +109,26 @@ def test_no_sentence_of_the_two_earlier_versions_of_rule_8_is_sent(tmp_path, mon
             assert earlier not in sent[role], earlier
 
 
-def test_only_rule_8_says_how_many_values_a_column_takes(tmp_path, monkeypatch):
+def test_only_rules_1_and_8_say_how_many_values_a_column_takes(tmp_path, monkeypatch):
     """Against a sentence added to rule 1 or rule 7 that judges from the sample.
 
-    Outside rule 8 the instructions name none of the numbers of a column, and
-    speak of sample values once, in rule 1.  "constant" appears outside rule 8
-    only in "a constant effect", in the rule about hypotheses.
+    Rule 1 has two sentences that Jake Bowers approved, given above.  They tell
+    the model to compare a column with the plan, and they name "nunique_file",
+    the number computed from every row, for the example of a binary variable.
+    Each is taken out once, whole, so that the same words in any other sentence
+    are still found.  Outside those two sentences and rule 8 the instructions
+    name none of the numbers of a column and do not speak of sample values.
+    "constant" appears outside rule 8 only in "a constant effect", in the rule
+    about hypotheses.
     """
     system = request_sent(tmp_path, monkeypatch)["system"]
     rest = system.replace(RULE_8, "")
+    for approved in (WHAT_THE_SUMMARY_GIVES_IN_RULE_1, BINARY_EXAMPLE_IN_RULE_1):
+        assert rest.count(approved) == 1, approved
+        rest = rest.replace(approved, "")
     for name in ("nunique_sample", "nunique_file", "missing_pct", "missing_rows_file",
                  "rows_used", "total_rows"):
         assert name not in rest, name
-    assert rest.count("sample values") == 1
+    assert "sample values" not in rest
     assert rest.count("constant") == rest.count("a constant effect")
     assert "mostly missing" not in rest

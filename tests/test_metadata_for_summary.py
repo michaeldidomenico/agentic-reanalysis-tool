@@ -162,7 +162,9 @@ def test_model_is_told_how_to_match_columns_to_the_plan(project, sent_requests):
     to choose m13 for Eq13.  The phrases below are the fewest that carry the
     design.  A rewording that drops one of them drops a part of the design.
     The instructions already had the word "binary" in another rule, so the test
-    asks for the whole clause about a binary variable.
+    asks for the two whole sentences about a binary variable.  The second of
+    them names "nunique_file", the count from every row of the file, because a
+    value that is rare in the file may be absent from the sample values.
     """
     (metadata_of(project) / "data_dictionary.csv").write_text(DICTIONARY)
     start_one_run(project)
@@ -174,14 +176,29 @@ def test_model_is_told_how_to_match_columns_to_the_plan(project, sent_requests):
     # 2. A similar name is not enough.  The model compares values and records.
     assert "A similar name is a reason to consider a column, not a reason to choose it" in told
     assert (
-        "Compare the column's type and sample values in the schema summary with what"
-        " the plan says about the variable"
+        "Do not choose a column before you have compared it with what the plan says"
+        " about the variable."
     ) in told
-    assert "if the plan describes a binary variable and the column is not binary" in told
+    assert (
+        'The schema summary gives the column\'s type, its "nunique_file" and its sample values.'
+    ) in told
+    assert (
+        "For example, the plan may describe a binary variable."
+        ' If "nunique_file" is then above 2, do not choose the column for its name.'
+    ) in told
     assert 'write which column you chose and why in the field named "decision_notes"' in told
     # 3. The model may decide that no column fits, and must say so.  The tests in
-    # test_analyses_left_out.py cover how it says so.
-    assert "If no column fits, leave that analysis out" in told
+    # test_analyses_left_out.py cover how it says so.  A covariate with no column
+    # does not cost the analysis: the model leaves the covariate out and says so.
+    assert (
+        "If no column fits the outcome or the treatment, leave that analysis out, as rule 7 says."
+        " Do the same if no column fits a variable that the plan's design requires."
+    ) in told
+    assert (
+        "If no column fits a covariate, keep the analysis."
+        ' Leave that covariate out of "covariates", and say so in the field named'
+        ' "decision_notes".'
+    ) in told
     assert "analyses_left_out" in told
 
 
