@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import re
 
+import approved_rules
 import pytest
 from hypotheses_support import (
     H1,
@@ -28,23 +29,36 @@ from hypotheses_support import (
     start_one_run,
 )
 
-RULE_3 = (
-    'In the field named "model_family", write the estimator that the plan names for this '
-    "estimand, in the plan's words. If the plan names none, write exactly \"not stated\"."
+# Rules 3 and 4 as Jake Bowers read and rewrote them, without their numbers.
+RULE_3 = approved_rules.RULE_3.removeprefix("3. ")
+RULE_4 = approved_rules.RULE_4.removeprefix("4. ")
+# Rule 3 now says that an estimator need not be a regression model, and gives one
+# example of a calculation.  The example tells the model what kind of thing
+# belongs in the field.  It does not tell the model what to write for a silent
+# plan, so it is not a default.  It may stand in these two sentences and nowhere
+# else in rule 3.
+EXAMPLE_IN_RULE_3 = (
+    "For example, a difference of means, used to estimate the average treatment effect, "
+    'is a simple calculation that belongs in the "model_family" field.'
 )
-RULE_4 = (
-    'In the field named "vcov_type", write the kind of standard error that the plan names: '
-    '"nonrobust", "HC0", "HC1", "HC2", "HC3" or "cluster". If the plan names another kind, '
-    "write the plan's words for it. If the plan asks for robust standard errors and does not "
-    'say which kind, write "robust". If the plan says nothing about standard errors, write '
-    'exactly "not stated".'
+# Rule 7 names the column that records clusters as a column that a design may
+# require.  That is a fact about the data, not a kind of standard error.
+CLUSTERS_IN_RULE_7 = (
+    "So is the column that records the cluster of each unit in a cluster-randomized design."
+)
+# Rule 9 lists a difference in means among its examples of a test statistic.
+STATISTICS_IN_RULE_9 = (
+    "Some examples are a difference in means, a t-statistic, an M-statistic with a Huber "
+    "score function, a Wilcoxon rank sum statistic, and a Stephenson rank statistic."
 )
 KINDS = ["nonrobust", "HC0", "HC1", "HC2", "HC3", "cluster"]
 # Names by which a text could hand the model an estimator or a kind.  They are
 # compared as whole words, without regard to capital letters, so that the "ols"
 # in "controls" does not count.
 A_METHOD = re.compile(
-    r"\b(?:ols|logit|logistic|probit|hc[0-3]|hac|nonrobust|cluster|clustered)\b", re.IGNORECASE
+    r"\b(?:ols|logit|logistic|probit|hc[0-3]|hac|nonrobust|cluster|clustered"
+    r"|differences? (?:of|in) means)\b",
+    re.IGNORECASE,
 )
 
 
@@ -107,11 +121,20 @@ def test_rules_3_and_4_are_sent_in_the_words_that_were_decided(request_sent):
     assert rule(request_sent, 4) == RULE_4
 
 
-def test_rule_3_asks_for_not_stated_and_names_no_estimator(request_sent):
+def test_rule_3_asks_for_not_stated_and_names_an_estimator_only_as_an_example(request_sent):
+    """The one estimator that rule 3 names stands in its example and nowhere else.
+
+    The sentence that says what to write for a silent plan must still name no
+    estimator.  A rule that said "if the plan states none, use a difference of
+    means" would hold the same words and would be a default again.
+    """
     rule_3 = rule(request_sent, 3)
     assert '"model_family"' in rule_3
-    assert f'"{NOT_STATED}"' in rule_3
-    assert A_METHOD.findall(rule_3) == []
+    assert rule_3.count(EXAMPLE_IN_RULE_3) == 1
+    assert A_METHOD.findall(EXAMPLE_IN_RULE_3) == ["difference of means"]
+    rest_of_rule_3 = rule_3.replace(EXAMPLE_IN_RULE_3, "")
+    assert f'"{NOT_STATED}"' in rest_of_rule_3
+    assert A_METHOD.findall(rest_of_rule_3) == []
 
 
 def test_rule_4_lists_each_kind_once(request_sent):
@@ -156,12 +179,20 @@ def test_nothing_else_in_the_request_names_an_estimator_or_a_kind(request_sent):
     """The default must not move to another rule, to the other message, or to the form.
 
     Rule 4 lists the kinds, and the tests above say what it may do with them.
-    Everything else that is sent is searched here: both messages, and the form
-    with its descriptions.  (H1, whose test statistic uses HC2 standard errors,
-    is in the made-up reply and not in the request.)
+    Three other sentences may name a method, and each is given above with the
+    reason: the example of a calculation in rule 3, the clusters of a design in
+    rule 7, and the examples of a test statistic in rule 9.  None of them says
+    what to write for a silent plan.  Each is taken out once, whole, so that
+    the same words in any other sentence are still found.  Everything else that
+    is sent is searched here: both messages, and the form with its
+    descriptions.  (H1, whose test statistic uses HC2 standard errors, is in
+    the made-up reply and not in the request.)
     """
     messages = " ".join(" ".join(m["content"].split()) for m in request_sent["messages"])
     rule_4 = rule(request_sent, 4)
-    assert messages.count(rule_4) == 1
-    rest = messages.replace(rule_4, "") + json.dumps(request_sent["response_format"])
+    rest = messages
+    for allowed in (rule_4, EXAMPLE_IN_RULE_3, CLUSTERS_IN_RULE_7, STATISTICS_IN_RULE_9):
+        assert rest.count(allowed) == 1, allowed
+        rest = rest.replace(allowed, "")
+    rest += json.dumps(request_sent["response_format"])
     assert A_METHOD.findall(rest) == []

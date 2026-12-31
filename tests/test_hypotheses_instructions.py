@@ -14,6 +14,7 @@ show what a rule tells a model to do.  The rule is `HYPOTHESES_RULE` in
 from __future__ import annotations
 
 import pytest
+from approved_rules import RULE_9
 from hypotheses_support import (
     EVERY_PART,
     H1,
@@ -27,6 +28,13 @@ from hypotheses_support import (
 
 from reanalysis_tool.planned_hypotheses import HYPOTHESES_RULE
 from reanalysis_tool.spec_generator import AnalysisSpec
+
+# The one sentence of rule 9 that may hold the word "default".
+AGAINST_THE_SOFTWARE_S_DEFAULT = (
+    "If the plan says only which software the researchers will use, such as \"We will use "
+    "the reg command in Stata\", write those words and do not add what the software does by "
+    "default."
+)
 
 
 @pytest.fixture
@@ -87,11 +95,15 @@ def test_the_rule_about_hypotheses_is_sent_and_explains_every_part(request_sent)
     """The model receives the rule, and the rule names each part of an entry.
 
     This guards against a part of the form that the instructions never explain,
-    and against a rule that is written and never sent.
+    and against a rule that is written and never sent.  So the parts are looked
+    for in the request that the tool sent, and the rule that is sent is the one
+    that Jake Bowers approved (`approved_rules.py`).
     """
-    assert " ".join(HYPOTHESES_RULE.split()) in instructions(request_sent)
+    sent = instructions(request_sent)
+    assert " ".join(HYPOTHESES_RULE.split()) in sent
+    assert RULE_9 in sent
     for part in sorted(EVERY_PART):
-        assert f"- {part}:" in HYPOTHESES_RULE, f"the rule never explains `{part}`"
+        assert sent.count(f"- {part}:") == 1, f"the rule sent does not explain `{part}` once"
 
 
 def test_the_rule_offers_the_model_s_label_and_no_default(request_sent):
@@ -107,6 +119,15 @@ def test_the_rule_offers_the_model_s_label_and_no_default(request_sent):
     hold every right phrase and still say the opposite.  So this test checks
     two things only.  The rule gives the model the label, and it does not use
     the word by which rules 3 and 4 once offered a default.
+
+    The approved rule uses that word once, and against a default: a plan that
+    says only which software the researchers will use is recorded in those
+    words, and the model must "not add what the software does by default".
+    That one sentence is taken out before the search, in the constant and in
+    the rule that is sent.
     """
-    assert f'"{NOT_STATED}"' in HYPOTHESES_RULE
-    assert "default" not in HYPOTHESES_RULE.lower()
+    for rule_9 in (HYPOTHESES_RULE, instructions(request_sent).split(" 9. ")[1]):
+        rule_9 = " ".join(rule_9.split())
+        assert f'"{NOT_STATED}"' in rule_9
+        assert rule_9.count(AGAINST_THE_SOFTWARE_S_DEFAULT) == 1
+        assert "default" not in rule_9.replace(AGAINST_THE_SOFTWARE_S_DEFAULT, "").lower()

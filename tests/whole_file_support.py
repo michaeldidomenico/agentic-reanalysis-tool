@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 
+import approved_rules
 import numpy as np
 import pandas as pd
 from hypotheses_support import H1, new_project, reply_with, stand_in_model_service, start_one_run
@@ -19,23 +20,8 @@ from rows_sampled_support import N_DRAWN, N_FIRST
 from reanalysis_tool.spec_generator import format_schema_summary
 from reanalysis_tool.summary_rows import rows_for_summary
 
-# Rule 8 as Jake Bowers approved it on 2026-12-31.
-RULE_8 = (
-    "8. For each column, the schema summary gives two numbers that are computed from every "
-    'row of the file. "nunique_file" is the number of distinct values in the column, not '
-    'counting missing values. "missing_rows_file" is the number of rows in which the column '
-    "has no value. The other numbers of a column, and its sample values, are computed only "
-    'from the rows counted in "rows_used": the first 10 rows of the file and a random sample '
-    "of the other rows. A value that is rare in the file may be absent from the sample "
-    'values. So use "nunique_file" and "missing_rows_file", not the sample values, when you '
-    "decide how many values a column takes, for example whether it is binary. Use them also "
-    "when you decide whether a column has the same value in every row, as rule 7 asks. A "
-    'column has the same value in every row when "nunique_file" is 1 and '
-    '"missing_rows_file" is 0. When "nunique_file" is 1 and "missing_rows_file" is above 0, '
-    "the rows with no value may be the second value of the column, for example a treatment "
-    "recorded as 1 or left blank. Do not leave an analysis out because of such a column. "
-    'Describe the column in the field named "decision_notes".'
-)
+# Rule 8 as Jake Bowers read and rewrote it.  `approved_rules.py` holds all nine rules.
+RULE_8 = approved_rules.RULE_8
 
 # The text between the title of the summary and the summary, in the user message.
 HEADING_AFTER_TITLE = (
@@ -87,6 +73,9 @@ EARLIER_PARTS = (
     "missing_pct_file",
     "is constant in the whole file",
     "which is a reason to leave the analysis out",
+    # The third version did not say which numbers "the other numbers" are.  Rule 8
+    # now names the three: "missing_pct", "nunique_sample" and "sample_values".
+    "The other numbers of a column",
 )
 N_ROWS_IN_PROJECT = 1500
 

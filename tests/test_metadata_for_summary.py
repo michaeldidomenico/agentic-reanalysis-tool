@@ -177,8 +177,8 @@ def test_model_is_told_how_to_match_columns_to_the_plan(project, sent_requests):
         "Compare the column's type and sample values in the schema summary with what"
         " the plan says about the variable"
     ) in told
-    assert "If the plan describes a binary variable and the column is not binary" in told
-    assert 'record the choice and its reason in the field named "decision_notes"' in told
+    assert "if the plan describes a binary variable and the column is not binary" in told
+    assert 'write which column you chose and why in the field named "decision_notes"' in told
     # 3. The model may decide that no column fits, and must say so.  The tests in
     # test_analyses_left_out.py cover how it says so.
     assert "If no column fits, leave that analysis out" in told

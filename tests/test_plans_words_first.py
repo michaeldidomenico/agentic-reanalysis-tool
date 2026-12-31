@@ -27,9 +27,12 @@ QUOTE_FOR_EACH_INTERPRETATION = (
     'interpretation in the field named "decision_notes", and say which outcome or '
     "hypothesis the quotation is about."
 )
-END_OF_THE_OPENING = "JSON analysis specification."
+# The opening paragraph as Jake Bowers rewrote it ends with these words.
+END_OF_THE_OPENING = "in each field of that object."
 START_OF_RULE_9 = '9. In the field named "hypotheses"'
-REMINDER_IN_RULE_9 = "Where the plan gives a part, write it in the plan's words."
+REMINDER_IN_RULE_9 = (
+    "Where the plan says what belongs in a field, write the plan's own words in that field."
+)
 
 
 def instructions_sent(tmp_path, monkeypatch) -> str:

@@ -27,6 +27,9 @@ NOT_REPORTED = "not reported"
 ITEMS = (
     "hypothesis_tested",
     "test_statistic",
+    # What the statistic is compared with.  It stands between the statistic and
+    # the p-value, as it does in a test, and it is not the way of getting the p-value.
+    "reference_distribution",
     "p_value_method",
     "sidedness",
     "significance_level",
@@ -38,14 +41,17 @@ EVERY_PART = {"label", "statement", "outcomes", *ITEMS}
 
 VOTED = {"outcome_column": "m1", "treatment_column": "treat", "model_family": "OLS"}
 
-# The plan says everything about this hypothesis.
+# The plan says everything about this hypothesis.  In each made-up hypothesis the
+# reference distribution differs from the way of getting the p-value, so a tool
+# that copies one into the other, or swaps the two, saves something else.
 H1 = {
     "label": "H1",
     "statement": "Good news about the incumbent raises the share who vote for the incumbent.",
     "outcomes": ["vote for the incumbent (M1)"],
     "hypothesis_tested": "The average treatment effect of good news on M1 is zero.",
     "test_statistic": "t-statistic of the difference in means, with HC2 standard errors",
-    "p_value_method": "randomization inference with 2000 draws of the assignment",
+    "reference_distribution": "randomization distribution from 2000 permuted assignments",
+    "p_value_method": "share of the permuted assignments with a statistic at least as large",
     "sidedness": "one-sided, in the direction of a positive effect",
     "significance_level": "0.05",
     "multiple_testing_adjustment": "Benjamini-Hochberg across H1 to H4",
@@ -79,7 +85,8 @@ H3 = {
         "for each tau from 0 to 1 in steps of 0.05."
     ),
     "test_statistic": "Stephenson rank statistic with s = 6",
-    "p_value_method": "exact permutation distribution within blocks",
+    "reference_distribution": "exact permutation distribution within blocks",
+    "p_value_method": "proportion of the assignments with a statistic at least as large",
     "sidedness": "one-sided, against effects larger than tau",
     "significance_level": "5 percent",
     "multiple_testing_adjustment": "none",
@@ -98,6 +105,7 @@ H10 = {
     "outcomes": ["answer to question Eq13"],
     "hypothesis_tested": "No difference in means between the two groups.",
     "test_statistic": "two-sample t-statistic",
+    "reference_distribution": "t distribution with n - 2 degrees of freedom",
     "p_value_method": NOT_STATED,
     "sidedness": "two-sided",
     "significance_level": "0.05",

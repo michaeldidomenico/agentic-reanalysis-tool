@@ -292,7 +292,8 @@ def test_the_model_is_told_when_to_leave_an_analysis_out(project, model_service)
     ) in told
     assert "no column for the outcome" in told
     assert "no column for the treatment" in told
-    assert "blocks or strata" in told
+    assert ("The column that records the block or stratum of each unit in a blocked "
+            "design is such a variable") in told
     # A summary with no analysis is allowed.
     assert 'If no analysis can be done, return an empty list for "estimands"' in told
     # What the model decides from that a column has the same value in every row.
