@@ -39,11 +39,11 @@ TEST_ITEMS = (
 )
 
 HYPOTHESES_RULE = f"""\
-9. List in hypotheses every hypothesis that the plan states, in the plan's order, one entry \
-for each. List a hypothesis whether or not the data allow its test: a hypothesis whose \
-analysis is in analyses_left_out still belongs in hypotheses. If the plan states no \
-hypothesis, for example because the study is exploratory, return an empty list for \
-hypotheses. Do not make a hypothesis from an outcome, a research question or an estimand \
+9. In the field named "hypotheses", list every hypothesis that the plan states, in the \
+plan's order, one entry for each. List a hypothesis whether or not the data allow its test: \
+a hypothesis whose analysis is in the field named "analyses_left_out" still belongs in \
+"hypotheses". If the plan states no hypothesis, for example because the study is \
+exploratory, return an empty list for "hypotheses". Do not make a hypothesis from an outcome, a research question or an estimand \
 that the plan does not state as a hypothesis.
 Each entry records only what the plan states about that hypothesis and its test. Rules 3 and \
 4 do not apply here: this rule has no fallback value. Where the plan does not give a part, \
