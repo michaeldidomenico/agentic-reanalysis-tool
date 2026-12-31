@@ -284,7 +284,10 @@ def test_the_model_is_told_when_to_leave_an_analysis_out(project, model_service)
     assert messages[0]["role"] == "system"
     told = " ".join(messages[0]["content"].split())
     # What to leave out, and where to say so.
-    assert "do not list it in estimands. List it in analyses_left_out instead" in told
+    assert (
+        'do not list it in the field named "estimands". '
+        'List it in the field named "analyses_left_out" instead'
+    ) in told
     assert "no column for the outcome" in told
     assert "no column for the treatment" in told
     assert "blocks or strata" in told

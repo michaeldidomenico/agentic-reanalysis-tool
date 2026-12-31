@@ -318,29 +318,31 @@ the column, look for the best column yourself. A similar name is a reason to con
 not a reason to choose it. Compare the column's type and sample values in the schema summary \
 with what the plan says about the variable. If the plan describes a binary variable and the column is not binary, do not choose the \
 column for its name. Do the same if the files say that the column measures something else. \
-Record each such choice and its reason in decision_notes. If no column fits, leave that \
-analysis out, as rule 7 says.
+Record each such choice and its reason in the field named "decision_notes". If no column \
+fits, leave that analysis out, as rule 7 says.
 2. Be explicit about exclusion rules — map each to a real column and concrete operation.
 3. If the plan is ambiguous about model family, default to "OLS" for continuous outcomes \
-and "logistic" for binary outcomes. Note ambiguity in decision_notes.
+and "logistic" for binary outcomes. Note ambiguity in the field named "decision_notes".
 4. If the plan mentions robust standard errors but doesn't specify which kind, use "HC2".
 5. Create **one separate estimand entry per distinct outcome or analysis** in the plan.
    Even when multiple outcomes share the same model, covariates, and fixed effects,
-   each must be its own object in the estimands array. Never collapse multiple
-   outcomes into a single estimand or bury secondary outcomes in the notes field.
+   each must be its own object in the array of the field named "estimands". Never collapse
+   multiple outcomes into a single estimand or bury secondary outcomes in the field
+   named "notes".
 6. Return ONLY valid JSON matching the provided JSON schema — no commentary.
-7. If an analysis of the plan cannot be done with these data, do not list it in estimands. \
-List it in analyses_left_out instead: name the analysis in the plan's words and give the \
-reason. Leave an analysis out when the data have no column for the outcome, no column for the \
+7. If an analysis of the plan cannot be done with these data, do not list it in the field \
+named "estimands". List it in the field named "analyses_left_out" instead: name the analysis \
+in the plan's words and give the reason. Leave an analysis out when the data have no column for the outcome, no column for the \
 treatment, or no column for a variable that the plan's design requires. The blocks or strata \
 of a blocked design are such a variable. Do not put a column that measures something else in \
-its place. If no analysis can be done, return an empty list of estimands and an empty string \
-for primary_outcome. If every analysis can be done, return an empty list for analyses_left_out.
+its place. If no analysis can be done, return an empty list for "estimands" and an empty \
+string for the field named "primary_outcome". If every analysis can be done, return an empty \
+list for "analyses_left_out".
 8. The schema summary shows at most the first 1000 rows of each file. When a file has more \
 rows than that, a column that looks constant or mostly missing in the summary may differ in \
 the rest of the file. A binary variable of the plan may look constant in those rows. So do \
-not leave the analysis out for that reason alone. Say what you saw in decision_notes, so that \
-the analyst checks the whole data.
+not leave the analysis out for that reason alone. Say what you saw in the field named \
+"decision_notes", so that the analyst checks the whole data.
 """ + HYPOTHESES_RULE
 
 
