@@ -24,8 +24,10 @@ import approved_rules
 import pytest
 from hypotheses_support import H1, new_project, reply_with, stand_in_model_service, start_one_run
 
-# Words of the earlier instructions that Jake Bowers removed.  Each is given
-# with the reason, because a later writer may want one of them back.
+# Wordings that Jake Bowers took out.  Most stood in the instructions that the
+# tool sent before.  Two never reached the code: "seeks to reject" and "constant
+# within a block" stood only in drafts that he read and turned down.  Each is
+# given with the reason, because a later writer may want one of them back.
 REMOVED = {
     "research methods compiler": "the opening now says what the model reads and records",
     "seeks to reject": "a test does not seek; the entry now says null hypothesis",
@@ -62,16 +64,21 @@ def instructions(request_sent) -> str:
     return " ".join(system["content"].split())
 
 
-def test_the_approved_text_was_copied_whole():
-    """A check of the copy in `approved_rules.py`, so that the tests below mean something.
+def test_the_tests_copy_of_the_text_has_nine_numbered_rules_one_long_dash_and_no_old_wording():
+    """A guard on `approved_rules.py`.  It passes before and after the implementation.
 
-    A rule that lost its number, or a long dash that became three hyphens,
-    would make every test below compare with the wrong text.
+    It does not compare the copy with the file that Jake Bowers approved: that
+    file is not in the repository.  It checks four things that a damaged copy
+    would lack, because every test below compares with the copy.  Each rule
+    begins with its number.  Each constant is one line with single spaces.
+    Rule 6 has its long dash, and no dash became three hyphens.  No wording
+    that he removed is in the copy.
     """
     assert [rule[:3] for rule in approved_rules.RULES] == [f"{n}. " for n in range(1, 10)]
     for text in (approved_rules.OPENING, approved_rules.PLANS_WORDS, *approved_rules.RULES):
         assert text == " ".join(text.split())
     assert approved_rules.WHOLE_INSTRUCTIONS.count("\u2014") == 1
+    assert approved_rules.RULE_6.count("\u2014") == 1
     assert "---" not in approved_rules.WHOLE_INSTRUCTIONS
     for removed in REMOVED:
         assert removed not in approved_rules.WHOLE_INSTRUCTIONS, removed

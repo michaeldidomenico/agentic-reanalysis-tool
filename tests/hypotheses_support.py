@@ -1,7 +1,7 @@
 """Made-up replies and a stand-in model service for the tests about hypotheses.
 
-Two test files use these: one about the replies that the tool accepts, and one
-about what the tool tells the model.  Nothing here uses the network.
+Several test files use these: some about the replies that the tool accepts,
+and some about what the tool tells the model.  Nothing here uses the network.
 """
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from openai.resources.chat.completions import Completions
 from reanalysis_tool.cli import main
 from reanalysis_tool.config import load_config
 from reanalysis_tool.orchestrator import run_with_agents
+from reanalysis_tool.spec_generator import extract_analysis_spec
 
 DATA = "m1,m3,treat\n1,2,0\n0,1,1\n"
 
@@ -178,3 +179,31 @@ def reply_with(hypotheses, estimands=(VOTED,), left_out=()) -> dict:
         "analyses_left_out": list(left_out),
         "hypotheses": hypotheses,
     }
+
+
+# A summary of one data file with one column, as `compact_schema_summary` makes it.
+SCHEMA = {
+    "n_files": 1,
+    "files": [{
+        "filename": "data.csv", "format": "csv", "total_rows": 2, "rows_used": 2,
+        "columns": [{
+            "name": "m1", "dtype": "int64", "missing_pct": 0.0, "nunique_sample": 2,
+            "nunique_file": 2, "missing_rows_file": 0, "sample_values": [1, 0],
+        }],
+    }],
+}
+
+
+def user_message_for(project: Path, model_service, plan: str, description: str) -> str:
+    """The user message that the tool builds from a plan and a text about the data.
+
+    The made-up project of `new_project` has an empty plan and no file that
+    describes the data.  A test that needs a plan or such a text calls the
+    function that builds the request, as the tool does, and reads what was sent.
+    """
+    model_service.reply = reply_with([H1])
+    extract_analysis_spec(
+        load_config(project / "config.yaml"), plan, SCHEMA, data_description=description,
+    )
+    (user,) = [m["content"] for m in model_service.requests[-1]["messages"] if m["role"] == "user"]
+    return user

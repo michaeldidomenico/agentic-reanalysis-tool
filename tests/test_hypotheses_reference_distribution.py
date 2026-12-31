@@ -161,17 +161,3 @@ def test_the_fields_keep_the_order_of_the_rule_wherever_they_are_listed(project,
     assert places == sorted(places)
     assert list(PlannedHypothesis.model_fields) == ORDER
     assert list(summary_file(workspace)["hypotheses"][0]) == ORDER
-
-
-def test_nothing_describes_the_p_value_s_method_as_the_reference_distribution():
-    """The earlier rule said: "how the plan gets the p-value from the statistic, that
-    is, the reference distribution".
-
-    The request that is sent is searched in `test_instructions_as_approved.py`.
-    Here the class is searched, with any description of its fields.  A reader
-    of the code learns from those what each field holds.
-    """
-    described = " ".join(json.dumps(PlannedHypothesis.model_json_schema()).split())
-    assert "that is, the reference distribution" not in described
-    about_the_method = PlannedHypothesis.model_fields["p_value_method"].description or ""
-    assert "is the reference distribution" not in " ".join(about_the_method.split())
