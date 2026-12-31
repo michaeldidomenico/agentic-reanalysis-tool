@@ -48,8 +48,9 @@ outcome, a research question or an estimand that the plan does not state as a hy
 Each entry records only what the plan states about that hypothesis and its test. Each entry \
 has the fields listed at the end of this rule. This rule calls them the parts of the entry. \
 Rules 3 and 4 do not apply here: this rule has no fallback value. Where the plan does not \
-give a part, write exactly "{NOT_STATED}". For the field named "outcomes" write a list that \
-holds only "{NOT_STATED}". Write \
+give a part, write exactly "{NOT_STATED}". The field named "outcomes" holds a list. So where \
+the plan does not name the outcomes of a hypothesis, write a list that holds only \
+"{NOT_STATED}". Write \
 "none" only when the plan itself says that the researchers will not do it, for example "we make no \
 adjustment for multiple comparisons". A plan that says nothing about an adjustment gets \
 "{NOT_STATED}", not "none". Do not infer one part from another, from common practice, from \
