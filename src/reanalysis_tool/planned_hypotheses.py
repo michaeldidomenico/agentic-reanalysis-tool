@@ -47,7 +47,7 @@ exploratory, return an empty list for "hypotheses". Do not make a hypothesis fro
 outcome, a research question or an estimand that the plan does not state as a hypothesis.
 Each entry records only what the plan states about that hypothesis and its test. Each entry \
 has the fields listed at the end of this rule. This rule calls them the parts of the entry. \
-Rules 3 and 4 do not apply here: this rule has no fallback value. Where the plan does not \
+Where the plan does not \
 give a part, write exactly "{NOT_STATED}". The field named "outcomes" holds a list. So where \
 the plan does not name the outcomes of a hypothesis, write a list that holds only \
 "{NOT_STATED}". Some parts name a procedure that a plan may decline to use, such as an \

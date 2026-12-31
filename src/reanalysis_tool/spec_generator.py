@@ -13,9 +13,11 @@ from reanalysis_tool.config import Config
 from reanalysis_tool.planned_hypotheses import (
     HYPOTHESES_RULE,
     HYPOTHESIS_FORM,
+    NOT_STATED,
     PlannedHypothesis,
     read_hypotheses,
 )
+from reanalysis_tool.stated_methods import fill_what_the_reply_left_out
 
 # ---------------------------------------------------------------------------
 # Canonical Analysis Spec Models
@@ -59,8 +61,12 @@ class EstimandSpec(BaseModel):
     treatment_column: str = Field(
         default="", description="Primary independent variable or regressor"
     )
+    # Where the plan is silent both fields below say "not stated".  The tool
+    # supplies no estimator and no kind of standard error: each analyst agent
+    # chooses, and the variation among their choices is studied.
     model_family: str = Field(
-        description="Model type: OLS, logistic, mixed-effects, survival, etc."
+        default=NOT_STATED,
+        description="The estimator that the plan names, in the plan's words, or 'not stated'",
     )
     covariates: list[str] = Field(
         default_factory=list, description="Control variables to include in the model"
@@ -69,8 +75,11 @@ class EstimandSpec(BaseModel):
         default_factory=list, description="Fixed-effect groupings, if any"
     )
     vcov_type: str = Field(
-        default="nonrobust",
-        description="Variance estimator: nonrobust, HC1, HC2, HC3, cluster",
+        default=NOT_STATED,
+        description=(
+            "The kind of standard error that the plan names; 'robust' if the plan asks "
+            "for robust standard errors of no named kind; 'not stated' if it says nothing"
+        ),
     )
     cluster_variable: str | None = Field(
         default=None, description="Cluster variable when vcov_type == 'cluster'"
@@ -266,7 +275,7 @@ _SPEC_JSON_SCHEMA = {
             "type": "array",
             "items": {
                 "type": "object",
-                "required": ["outcome_column", "model_family"],
+                "required": ["outcome_column", "model_family", "vcov_type"],
                 "additionalProperties": False,
                 "properties": {
                     "outcome_column": {"type": "string"},
@@ -274,10 +283,9 @@ _SPEC_JSON_SCHEMA = {
                     "model_family": {"type": "string"},
                     "covariates": {"type": "array", "items": {"type": "string"}},
                     "fixed_effects": {"type": "array", "items": {"type": "string"}},
-                    "vcov_type": {
-                        "type": "string",
-                        "enum": ["nonrobust", "HC0", "HC1", "HC2", "HC3", "cluster"],
-                    },
+                    # Any text, not a list of kinds: a plan may name HAC, CR2
+                    # or a bootstrap, and a silent plan gets "not stated".
+                    "vcov_type": {"type": "string"},
                     "cluster_variable": {"type": ["string", "null"]},
                     "exclusion_rules": {
                         "type": "array",
@@ -338,9 +346,13 @@ say that the column measures something else. The plan or those files may not nam
 for a variable. When you choose that column yourself, record the choice and its reason in the \
 field named "decision_notes". If no column fits, leave that analysis out, as rule 7 says.
 2. Be explicit about exclusion rules — map each to a real column and concrete operation.
-3. If the plan is ambiguous about model family, default to "OLS" for continuous outcomes \
-and "logistic" for binary outcomes. Note ambiguity in the field named "decision_notes".
-4. If the plan mentions robust standard errors but doesn't specify which kind, use "HC2".
+3. In the field named "model_family", write the estimator that the plan names for this \
+estimand, in the plan's words. If the plan names none, write exactly "not stated".
+4. In the field named "vcov_type", write the kind of standard error that the plan names: \
+"nonrobust", "HC0", "HC1", "HC2", "HC3" or "cluster". If the plan names another kind, write \
+the plan's words for it. If the plan asks for robust standard errors and does not say which \
+kind, write "robust". If the plan says nothing about standard errors, write exactly \
+"not stated".
 5. Create **one separate estimand entry for each outcome or analysis** of the plan that
    these data allow. Rule 7 says what to do with the others.
    Even when multiple outcomes share the same model, covariates, and fixed effects,
@@ -454,6 +466,9 @@ def extract_analysis_spec(
                 # The note is the tool's account of its own repairs.  A model
                 # service that does not enforce the form could send one.
                 data.pop("hypotheses_note", None)
+            # Here and not in the classes above: those also read a summary
+            # file saved earlier, and such a file is not to be rewritten.
+            data = fill_what_the_reply_left_out(data)
             spec = AnalysisSpec.model_validate(data)
             if plan_id:
                 spec.plan_id = plan_id
