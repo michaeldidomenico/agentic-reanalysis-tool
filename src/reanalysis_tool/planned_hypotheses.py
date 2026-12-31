@@ -71,16 +71,17 @@ that the test may reject.
 - outcomes: the outcomes that the hypothesis is about, named as the plan names them, not as \
 columns.
 - hypothesis_tested: the hypothesis that the plan's test may reject, in the plan's words and \
-in full detail. Where the plan says them, give the quantity that the hypothesis is about \
-and the value or range of values that it gives that quantity. The plan decides both: for example "the ATE is zero", "the ATT is zero", "the \
-ATE is 5", "the ATE is no smaller than 2", "no unit would have shown any change under \
-treatment" (the sharp null hypothesis of no effects), or a set of hypothesized effects, such \
-as "a constant effect of tau for every unit, for each tau from -1 to 1". If the plan names \
-the units, arms or subgroup compared, keep those words here. Do not fit the plan's \
-hypothesis to one of these examples, and do not decide what it is from the test statistic or \
-from the way of getting the p-value. If the plan says only "no difference" or "no effect", \
-write those words. If the plan gives the statement and never says what its test may reject, \
-write "{NOT_STATED}". Do not turn the statement into a hypothesis of no effect.
+in full detail. Where the plan says them, give the quantity that the hypothesis is about and \
+the value or range of values that it gives that quantity. The plan decides both: for example \
+"the ATE is zero", "the ATT is zero", "the ATE is 5", "the ATE is no smaller than 2", "no \
+unit would have shown any change under treatment" (the sharp null hypothesis of no effects), \
+or a set of hypothesized effects, such as "a constant effect of tau for every unit, for each \
+tau from -1 to 1". If the plan names the units, arms or subgroup compared, keep those words \
+here. Do not fit the plan's hypothesis to one of these examples, and do not decide what it \
+is from the test statistic or from the way of getting the p-value. If the plan says only "no \
+difference" or "no effect", write those words. If the plan gives the statement and never \
+says what its test may reject, write "{NOT_STATED}". Do not turn the statement into a \
+hypothesis of no effect.
 - test_statistic: the quantity computed from the data and compared with its reference \
 distribution, with any value that the plan fixes for it: for example a difference in means, \
 a t-statistic with the standard error that the plan names, a Wilcoxon rank sum statistic, or \
