@@ -52,6 +52,11 @@ REMOVED = {
         "rule 1 now leaves an analysis out for the outcome, the treatment or a variable of the "
         "design, and keeps it when only a covariate has no column"
     ),
+    'When "nunique_file" is 1 and "missing_rows_file" is above 0, the rows with no value may be '
+    "the second value of the column, for example a treatment recorded as 1 or left blank.": (
+        "an empty cell in a treatment column is usually a missing value, so rule 8 now says that "
+        "the model does not know the value of such rows and that the column has one known value"
+    ),
 }
 
 

@@ -144,10 +144,13 @@ def test_two_missing_rows_in_50000_are_reported_as_2_and_49998_as_49998(long_sum
 
 
 def test_a_treatment_recorded_as_1_or_left_blank_has_one_value_and_missing_rows(long_summary):
-    """Rule 8 tells the model that the blank rows of such a column may be its second value.
+    """Rule 8 tells the model that it does not know the value of the blank rows of such a column.
 
-    The model can tell this column from `always_zero` only by the number of
-    rows with no value: 50,000 - 300 = 49,700 here, and 0 there.
+    Unless the plan or a file that describes the data says that an empty cell
+    records a second value, the model treats the column as it treats
+    `always_zero`, and writes both numbers in its reason.  The two columns
+    differ only in the number of rows with no value: 50,000 - 300 = 49,700
+    here, and 0 there.
     """
     assert whole_file_numbers(long_summary, "one_or_blank") == (1, 49_700)
 

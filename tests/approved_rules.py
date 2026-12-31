@@ -134,10 +134,13 @@ RULE_8 = (
     "values, when you decide how many values a column takes, for example whether it is binary. "
     "Use them also when you decide whether a column has the same value in every row, as rule 7 "
     'asks. A column has the same value in every row when "nunique_file" is 1 and '
-    '"missing_rows_file" is 0. When "nunique_file" is 1 and "missing_rows_file" is above 0, the '
-    "rows with no value may be the second value of the column, for example a treatment recorded "
-    "as 1 or left blank. Do not leave an analysis out because of such a column. Describe the "
-    'column in the field named "decision_notes".'
+    '"missing_rows_file" is 0. Sometimes "nunique_file" is 1 and "missing_rows_file" is above 0. '
+    "Then some rows of the column hold one value and the other rows hold nothing. You do not know "
+    "the value of the rows that hold nothing. The plan may say that an empty cell records a "
+    "second value. A file that describes the data may say so too. If neither does, the column has "
+    "only one known value. Rule 7 says what to do when the outcome or the treatment has the same "
+    "value in every row. Do that for this column, and write both numbers in the reason that you "
+    "give."
 )
 
 RULE_9 = (

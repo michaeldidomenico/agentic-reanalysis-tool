@@ -277,8 +277,19 @@ def test_the_model_is_told_when_to_leave_an_analysis_out(project, model_service)
     treatment that few units received can be constant in those rows and vary in
     the whole file.  So the summary also gives, for each column, two numbers
     computed from every row, and the model must use those to decide whether a
-    column has the same value in every row.  A column of one value and blank
-    rows is not such a column (test_rows_used_sent_to_model.py has all of rule 8).
+    column has the same value in every row.
+
+    The last phrases are about a column that holds one value in some rows and
+    nothing in the others.  An earlier text said that the empty rows may be the
+    column's second value, and told the model not to leave an analysis out
+    because of such a column.  Jake Bowers turned that around.  An empty cell
+    in a treatment column is usually a missing value, so the model must not
+    take it to record the control condition.  Unless the plan or a file that
+    describes the data says that an empty cell records a second value, the
+    column has only one known value, and rule 7 leaves the analysis out when
+    it is the outcome or the treatment.  The reason must give both numbers, so
+    that a reader can see that the column is not complete
+    (test_rows_used_sent_to_model.py has all of rule 8).
     """
     model_service.reply = {"primary_outcome": "m1", "estimands": [VOTED]}
     start_one_run(project)
@@ -301,7 +312,14 @@ def test_the_model_is_told_when_to_leave_an_analysis_out(project, model_service)
     assert 'use "nunique_file" and "missing_rows_file", not the sample values' in told
     assert ('A column has the same value in every row when "nunique_file" is 1 and '
             '"missing_rows_file" is 0') in told
-    assert "Do not leave an analysis out because of such a column" in told
+    # One value in some rows and nothing in the others: one known value, so rule 7 applies.
+    assert "You do not know the value of the rows that hold nothing" in told
+    assert ("The plan may say that an empty cell records a second value. A file that describes "
+            "the data may say so too. If neither does, the column has only one known value. "
+            "Rule 7 says what to do when the outcome or the treatment has the same value in "
+            "every row. Do that for this column, and write both numbers in the reason that "
+            "you give.") in told
+    assert "Do not leave an analysis out because of such a column" not in told
 
 
 def test_a_summary_that_explains_why_it_is_empty_is_not_called_a_fault():

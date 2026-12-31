@@ -98,6 +98,9 @@ def test_no_sentence_of_the_two_earlier_versions_of_rule_8_is_sent(tmp_path, mon
     The first version told the model not to leave an analysis out for a column
     that looks constant.  The second called a column with one value constant
     whatever its blank rows, and named a percent that the tool no longer sends.
+    The parts also hold wordings of two later versions.  The latest of them
+    said that blank rows may be the second value of a column and told the model
+    to keep the analysis, which rule 8 no longer says.
     """
     assert len(EARLIER_SENTENCES) == 6 + 4
     for earlier in EARLIER_SENTENCES + EARLIER_PARTS:

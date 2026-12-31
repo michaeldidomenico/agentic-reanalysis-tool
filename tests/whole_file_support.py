@@ -76,6 +76,14 @@ EARLIER_PARTS = (
     # The third version did not say which numbers "the other numbers" are.  Rule 8
     # now names the three: "missing_pct", "nunique_sample" and "sample_values".
     "The other numbers of a column",
+    # The fourth version said that the rows with no value may be the second value
+    # of a column, and told the model to keep the analysis.  An empty cell in a
+    # treatment column is usually a missing value.  Rule 8 now says that the
+    # model does not know the value of those rows, and sends it to rule 7.
+    "the rows with no value may be the second value of the column",
+    "a treatment recorded as 1 or left blank",
+    "Do not leave an analysis out because of such a column",
+    'Describe the column in the field named "decision_notes"',
 )
 N_ROWS_IN_PROJECT = 1500
 
