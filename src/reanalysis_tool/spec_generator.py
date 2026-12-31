@@ -24,11 +24,25 @@ from reanalysis_tool.stated_methods import fill_what_the_reply_left_out
 # ---------------------------------------------------------------------------
 
 class ExclusionRule(BaseModel):
-    """A single inclusion/exclusion criterion mapped to an actual data column."""
-    description: str = Field(description="Human-readable description of the rule")
-    column: str = Field(description="Column name in the data file this rule applies to")
+    """One statement of the plan that the researchers will exclude some observations.
+
+    Rule 2 of the instructions says what the model writes in each field.
+    """
+    description: str = Field(description="The statement, in the plan's words")
+    # Not always the name of a column.  The plan states every exclusion that is
+    # listed, so "not stated" is never written here: an analyst agent reads
+    # "not stated" as leave to choose, and could then skip the exclusion.
+    column: str = Field(
+        description=(
+            "The column of the data that the statement uses; 'several columns' if it uses "
+            "more than one, 'no column' if it uses none"
+        )
+    )
     operation: str = Field(
-        description="Filter operation, e.g. '== 1', '>= 0', '.notna()', 'isin([...])'"
+        description=(
+            "The condition on that column that marks a row for exclusion, e.g. '< 18'; the "
+            "plan's whole condition in the plan's words when 'column' names no single column"
+        )
     )
     estimated_rows_affected: int | None = Field(
         default=None, description="Approximate rows removed (filled after profiling)"
@@ -365,8 +379,9 @@ field named "exclusion_rules" for each such statement, under the estimand that i
 "description" use the plan's words. In "column" write the name of the column of the data that \
 the statement uses. In "operation" write the exact condition on that column that marks a row for \
 exclusion, for example "< 18" for a plan that excludes respondents under 18. If the statement \
-uses more than one column, or no column of the data, write "not stated" in "column" and write \
-the whole condition in "operation" in the plan's words.
+uses more than one column, write "several columns" in "column". If it uses no column of the \
+data, write "no column" there. Then write the plan's whole condition in "operation". Use the \
+plan's words.
 
 3. In the field named "model_family", write the estimator that the plan states for each \
 estimand, in the plan's words. If the plan states none, write exactly "not stated". The \
