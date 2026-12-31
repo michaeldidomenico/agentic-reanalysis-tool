@@ -1,0 +1,195 @@
+"""The hypotheses of a pre-analysis plan and the tests that the plan commits to.
+
+The plan summary used to hold only the models to fit.  A pre-analysis plan also
+lists hypotheses and says how each will be tested, and this module holds what
+the tool needs to keep that part: the rule sent to the model, the form of one
+entry, the class that reads an entry, and the repair of a faulty reply.
+
+Two labels mark what an entry lacks, and they must not be mixed.  The model
+writes "not stated" when the plan does not give an item.  The tool writes "not
+reported" when the model left the item blank.  The tool never supplies a value
+of its own: where a plan is silent each analyst chooses, and the researchers
+study the variation among those choices.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+NOT_STATED = "not stated"
+NOT_REPORTED = "not reported"
+
+NO_LIST_NOTE = (
+    "The model reported no list of hypotheses. "
+    "This does not mean that the plan states none."
+)
+
+# The items about the test of one hypothesis.  Each is free text in the plan's
+# words, because plans differ too much for a fixed set of allowed values.
+TEST_ITEMS = (
+    "hypothesis_tested",
+    "null_type",
+    "test_statistic",
+    "p_value_method",
+    "sidedness",
+    "significance_level",
+    "multiple_testing_adjustment",
+    "confidence_interval",
+    "role",
+)
+
+HYPOTHESES_RULE = f"""\
+9. List in hypotheses every hypothesis that the plan states, in the plan's order, one entry \
+for each. List a hypothesis whether or not the data allow its test: a hypothesis whose \
+analysis is in analyses_left_out still belongs in hypotheses. If the plan states no \
+hypothesis, for example because the study is exploratory, return an empty list for \
+hypotheses. Do not make a hypothesis from an outcome, a research question or an estimand \
+that the plan does not state as a hypothesis.
+Each entry records only what the plan states about that hypothesis and its test. Rules 3 and \
+4 do not apply here: this rule has no fallback value. Where the plan does not give a part, \
+write exactly "{NOT_STATED}", and for outcomes a list that holds only "{NOT_STATED}". Write \
+"none" only when the plan itself says that it does not do the thing, for example "we make no \
+adjustment for multiple comparisons". A plan that says nothing about an adjustment gets \
+"{NOT_STATED}", not "none". Do not infer one part from another, from common practice, from \
+the estimands of rule 5, or from another hypothesis. Where one sentence of the plan covers \
+several hypotheses, for example "all tests are two-sided at the 0.05 level", that sentence \
+states the part for each of them. Use the plan's words. The parts of an entry:
+- label: the plan's name for the hypothesis, such as "H1" or "H2a". An empty string if the \
+plan gives none.
+- statement: the claim about the world, in the plan's words, for example "the information \
+raises turnout". This is the claim that the researchers expect to hold. It is not the \
+hypothesis that the test may reject.
+- outcomes: the outcomes that the hypothesis is about, named as the plan names them, not as \
+columns.
+- hypothesis_tested: the hypothesis that the plan's test may reject, in the plan's words. It \
+is often a hypothesis of no effect. It may be about effects other than zero, such as "the \
+effect is at most 0.1", or a set of hypothesized effects, such as "a constant effect of tau, \
+for each tau from -1 to 1". If the plan names the units, arms or subgroup compared, keep \
+those words here. If the plan gives the statement and never says what its test may reject, \
+write "{NOT_STATED}". Do not turn the statement into a hypothesis of no effect.
+- null_type: "weak" if the plan says that the hypothesis tested is about an average effect, \
+such as an ATE, ITT, ATT, CATE or LATE equal to some value. "sharp" if the plan says that it \
+is about the potential outcomes of every unit, such as no effect for any unit, or the same \
+effect tau for every unit. Any other kind in the plan's words, such as equality of two \
+distributions. Decide this from what the plan says about the hypothesis tested, never from \
+the test statistic or from the way of getting the p-value: a t-statistic can test a sharp \
+hypothesis, and "randomization inference" does not by itself say which kind the plan means. \
+If the plan says only "no difference" or "no effect", write "{NOT_STATED}".
+- test_statistic: the quantity computed from the data and compared with its reference \
+distribution, with any value that the plan fixes for it: for example a difference in means, \
+a t-statistic with the standard error that the plan names, a Wilcoxon rank sum statistic, or \
+a Stephenson rank statistic with s = 6.
+- p_value_method: how the plan gets the p-value from the statistic, that is, the reference \
+distribution: for example a t distribution with stated degrees of freedom, a Normal \
+approximation, randomization inference with the number of draws and any blocks or clusters \
+that it respects, or a bootstrap.
+- sidedness: one-sided, with its direction, or two-sided. A directional statement does not \
+make the test one-sided.
+- significance_level: the significance level of the test, as the plan writes it, such as \
+"0.05" or "5 percent". A confidence level of 95 percent does not state the level of a test.
+- multiple_testing_adjustment: the procedure, and the hypotheses or outcomes that it covers, \
+such as "Benjamini-Hochberg across H1 to H4".
+- confidence_interval: how the plan makes a confidence interval or confidence set for this \
+hypothesis, in the plan's words. Say whether the plan inverts the test, which hypothesized \
+effects it tests, and the level. If the plan makes the interval another way, such as the \
+estimate plus or minus 1.96 standard errors, say that.
+- role: the plan's own word for the standing of the hypothesis, such as confirmatory, \
+exploratory, primary or secondary. Do not turn "primary" into "confirmatory" or "secondary" \
+into "exploratory"."""
+
+HYPOTHESIS_FORM: dict[str, Any] = {
+    "type": "object",
+    "required": ["label", "statement", "outcomes", *TEST_ITEMS],
+    "additionalProperties": False,
+    "properties": {
+        "label": {"type": "string"},
+        "statement": {"type": "string"},
+        "outcomes": {"type": "array", "items": {"type": "string"}},
+        **{item: {"type": "string"} for item in TEST_ITEMS},
+    },
+}
+
+
+class PlannedHypothesis(BaseModel):
+    """One hypothesis of the plan and what the plan says about its test."""
+    label: str = ""
+    statement: str
+    outcomes: list[str] = Field(default_factory=lambda: [NOT_REPORTED])
+    hypothesis_tested: str = NOT_REPORTED
+    null_type: str = NOT_REPORTED
+    test_statistic: str = NOT_REPORTED
+    p_value_method: str = NOT_REPORTED
+    sidedness: str = NOT_REPORTED
+    significance_level: str = NOT_REPORTED
+    multiple_testing_adjustment: str = NOT_REPORTED
+    confidence_interval: str = NOT_REPORTED
+    role: str = NOT_REPORTED
+
+
+def _text(value: Any) -> str:
+    """The value as text, or "" if the model gave nothing.
+
+    A model service that does not enforce the form may send a number, such as
+    0.05 for the level, or a list of texts.  Each is an answer, so it is kept:
+    the number as text, and the texts of the list joined by "; ".
+    """
+    if isinstance(value, list):
+        return "; ".join(part for part in (_text(one) for one in value) if part)
+    if value is None or isinstance(value, dict):
+        return ""
+    return str(value).strip()
+
+
+def _outcomes(value: Any) -> list[str]:
+    """The outcomes as a list of text, or the tool's mark if none was given."""
+    if isinstance(value, str):
+        value = [value]
+    if not isinstance(value, list):
+        return [NOT_REPORTED]
+    given = [_text(one) for one in value]
+    given = [one for one in given if one]
+    return given or [NOT_REPORTED]
+
+
+def _entry(raw: Any) -> dict[str, Any] | None:
+    """One entry of the model's list, repaired, or None if it states no hypothesis."""
+    if not isinstance(raw, dict):
+        return None
+    statement = raw.get("statement")
+    if not isinstance(statement, str) or not statement.strip():
+        return None
+    entry: dict[str, Any] = {
+        "label": _text(raw.get("label")),
+        # The statement and the items are the plan's words.  They are kept whole.
+        "statement": statement,
+        "outcomes": _outcomes(raw.get("outcomes")),
+    }
+    for item in TEST_ITEMS:
+        given = raw.get(item)
+        entry[item] = given if isinstance(given, str) and given.strip() else (
+            _text(given) or NOT_REPORTED
+        )
+    return entry
+
+
+def read_hypotheses(raw: Any) -> tuple[list[dict[str, Any]] | None, str]:
+    """Repair the model's list of hypotheses and say what was repaired.
+
+    Returns the list and a note for the reader of the summary.  The list is
+    None, with a note, when the model sent no list: an empty list is the model's
+    report that the plan states no hypothesis, and the two must stay apart.  An
+    entry with no statement is dropped, and the note counts such entries.
+    """
+    if not isinstance(raw, list):
+        return None, NO_LIST_NOTE
+    entries = [_entry(one) for one in raw]
+    kept = [one for one in entries if one is not None]
+    dropped = len(entries) - len(kept)
+    if dropped == 0:
+        return kept, ""
+    noun = "entry" if dropped == 1 else "entries"
+    return kept, (
+        f"The tool dropped {dropped} {noun} of the model's list of hypotheses, "
+        "because each stated no hypothesis. The list may be shorter than the plan's."
+    )

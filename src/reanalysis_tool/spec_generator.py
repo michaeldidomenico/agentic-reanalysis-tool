@@ -10,6 +10,12 @@ from openai import OpenAI
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from reanalysis_tool.config import Config
+from reanalysis_tool.planned_hypotheses import (
+    HYPOTHESES_RULE,
+    HYPOTHESIS_FORM,
+    PlannedHypothesis,
+    read_hypotheses,
+)
 
 # ---------------------------------------------------------------------------
 # Canonical Analysis Spec Models
@@ -100,6 +106,29 @@ class AnalysisSpec(BaseModel):
         default_factory=list,
         description="Analyses of the plan that the data do not allow, each with a reason",
     )
+
+    hypotheses: list[PlannedHypothesis] | None = Field(
+        default=None,
+        description="The plan's hypotheses and planned tests; None if the model sent no list",
+    )
+    hypotheses_note: str = Field(
+        default="", description="What the tool repaired in the list of hypotheses"
+    )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _repair_the_hypotheses(cls, data: Any) -> Any:
+        # A faulty list of hypotheses must not cost the agents the rest of the
+        # summary, so it is repaired here and never refused.  A saved summary is
+        # already repaired: reading it repairs nothing, and the note that was
+        # saved with it is kept.
+        if not isinstance(data, dict):
+            return data
+        hypotheses, note = read_hypotheses(data.get("hypotheses"))
+        saved_note = data.get("hypotheses_note")
+        if not note and isinstance(saved_note, str):
+            note = saved_note
+        return {**data, "hypotheses": hypotheses, "hypotheses_note": note}
 
     @model_validator(mode="after")
     def _holds_an_analysis_or_a_reason(self) -> AnalysisSpec:
@@ -201,7 +230,7 @@ def _is_compact_schema(data: dict[str, Any]) -> bool:
 
 _SPEC_JSON_SCHEMA = {
     "type": "object",
-    "required": ["estimands", "primary_outcome", "analyses_left_out"],
+    "required": ["estimands", "primary_outcome", "analyses_left_out", "hypotheses"],
     "additionalProperties": False,
     "properties": {
         "schema_version": {"type": "string"},
@@ -209,6 +238,7 @@ _SPEC_JSON_SCHEMA = {
         "plan_id": {"type": "string"},
         "primary_outcome": {"type": "string"},
         "decision_notes": {"type": "array", "items": {"type": "string"}},
+        "hypotheses": {"type": "array", "items": HYPOTHESIS_FORM},
         "analyses_left_out": {
             "type": "array",
             "items": {
@@ -310,7 +340,8 @@ for primary_outcome. If every analysis can be done, return an empty list for ana
 rows than that, a column that looks constant or mostly missing in the summary may differ in \
 the rest of the file. A binary variable of the plan may look constant in those rows. So do \
 not leave the analysis out for that reason alone. Say what you saw in decision_notes, so that \
-the analyst checks the whole data."""
+the analyst checks the whole data.
+""" + HYPOTHESES_RULE
 
 
 def extract_analysis_spec(
@@ -388,6 +419,10 @@ def extract_analysis_spec(
             if finish != "stop" or not content.strip():
                 raise OSError(f"LLM returned incomplete response (finish={finish}).")
             data = json.loads(content)
+            if isinstance(data, dict):
+                # The note is the tool's account of its own repairs.  A model
+                # service that does not enforce the form could send one.
+                data.pop("hypotheses_note", None)
             spec = AnalysisSpec.model_validate(data)
             if plan_id:
                 spec.plan_id = plan_id
