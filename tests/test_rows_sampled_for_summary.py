@@ -23,7 +23,6 @@ because the summary lists the counts of the 5 most frequent values and no more.
 from __future__ import annotations
 
 import json
-import math
 import os
 import subprocess
 import sys
@@ -32,74 +31,22 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from rows_sampled_support import (
+    N_BEFORE_CHANGE,
+    N_DRAWN,
+    N_FIRST,
+    N_ROWS,
+    N_VILLAGES,
+    column,
+    counts,
+    sd_of_count,
+    sorted_study,
+    summarize,
+    write,
+)
 
 from reanalysis_tool.data_inventory import compact_schema_summary
 from reanalysis_tool.spec_generator import format_schema_summary
-
-N_ROWS = 4000
-N_BEFORE_CHANGE = 1500  # treatment is 0 and income is missing in these rows
-N_FIRST = 10            # leading rows that are always used
-N_DRAWN = 1000          # rows drawn at random from the other N_ROWS - N_FIRST
-N_VILLAGES = 80         # 50 consecutive rows each
-
-
-def sorted_study() -> pd.DataFrame:
-    """A made-up study of 4000 rows, sorted by village and so by treatment."""
-    row = np.arange(N_ROWS)
-    late = row >= N_BEFORE_CHANGE
-    income = np.random.default_rng(20261231).normal(50, 10, N_ROWS).round(2)
-    income[~late] = np.nan
-    position = np.select(
-        [row < N_FIRST, row < 1010, row < 3000],
-        ["first 10", "rows 11 to 1010", "middle"],
-        "last 1000",
-    )
-    return pd.DataFrame({
-        "row_id": row,                               # a different value in every row
-        "village": row // (N_ROWS // N_VILLAGES),
-        "treatment": late.astype(int),
-        "income": income,
-        "position": position,
-    })
-
-
-def write(data: pd.DataFrame, path: Path) -> None:
-    """Write `data` as csv or as xlsx, whichever the name of `path` asks for."""
-    if path.suffix == ".xlsx":
-        data.to_excel(path, index=False)
-    else:
-        data.to_csv(path, index=False)
-
-
-def summarize(folder: Path, **keywords) -> dict:
-    """The summary of the only file in `folder`.
-
-    The tool skips a file that it cannot read, so the count of files is checked
-    here: otherwise a failed read would look like a missing list item.
-    """
-    summary = compact_schema_summary(folder, **keywords)
-    assert summary["n_files"] == 1
-    return summary["files"][0]
-
-
-def column(file_summary: dict, name: str) -> dict:
-    """What the summary says about the column called `name`."""
-    return next(c for c in file_summary["columns"] if c["name"] == name)
-
-
-def counts(file_summary: dict, name: str) -> dict:
-    """Number of rows used with each value of a column of at most 5 values."""
-    return {s["value"]: s["count"] for s in column(file_summary, name)["sample_values"]}
-
-
-def sd_of_count(marked: int, population: int = N_ROWS - N_FIRST, draws: int = N_DRAWN):
-    """Standard deviation of the number of marked rows in a simple random sample.
-
-    `draws` rows are drawn without replacement from `population` rows, of which
-    `marked` have some property, so the count is hypergeometric.
-    """
-    share = marked / population
-    return math.sqrt(draws * share * (1 - share) * (population - draws) / (population - 1))
 
 
 @pytest.fixture(scope="module", params=["csv", "xlsx"])
@@ -133,9 +80,14 @@ def test_shares_among_the_rows_used_are_near_the_shares_in_the_file(sorted_summa
     drawn from the other 3990, of which 2500 are 1s.  The expected number of 1s
     is 1000 * 2500 / 3990 = 626.6 and its standard deviation is
     sqrt(1000 * 0.6266 * 0.3734 * 2990 / 3989) = 13.2.  We allow 4 standard
-    deviations, 53 rows or 5.2 percent of the 1010 rows used.  A simple random
-    sample misses by more than that about 6 times in 100,000 seeds, and the first
-    1000 rows of the file miss by 627 rows.
+    deviations, 53 rows or 5.2 percent of the 1010 rows used.  The first 1000
+    rows of the file miss by 627 rows.
+
+    The seed is fixed, so this test gives the same answer every time it is run:
+    it does not fail now and then.  A simple random sample misses by more than
+    4 standard deviations for about 6 seeds in 100,000.  That chance was taken
+    once, when the seed was chosen, and it is taken again only when someone
+    changes the seed.
     """
     seen = counts(sorted_summary, "treatment")
     expected_ones = N_DRAWN * (N_ROWS - N_BEFORE_CHANGE) / (N_ROWS - N_FIRST)
@@ -152,9 +104,10 @@ def test_the_first_ten_rows_are_always_among_the_rows_used(sorted_summary):
 
 
 def test_the_summary_reports_the_rows_in_the_file_and_the_rows_used(sorted_summary):
-    """A count of 627 treated rows means little unless the model knows out of how many.
+    """A column that looks constant in 1010 rows says little about a file of 4000.
 
-    The old `total_rows` counted the lines of the file, which is wrong for xlsx.
+    So the summary must say both numbers.  The old `total_rows` counted the
+    lines of the file, which is wrong for xlsx.
     """
     assert sorted_summary["total_rows"] == N_ROWS
     assert sorted_summary["rows_used"] == N_FIRST + N_DRAWN
@@ -195,6 +148,10 @@ def test_the_rows_used_keep_their_order_in_the_file(sorted_summary):
 
     Villages are numbered in file order, so rows in file order give 0, 79, 1, 2, 3.
     Rows in the order in which they were drawn would give three arbitrary villages.
+
+    That layout of `sample_values` is how the tool already behaved before this
+    change.  The test relies on it and does not ask for it: the summary shows
+    the order of the rows nowhere else.
     """
     assert column(sorted_summary, "village")["sample_values"] == [0, N_VILLAGES - 1, 1, 2, 3]
 
@@ -207,6 +164,8 @@ def test_first_rows_and_max_rows_set_the_two_numbers_of_rows(sorted_folder):
     seen = counts(summary, "position")
     assert seen["first 10"] == 10
     assert seen["rows 11 to 1010"] >= 15
+    # Existing behaviour relied on, as in the test of the order above: after the
+    # smallest and the largest value come the next three in the order of the rows.
     assert column(summary, "row_id")["sample_values"][2:] == [1, 2, 3]
     # 3000 + 1000 rows are all 4000, so nothing is left to draw from.
     assert summarize(sorted_folder, first_rows=3000, max_rows=1000)["rows_used"] == N_ROWS
@@ -250,11 +209,13 @@ def test_two_calls_give_the_same_summary(sorted_folder):
 
 
 def test_two_python_processes_give_the_same_summary(tmp_path):
-    """Two runs of the tool are two processes, and each could seed itself anew.
+    """This test guards against a seed made with Python's randomized `hash`.
 
-    Python's `hash` of a string differs between processes unless PYTHONHASHSEED
-    is set, so a seed made from the hash of the file's name would pass the test
-    of two calls above and fail this one.
+    Python's `hash` of a string differs from one process to the next unless
+    PYTHONHASHSEED is set.  Two runs of the tool are two processes.  So a seed
+    made from `hash` of the file's name would pass the test of two calls above,
+    which stay in one process, and fail this one, which sets a different
+    PYTHONHASHSEED in each of its two processes.
     """
     write(sorted_study(), tmp_path / "study.csv")
     script = (

@@ -17,10 +17,10 @@ explanation:
 - other faults of the data, such as duplicate IDs.
 
 The model that writes the summary sees the name, type and some values of each
-column, computed from at most the first 1000 rows of each data file.  It can
-therefore see that a column is absent.  For a file of more than 1000 rows it
-cannot know that a column is constant or mostly missing in the whole file, and it
-never sees whether an ID is repeated.  So the model is told to leave an analysis
+column, computed from the first 10 rows of each data file and a random sample of
+1000 of the others.  It can therefore see that a column is absent.  For a file
+of more than 1010 rows it cannot know that a column is constant or mostly missing
+in the whole file, and it never sees whether an ID is repeated.  So the model is told to leave an analysis
 out when a column that the analysis needs is absent.  Of the other faults it
 writes down what it saw, for the agents, who read the whole data.  These tests
 therefore cover the first two of the examples above.  The agents' part, and what
@@ -270,13 +270,13 @@ def test_the_form_sent_to_the_model_service_allows_an_empty_summary(project, mod
 def test_the_model_is_told_when_to_leave_an_analysis_out(project, model_service):
     """The instructions must say what to leave out, where to say so, and what not to judge.
 
-    The phrases below are the fewest that carry the design.  The model sees at
-    most the first 1000 rows of each file.  A treatment column in a longer file
-    sorted by treatment is constant in those rows and varies in the whole file.
-    So the model must not leave an analysis out because a column looks constant
-    or mostly missing, and it must not conclude that such a column is not the
-    plan's binary variable.  It writes down what it saw, and the agents check
-    the whole data.
+    The phrases below are the fewest that carry the design.  For a file of more
+    than 1010 rows the summary is computed from 1010 of them, which the summary
+    reports as "rows_used" beside "total_rows".  A treatment that few units
+    received can be constant in the rows used and vary in the whole file.  So
+    the model must not leave an analysis out because a column looks constant or
+    mostly missing.  It writes down what it saw, and the agents check the whole
+    data.  test_rows_used_sent_to_model.py checks the whole of that rule.
     """
     model_service.reply = {"primary_outcome": "m1", "estimands": [VOTED]}
     start_one_run(project)
@@ -293,10 +293,9 @@ def test_the_model_is_told_when_to_leave_an_analysis_out(project, model_service)
     assert "blocks or strata" in told
     # A summary with no analysis is allowed.
     assert 'If no analysis can be done, return an empty list for "estimands"' in told
-    # What the model cannot judge from the first 1000 rows.
-    assert "at most the first 1000 rows of each file" in told
-    assert "constant or mostly missing" in told
-    assert "A binary variable of the plan may look constant in those rows" in told
+    # What the model cannot judge when the summary is not computed from every row.
+    assert 'When "rows_used" is smaller than "total_rows"' in told
+    assert "a column may look constant or mostly missing when it is not" in told
     assert "do not leave an analysis out only because a column looks constant" in told
     assert 'describe the column in the field named "decision_notes"' in told
 
