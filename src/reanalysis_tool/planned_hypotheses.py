@@ -58,8 +58,8 @@ make no adjustment for multiple comparisons". A plan that says nothing about an 
 the estimands of rule 5, or from another hypothesis. Where one sentence of the plan covers \
 several hypotheses, write what that sentence states in the entry of each hypothesis that it \
 covers. For example, after "all tests are two-sided at the 0.05 level", write "two-sided" \
-for "sidedness" and "0.05" for "significance_level" in the entry of every hypothesis. Where the plan gives a part, write it in the plan's \
-words. The fields of an entry follow, \
+for "sidedness" and "0.05" for "significance_level" in the entry of every hypothesis. Where \
+the plan gives a part, write it in the plan's words. The fields of an entry follow, \
 each with its name before the colon:
 - label: the plan's name for the hypothesis, such as "H1" or "H2a". If the plan gives none, \
 write a few words that say what the hypothesis is about, such as "SMS and speed of \
