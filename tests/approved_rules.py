@@ -53,14 +53,14 @@ RULE_1 = (
 )
 
 RULE_2 = (
-    "2. If the plan says that the researchers will exclude some observations, write one item in "
-    'the field named "exclusion_rules" for each such statement, under the estimand that it '
-    "applies to. In \"description\" use the plan's words. In \"column\" write the name of the "
-    'column of the data that the statement uses. In "operation" write the exact condition on that '
-    'column that marks a row for exclusion, for example "< 18" for a plan that excludes '
-    "respondents under 18. If the statement uses more than one column, or no column of the data, "
-    'write "not stated" in "column" and write the whole condition in "operation" in the '
-    "plan's words."
+    "2. If the plan says that the researchers will exclude some observations, write one "
+    'item in the field named "exclusion_rules" for each such statement, under the estimand '
+    "that it applies to. In \"description\" use the plan's words. In \"column\" write the name "
+    'of the column of the data that the statement uses. In "operation" write the exact '
+    'condition on that column that marks a row for exclusion, for example "< 18" for a plan'
+    " that excludes respondents under 18. If the statement uses more than one column, write"
+    ' "several columns" in "column". If it uses no column of the data, write "no column" '
+    "there. Then write the plan's whole condition in \"operation\". Use the plan's words."
 )
 
 RULE_3 = (

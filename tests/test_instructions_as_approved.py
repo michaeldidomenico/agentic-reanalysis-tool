@@ -57,6 +57,11 @@ REMOVED = {
         "an empty cell in a treatment column is usually a missing value, so rule 8 now says that "
         "the model does not know the value of such rows and that the column has one known value"
     ),
+    'write "not stated" in "column"': (
+        'rule 2 now has the model write "several columns" or "no column" for an exclusion that '
+        'the plan states. "not stated" means only that the plan did not say, and an analyst '
+        "agent that read it in a stated exclusion could treat the exclusion as optional"
+    ),
 }
 
 
