@@ -8,16 +8,15 @@ model's reading against the plan.
 The advice once sat only inside rule 9, the rule about hypotheses.  It holds for
 every rule, so it must come before rule 1.
 
-A unit test cannot check what a language model does with these sentences.  It
-can check only that the tool sends them, and where.  A person has to read them.
+A unit test cannot check what a language model does with these sentences.  The
+tests here check that the tool sends them, where they sit, and that no other
+sentence stands between the opening paragraph and the rules.  A person has to
+read the sentences themselves.
 """
 
 from __future__ import annotations
 
-from reanalysis_tool.spec_generator import _SPEC_EXTRACTION_SYSTEM
-
-# One line of text, so that a rewrap of the source does not fail the test.
-TOLD = " ".join(_SPEC_EXTRACTION_SYSTEM.split())
+from hypotheses_support import H1, new_project, reply_with, stand_in_model_service, start_one_run
 
 USE_THE_PLANS_WORDS = (
     "Whatever you record from the plan, record it in the plan's own words wherever the "
@@ -28,22 +27,45 @@ QUOTE_FOR_EACH_INTERPRETATION = (
     'interpretation in the field named "decision_notes", and say which outcome or '
     "hypothesis the quotation is about."
 )
+END_OF_THE_OPENING = "JSON analysis specification."
+START_OF_RULE_9 = '9. In the field named "hypotheses"'
+REMINDER_IN_RULE_9 = "Where the plan gives a part, write it in the plan's words."
 
 
-def test_the_model_is_told_to_use_the_plan_s_words():
-    assert TOLD.count(USE_THE_PLANS_WORDS) == 1
+def instructions_sent(tmp_path, monkeypatch) -> str:
+    """The instructions in the request that the tool really sends, on one line.
+
+    Reading the constant in `spec_generator` would not do: the tool could hold
+    the sentences there and still send the model something else.
+    """
+    project = new_project(tmp_path, monkeypatch)
+    model_service = stand_in_model_service(monkeypatch)
+    model_service.reply = reply_with([H1])
+    start_one_run(project)
+    (system,) = [m for m in model_service.requests[0]["messages"] if m["role"] == "system"]
+    return " ".join(system["content"].split())
 
 
-def test_the_model_is_told_to_quote_the_plan_for_each_interpretation():
-    assert TOLD.count(QUOTE_FOR_EACH_INTERPRETATION) == 1
+def test_the_two_sentences_alone_stand_between_the_opening_and_the_rules(tmp_path, monkeypatch):
+    """Nothing before or after them may narrow them to one rule or take them back."""
+    sent = instructions_sent(tmp_path, monkeypatch)
+    assert sent.count(END_OF_THE_OPENING) == 1
+    assert sent.count(" Rules: 1. Every column you reference") == 1
+    between = sent.split(END_OF_THE_OPENING)[1].split(" Rules: 1. Every column you reference")[0]
+    assert between.strip() == f"{USE_THE_PLANS_WORDS} {QUOTE_FOR_EACH_INTERPRETATION}"
 
 
-def test_both_sentences_come_before_rule_1_so_that_they_cover_every_rule():
-    rule_1 = TOLD.index("1. Every column you reference")
-    assert TOLD.index(USE_THE_PLANS_WORDS) < TOLD.index(QUOTE_FOR_EACH_INTERPRETATION) < rule_1
+def test_each_sentence_is_sent_once(tmp_path, monkeypatch):
+    """A second copy further down could differ from the first after an edit."""
+    sent = instructions_sent(tmp_path, monkeypatch)
+    assert sent.count(USE_THE_PLANS_WORDS) == 1
+    assert sent.count(QUOTE_FOR_EACH_INTERPRETATION) == 1
 
 
-def test_rule_9_keeps_its_own_reminder():
-    """Rule 9 forbids the fallback values of rules 3 and 4, so it repeats the advice."""
-    rule_9 = TOLD[TOLD.index('9. In the field named "hypotheses"'):]
-    assert "Where the plan gives a part, write it in the plan's words." in rule_9
+def test_rule_9_keeps_its_own_reminder(tmp_path, monkeypatch):
+    sent = instructions_sent(tmp_path, monkeypatch)
+    assert sent.count(START_OF_RULE_9) == 1
+    assert sent.count(REMINDER_IN_RULE_9) == 1
+    # Rule 9 is the last rule, and its list of fields comes after the reminder.
+    after_rule_9_starts = sent.split(START_OF_RULE_9)[1]
+    assert REMINDER_IN_RULE_9 in after_rule_9_starts.split("- label:")[0]
