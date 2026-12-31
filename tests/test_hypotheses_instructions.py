@@ -97,16 +97,16 @@ def test_the_rule_about_hypotheses_is_sent_and_explains_every_part(request_sent)
 def test_the_rule_offers_the_model_s_label_and_no_default(request_sent):
     """Where the plan is silent the model writes "not stated" and supplies nothing.
 
-    Rules 3 and 4 of the instructions give defaults: OLS, and HC2 standard
-    errors.  A default for a test would be worse.  A summary that says
-    "two-sided, 0.05" where the plan says nothing would present the tool's
-    choice as the plan's commitment, and would remove the variation among the
-    agents' choices that we want to see.
+    Rules 3 and 4 of the instructions once gave defaults: OLS, and HC2 standard
+    errors.  They no longer do.  A summary that says "two-sided, 0.05" where
+    the plan says nothing would present the tool's choice as the plan's
+    commitment, and would remove the variation among the agents' choices that
+    we want to see.
 
     A check of words cannot show that the rule forbids a default: a rule may
     hold every right phrase and still say the opposite.  So this test checks
     two things only.  The rule gives the model the label, and it does not use
-    the words by which rules 3 and 4 offer a default.
+    the word by which rules 3 and 4 once offered a default.
     """
     assert f'"{NOT_STATED}"' in HYPOTHESES_RULE
     assert "default" not in HYPOTHESES_RULE.lower()
