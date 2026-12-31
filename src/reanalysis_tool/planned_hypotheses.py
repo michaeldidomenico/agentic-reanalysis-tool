@@ -48,7 +48,7 @@ that the plan does not state as a hypothesis.
 Each entry records only what the plan states about that hypothesis and its test. Rules 3 and \
 4 do not apply here: this rule has no fallback value. Where the plan does not give a part, \
 write exactly "{NOT_STATED}", and for outcomes a list that holds only "{NOT_STATED}". Write \
-"none" only when the plan itself says that it does not do the thing, for example "we make no \
+"none" only when the plan itself says that the researchers will not do it, for example "we make no \
 adjustment for multiple comparisons". A plan that says nothing about an adjustment gets \
 "{NOT_STATED}", not "none". Do not infer one part from another, from common practice, from \
 the estimands of rule 5, or from another hypothesis. Where one sentence of the plan covers \
