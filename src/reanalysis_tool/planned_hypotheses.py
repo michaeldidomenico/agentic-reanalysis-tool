@@ -57,21 +57,21 @@ question or an estimand that the plan does not state as a hypothesis.
 
 An entry holds only what the plan states about its one hypothesis and about the test of that \
 hypothesis. Each entry has the fields listed at the end of this rule. Where the plan does not \
-say what belongs in a field, write exactly "not stated" in that field. The field named \
-"outcomes" holds a list. So where the plan does not say which outcomes a hypothesis is about, \
-write a list that holds only "not stated". Some fields name a procedure that a plan may decline \
-to use, such as an adjustment for multiple testing or a confidence interval. For such a field \
-write "none" only when the plan itself says that the researchers will not use the procedure, for \
-example "we make no adjustment for multiple comparisons". A plan that says nothing about an \
-adjustment gets "not stated", not "none". Do not infer what belongs in one field from another \
-field, from common practice, from the estimands of rule 5, or from another hypothesis. There is \
-one exception: you may work out a significance level from a confidence level, as the entry for \
-"significance_level" says. Where one sentence of the plan covers several hypotheses, write what \
-that sentence states in the entry of each hypothesis that it covers. For example, after "all \
-tests are two-sided at the 0.05 level", write "two-sided" for "sidedness" and "0.05" for \
-"significance_level" in the entry of every hypothesis. Where the plan says what belongs in a \
-field, write the plan's own words in that field. The fields of an entry follow, each with its \
-name before the colon:
+say what belongs in a field, write exactly "not stated" in that field. The field "label" is the \
+one exception, as its description below says. The field named "outcomes" holds a list. So where \
+the plan does not say which outcomes a hypothesis is about, write a list that holds only "not \
+stated". Some fields name a procedure that a plan may decline to use, such as an adjustment for \
+multiple testing or a confidence interval. For such a field write "none" only when the plan \
+itself says that the researchers will not use the procedure, for example "we make no adjustment \
+for multiple comparisons". A plan that says nothing about an adjustment gets "not stated", not \
+"none". Do not infer what belongs in one field from another field, from common practice, from \
+the estimands of rule 5, or from another hypothesis. There is one exception: you may work out a \
+significance level from a confidence level, as the entry for "significance_level" says. Where \
+one sentence of the plan covers several hypotheses, write what that sentence states in the entry \
+of each hypothesis that it covers. For example, after "all tests are two-sided at the 0.05 \
+level", write "two-sided" for "sidedness" and "0.05" for "significance_level" in the entry of \
+every hypothesis. Where the plan says what belongs in a field, write the plan's own words in \
+that field. The fields of an entry follow, each with its name before the colon:
 
 - label: the plan's name for the hypothesis, such as "H1" or "H2a". If the plan gives none, \
 write a few words that say what the hypothesis is about, such as "SMS and speed of scheduling".

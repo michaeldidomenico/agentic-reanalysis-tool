@@ -337,28 +337,36 @@ of those hypotheses. You write the record as one JSON object that follows the JS
 are given. The rules below say what to write in each field of that object.
 
 Whatever you record from the plan, record it in the plan's own words wherever the plan gives \
-them. When you interpret the plan, quote the words of the plan that support your interpretation \
-in the field named "decision_notes", and say which outcome or hypothesis the quotation is about.
+them. Some rules below give a list of values. For those fields, write one of the listed values. \
+When you interpret the plan, quote the words of the plan that support your interpretation in the \
+field named "decision_notes", and say which outcome or hypothesis the quotation is about.
 
 Rules:
 
-1. Every column you reference MUST appear in the schema summary's available columns. To find the \
-column for a variable of the plan, first use the files that describe the data, if any are given: \
-they say what each column measures. If the files that describe the data do not provide \
+1. Where a field asks for a column, write only the name of a column that appears in the schema \
+summary. There is one exception: for an outcome that the researchers combine from several \
+columns, write the plan's name for the outcome in "outcome_column", as rule 7 describes. To find \
+the column for a variable of the plan, first use the files that describe the data, if any are \
+given: they say what each column measures. If the files that describe the data do not provide \
 sufficient guidance, and the plan does not say which column in the data files represents which \
 variable, look for the best column yourself. A similar name is a reason to consider a column, \
-not a reason to choose it. Compare the column's type and sample values in the schema summary \
-with what the plan says about the variable. For example, if the plan describes a binary variable \
-and the column is not binary, do not choose the column for its name. Sometimes neither the plan \
-nor those files say which column holds a variable. If you then choose the column yourself, write \
-which column you chose and why in the field named "decision_notes". If no column fits, leave \
-that analysis out, as rule 7 says.
+not a reason to choose it. Do not choose a column before you have compared it with what the plan \
+says about the variable. The schema summary gives the column's type, its "nunique_file" and its \
+sample values. For example, the plan may describe a binary variable. If "nunique_file" is then \
+above 2, do not choose the column for its name. Sometimes neither the plan nor those files say \
+which column holds a variable. If you then choose the column yourself, write which column you \
+chose and why in the field named "decision_notes". If no column fits the outcome or the \
+treatment, leave that analysis out, as rule 7 says. Do the same if no column fits a variable \
+that the plan's design requires. If no column fits a covariate, keep the analysis. Leave that \
+covariate out of "covariates", and say so in the field named "decision_notes".
 
 2. If the plan says that the researchers will exclude some observations, write one item in the \
 field named "exclusion_rules" for each such statement, under the estimand that it applies to. In \
 "description" use the plan's words. In "column" write the name of the column of the data that \
 the statement uses. In "operation" write the exact condition on that column that marks a row for \
-exclusion, for example "< 18" for a plan that excludes respondents under 18.
+exclusion, for example "< 18" for a plan that excludes respondents under 18. If the statement \
+uses more than one column, or no column of the data, write "not stated" in "column" and write \
+the whole condition in "operation" in the plan's words.
 
 3. In the field named "model_family", write the estimator that the plan states for each \
 estimand, in the plan's words. If the plan states none, write exactly "not stated". The \
@@ -377,7 +385,17 @@ data allow. Rule 7 says what to do with analyses mentioned in the plan but not p
 the provided data. Even when multiple outcomes share the same approach to estimation, \
 covariates, and representation of design features like fixed effects or random effects or \
 weights, each must be its own object in the array of the field named "estimands". Never collapse \
-multiple outcomes into a single estimand or bury secondary outcomes in the field named "notes".
+multiple outcomes into a single estimand or bury secondary outcomes in the field named "notes". \
+In each estimand entry, write the column of the outcome in "outcome_column" and the column of \
+the treatment in "treatment_column". In "covariates" list the columns of the covariates that the \
+plan states for this analysis. Add no covariate that the plan does not state. If the plan says \
+that the analysis includes fixed effects, for example for blocks, list the columns of those \
+fixed effects in "fixed_effects". In "cluster_variable" write the column that records the \
+cluster of each unit, if the plan says that the units were assigned in clusters or that the \
+standard errors are clustered. Otherwise write null there. Find the analysis that the plan calls \
+primary. Write its "outcome_column" in the field named "primary_outcome". If the plan calls no \
+analysis primary, write the "outcome_column" of the first estimand, and say in the field named \
+"decision_notes" that the plan stated no primary outcome.
 
 6. Return ONLY valid JSON matching the provided JSON schema \u2014 no commentary.
 
@@ -389,9 +407,14 @@ requires. The column that records the block or stratum of each unit in a blocked
 a variable. So is the column that records the cluster of each unit in a cluster-randomized \
 design. Do not put a column that measures something else in the place of a missing column. Also \
 leave an analysis out when its outcome or its treatment has the same value in every row of the \
-data file. If no analysis can be done, return an empty list for "estimands" and an empty string \
-for the field named "primary_outcome". If every analysis can be done, return an empty list for \
-"analyses_left_out".
+data file. Some plans say that the researchers will combine several columns into one outcome, \
+such as an index or a sum. Do not leave such an analysis out if the data have those columns. In \
+"outcome_column" write the plan's name for the outcome. In the field named "transformations" \
+write one item for each of those columns. In "source_column" write the column. In "target_name" \
+write the plan's name for the outcome. In "transformation" write the plan's words for how the \
+researchers build the outcome. If no analysis can be done, return an empty list for "estimands" \
+and an empty string for the field named "primary_outcome". If every analysis can be done, return \
+an empty list for "analyses_left_out".
 
 8. For each column, the schema summary gives two numbers that are computed from every row of the \
 file. "nunique_file" is the number of distinct values in the column, not counting missing \
