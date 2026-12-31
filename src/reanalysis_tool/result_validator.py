@@ -7,6 +7,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field, field_validator
 
+from reanalysis_tool.spec_generator import LeftOutAnalysis
+
 # ---------------------------------------------------------------------------
 # Pydantic-enforced result schemas
 # ---------------------------------------------------------------------------
@@ -99,6 +101,10 @@ def audit_spec_vs_code(spec_dict: dict[str, Any], code_str: str) -> list[AuditFi
     """
     findings: list[AuditFinding] = []
     estimands = spec_dict.get("estimands", [])
+    if not estimands and spec_dict.get("analyses_left_out"):
+        # The summary says why no analysis can be done.  That is the model's
+        # finding about the data, and there is nothing to compare the code with.
+        return findings
     if not estimands:
         findings.append(AuditFinding(
             severity="critical", message="No estimands defined in spec.",
@@ -179,6 +185,30 @@ def audit_spec_vs_code(spec_dict: dict[str, Any], code_str: str) -> list[AuditFi
 # ---------------------------------------------------------------------------
 # Post-execution validation helpers
 # ---------------------------------------------------------------------------
+
+def validate_analyses_left_out(raw: Any) -> tuple[list[dict[str, str]], list[str]]:
+    """Check a run's list of the analyses that it did not run.
+
+    Each entry needs an ``analysis`` and a ``reason``, neither of them blank.
+    Returns ``(entries, dropped)``: the valid entries, and a note for each entry
+    that was discarded, so that a faulty entry leaves a record.
+    """
+    if raw is None:
+        return [], []
+    if not isinstance(raw, list):
+        return [], ["analyses_left_out is not a list."]
+
+    entries: list[dict[str, str]] = []
+    dropped: list[str] = []
+    for i, item in enumerate(raw):
+        try:
+            entry = LeftOutAnalysis.model_validate(item)
+        except Exception as exc:  # noqa: BLE001 - report and drop
+            dropped.append(f"analyses_left_out[{i}] failed schema validation: {exc}")
+            continue
+        entries.append(entry.model_dump())
+    return entries, dropped
+
 
 def validate_run_output_lenient(
     raw_output: Any,

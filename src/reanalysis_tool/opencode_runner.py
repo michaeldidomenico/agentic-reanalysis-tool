@@ -22,6 +22,7 @@ from typing import Any
 
 from reanalysis_tool.result_validator import (
     audit_spec_vs_code,
+    validate_analyses_left_out,
     validate_run_output_lenient,
 )
 from reanalysis_tool.security_scanner import scan as security_scan
@@ -51,6 +52,7 @@ def _build_run_prompt(workspace: Path, has_spec: bool) -> str:
     plan = ws / "plan_text.md"
     schema = ws / "work" / "compact_schema.json"
     raw = ws / "input" / "raw_data"
+    metadata = ws / "input" / "metadata"
     spec_line = (
         f"- Canonical spec (advisory, one reading of the plan): `{ws / 'work' / 'analysis_spec.json'}`\n"
         if has_spec else ""
@@ -65,6 +67,8 @@ source code, or other runs -- everything you need is here:
 - `{plan}` -- the full analysis plan. Read it ONCE.
 - `{schema}` -- deterministic column metadata; verify column names against it.
 {spec_line}- `{raw}` -- the raw data files.
+- `{metadata}` -- files that describe the data, such as a data dictionary. The
+  folder may be empty. Read these files before you choose columns.
 - `{ws / 'TASK.md'}` -- full task instructions.
 
 You are ONE independent analyst of a shared dataset and analysis plan. Other runs
@@ -72,7 +76,10 @@ exist in parallel and may interpret the plan differently -- make your own
 defensible choices and document them.
 
 Deliverables (write them here):
-- `{ws / 'output' / 'results.json'}` -- a JSON array of result objects.
+- `{ws / 'output' / 'results.json'}` -- a JSON object with two lists:
+  `primary_results`, the result objects of the analyses that you ran, and
+  `analyses_left_out`, the analyses of the plan that the data do not allow, each
+  with its `analysis` and its `reason`.
 - `{ws / 'output' / 'generated_code.py'}` -- the final executed analysis script.
 - `{ws / 'work' / 'DECISIONS.md'}` -- every methodological choice you made.
 
@@ -81,6 +88,8 @@ Rules:
 - Each result object must contain: outcome, estimate, standard_error, p_value,
   n_analytic, confidence_interval, model_summary, estimand, decision_notes.
 - Use real columns from the data; never invent column names.
+- Before you use a column for a variable of the plan, check what the column
+  measures and look at its values, as TASK.md says.
 - Do NOT ask questions or request clarification -- make the best defensible choice.
 - Stop once the artifacts are written.
 """
@@ -302,24 +311,37 @@ def run_opencode(
         return _finalize(result, start, output_dir)
 
     # Accept either the wrapper shape or a bare array of records.
+    raw_left_out = None
     if isinstance(raw, dict):
-        raw_records = raw.get("primary_results", raw)
+        raw_left_out = raw.get("analyses_left_out")
+        # A wrapper that only lists analyses left out holds no result record.
+        fallback = [] if "analyses_left_out" in raw else raw
+        raw_records = raw.get("primary_results", fallback)
     else:
         raw_records = raw
 
     records, dropped = validate_run_output_lenient(raw_records)
-    if not records:
-        detail = "; ".join(dropped) if dropped else "no valid result records"
+    left_out, dropped_left_out = validate_analyses_left_out(raw_left_out)
+    if not records and (not left_out or raw_records):
+        # No result and no reason: nobody could tell a finding about the data
+        # from an agent that gave up.  A reason for leaving one analysis out
+        # does not explain results that were written and are all faulty.
+        detail = "; ".join(dropped + dropped_left_out) or "no valid result records"
         result["validation_status"] = "rejected"
         result["error"] = f"Results validation: {detail[:300]}"
         return _finalize(result, start, output_dir)
 
     result["validation_status"] = "accepted"
     result["primary_results"] = [record.model_dump() for record in records]
+    result["analyses_left_out"] = left_out
     result["error"] = None
-    if dropped:
-        # Malformed secondary outcomes are dropped, not fatal.
-        result["dropped_results"] = dropped
+    if not raw_records:
+        # An empty list of results is not a dropped result when the run says
+        # why it ran nothing.
+        dropped = []
+    if dropped or dropped_left_out:
+        # Malformed secondary outcomes and entries are dropped, not fatal.
+        result["dropped_results"] = dropped + dropped_left_out
 
     code_path = output_dir / "generated_code.py"
     if code_path.exists():
@@ -350,6 +372,7 @@ def run_opencode(
                 model_name,
                 base_url=config.llm.base_url,
                 api_key_env=config.llm.api_key_env,
+                analyses_left_out=left_out,
             )
             result["plan_conformance"] = audit
             if not audit["conforms"] and not audit.get("skipped"):

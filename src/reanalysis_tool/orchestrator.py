@@ -9,6 +9,7 @@ which dispatches an OpenCode agent; in tests it can be any callable.
 from __future__ import annotations
 
 import json
+import shutil
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -16,6 +17,7 @@ from typing import Any
 
 from reanalysis_tool.config import Config
 from reanalysis_tool.data_inventory import compact_schema_summary
+from reanalysis_tool.metadata_text import describe_data_files
 from reanalysis_tool.plan_parser import _extract_text
 from reanalysis_tool.spec_generator import AnalysisSpec, extract_analysis_spec, save_spec
 
@@ -54,31 +56,79 @@ The analysis plan is the source of truth.
   plan language), you may choose differently. If it is absent, work from
   `plan_text.md` directly.
 - `input/raw_data/` -- raw data files (CSV, Parquet, Excel).
+- `input/metadata/` -- files from the researcher that describe the data, such as a
+  data dictionary. The folder is empty if the researcher gave none. Read these
+  files before you choose columns: a column's name alone may not tell you what
+  the column measures.
+
+## Matching columns to the plan
+For each variable of the plan (an outcome, the treatment, a covariate, a block or
+stratum), decide which column of the data it is.
+1. To find the column, first use the files in `input/metadata/`, if there are any:
+   they say what each column measures.
+2. If they do not settle it, and the plan does not name the column, look for the
+   best column yourself. A similar name is a reason to consider a column, not a
+   reason to choose it. Look at the column's values in the whole data: its type,
+   its distinct values, and how many values are missing. Compare them with what
+   the plan says about the variable. If the plan describes a binary variable and
+   the column is not binary, do not choose the column for its name.
+3. `work/analysis_spec.json`, if present, names columns too. They are one reading
+   of the plan, so check each of them in the same way before you use it.
+4. Record each such choice and its reason in `work/DECISIONS.md`.
+
+## When an analysis cannot be done
+Do not run an analysis that the data do not allow. The data do not allow an
+analysis when:
+- there is no column for the outcome, or no column for the treatment;
+- the plan's design requires a variable, such as the blocks or strata of a
+  blocked design, and no column records it;
+- the outcome or the treatment is constant among the rows that the analysis uses;
+- too much of the data is missing for the analysis to estimate what the plan
+  intends. If the plan says how to treat missing data, follow the plan. Say how
+  much is missing and why that is too much;
+- the data have another fault that you cannot repair in a defensible way, such as
+  repeated IDs where the plan expects one row per unit.
+Do not put a column that measures something else in its place, and do not make up
+data. List the analysis in `analyses_left_out` in `output/results.json`, with the
+reason. Give the numbers that support the reason, and compute them in
+`output/generated_code.py`. A difficult analysis is not an analysis that the data
+do not allow. `work/analysis_spec.json` may list analyses that it
+left out. It was written from a sample of the rows, so check each one against the
+whole data: you may run an analysis that it left out, or leave out one that it
+kept.
 
 ## What You Must Produce
-- `output/results.json` -- JSON array of result objects, one per estimand.
-  Every object must contain:
+- `output/results.json` -- a JSON object with two lists:
+    {"primary_results": [...], "analyses_left_out": [...]}
+  `primary_results` has one result object per analysis that you ran. Every
+  result object must contain:
     outcome, estimate, standard_error, p_value, n_analytic, confidence_interval,
     model_summary, estimand, decision_notes
+  `analyses_left_out` has one object per analysis of the plan that you did not
+  run, with two texts: `analysis`, which names the analysis in the plan's words,
+  and `reason`. It is an empty list if you ran every analysis. A run with no
+  result is acceptable only if this list says why.
 - `output/generated_code.py` -- your final executed analysis script.
 - `work/DECISIONS.md` -- document every methodological choice not specified in
   the analysis plan (missing data handling, covariate selection, SE type, etc.).
 
 ## Execution Rules
-1. Read the plan (and the spec, if present). Every outcome_column, covariate, and
-   fixed effect MUST appear in your code with that EXACT name. Do NOT invent columns.
+1. Read the plan (and the spec, if present). Every column in your code MUST be a
+   real column of the data, written with its EXACT name. Do NOT invent columns.
 2. Load data from `input/raw_data/`. Check actual column names match the plan/spec.
 3. Apply any exclusion rules BEFORE fitting models.
 4. Create derived outcome variables as described in the plan/spec transformations.
 5. Fit models using statsmodels (smf.ols or smf.logit) with the requested
    variance estimator.
-6. Write results to `output/results.json` as a valid JSON array.
+6. Write results to `output/results.json` as a valid JSON object, in the form
+   given above.
 7. If you get errors, diagnose them from the actual traceback and fix the issue.
 8. Common pitfalls:
    - After exclusions, some categorical columns may collapse to 1 level -> drop
-     them from the formula or relax the filter.
+     them from the formula. Keep every exclusion that the plan requires.
    - Outcome variables are often DERIVED (not raw columns) -> compute them first.
-   - Treatment must have BOTH levels (0 and 1) remaining after filtering.
+   - Treatment must have BOTH levels (0 and 1) remaining after filtering. If it
+     does not, and the plan requires the filter, leave the analysis out.
 """
 
 
@@ -101,6 +151,33 @@ def _write_opencode_config(workspace: Path, provider: str, temperature: float | 
     (workspace / "opencode.json").write_text(
         json.dumps(payload, indent=2), encoding="utf-8",
     )
+
+
+def _copy_metadata(source: Path, destination: Path) -> None:
+    """Give one agent its own copy of the files that describe the data.
+
+    These files, such as a data dictionary, say what each column means.  They are
+    copied and not linked, unlike the raw data, for two reasons.  They are small.
+    And an agent that wrote to a link would change the researcher's original and
+    what every other agent reads.  A copy also keeps, in the run folder, exactly
+    what that agent was given.
+
+    The destination always exists, even if empty, because TASK.md names it.
+    """
+    destination.mkdir(parents=True, exist_ok=True)
+    if not source.is_dir():
+        return
+    for path in sorted(source.rglob("*")):
+        relative = path.relative_to(source)
+        # Hidden files and folders (.DS_Store, .git, an editor's lock file) are
+        # not part of a codebook.  The file's type is not checked: a codebook
+        # may be a README with no extension.
+        if any(part.startswith(".") for part in relative.parts):
+            continue
+        if path.is_file():
+            target = destination / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, target)
 
 
 def _prepare_workspace(
@@ -132,6 +209,8 @@ def _prepare_workspace(
                         target.symlink_to(f.resolve())
                     except (OSError, NotImplementedError):
                         target.write_bytes(f.read_bytes())
+
+    _copy_metadata(Path(config.input.metadata_dir), workspace / "input" / "metadata")
 
     # Plan text (verbatim, shared across runs)
     (workspace / "input" / "analysis_plan").mkdir(parents=True, exist_ok=True)
@@ -226,6 +305,7 @@ def run_with_agents(
         spec, _ = extract_analysis_spec(
             config, plan_extraction_text, schema_summary,
             data_profile="", plan_id=plan_id, spec_id="shared",
+            data_description=describe_data_files(Path(config.input.metadata_dir)),
         )
     except Exception:  # noqa: BLE001 - spec extraction is best-effort
         spec = None
