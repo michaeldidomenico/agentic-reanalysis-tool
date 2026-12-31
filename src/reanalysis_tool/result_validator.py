@@ -85,6 +85,13 @@ class RunResults(BaseModel):
 # Spec-audit: compare generated code against the canonical spec
 # ---------------------------------------------------------------------------
 
+# What a plan summary may say about standard errors that the audit can check:
+# robust ones of no named kind, or one of the named robust kinds.
+_ASKS_FOR_ROBUST = {"robust", "hc0", "hc1", "hc2", "hc3", "cluster"}
+# What an agent's code passes to statsmodels as `cov_type` for a robust kind.
+_ROBUST_IN_CODE = {"hc0", "hc1", "hc2", "hc3", "cluster", "hac"}
+
+
 class AuditFinding(BaseModel):
     severity: str = "warning"  # "critical" or "warning"
     message: str
@@ -95,10 +102,19 @@ class AuditFinding(BaseModel):
 def audit_spec_vs_code(spec_dict: dict[str, Any], code_str: str) -> list[AuditFinding]:
     """Compare an AnalysisSpec (as dict) against generated code for silent drift.
 
+    The audit checks that the code names each column of the spec and, where the
+    spec asks for robust standard errors, that the code asks for some robust
+    kind.  It does not check the estimator, and it does not check which robust
+    kind the code uses.
+
     Returns a list of findings. Empty list means clean.
     """
     findings: list[AuditFinding] = []
     estimands = spec_dict.get("estimands", [])
+    if not estimands and spec_dict.get("analyses_left_out"):
+        # The summary says why no analysis can be done.  That is the model's
+        # finding about the data, and there is nothing to compare the code with.
+        return findings
     if not estimands:
         findings.append(AuditFinding(
             severity="critical", message="No estimands defined in spec.",
@@ -129,7 +145,7 @@ def audit_spec_vs_code(spec_dict: dict[str, Any], code_str: str) -> list[AuditFi
         treatment = est.get("treatment_column", "")
         covariates = est.get("covariates", [])
         fixed_effects = est.get("fixed_effects", [])
-        vcov = est.get("vcov_type", "nonrobust")
+        vcov = est.get("vcov_type")
 
         if outcome and outcome not in string_consts:
             findings.append(AuditFinding(
@@ -161,17 +177,29 @@ def audit_spec_vs_code(spec_dict: dict[str, Any], code_str: str) -> list[AuditFi
                     spec_item=f"fixed_effect={fe}",
                 ))
 
-        # Check variance estimator mentions in code
-        if vcov != "nonrobust":
-            vcov_keywords = {vcov.lower(), "hc1", "hc2", "hc3", "cluster"}
-            code_lower = code_str.lower()
-            matched = any(kw in code_lower for kw in vcov_keywords)
-            if not matched:
-                findings.append(AuditFinding(
-                    severity="warning",
-                    message=f"Spec requests vcov_type='{vcov}' but no robust SE keyword detected in code.",
-                    spec_item=f"vcov_type={vcov}",
-                ))
+        # Standard errors.  The audit asks one thing: where the plan asks for
+        # robust standard errors, of a named kind or of none, does the code
+        # ask for some robust kind?  It does not tell one robust kind from
+        # another, so code with HC3 passes under a plan that asks for HC2.
+        # A summary that says "not stated", or says nothing, made no
+        # commitment, and no choice of the agent can contradict it.  For
+        # "nonrobust" and for a kind that the tool does not know ("wild
+        # bootstrap") the audit cannot say which code would satisfy the plan.
+        # In all those cases there is no finding.
+        asked = vcov.strip().lower() if isinstance(vcov, str) else ""
+        # Whole string constants are compared, not letters anywhere in the
+        # code: a comment, a column named "cluster_size" and "nonrobust" are
+        # no request for a robust kind.
+        code_asks_for_robust = any(text.lower() in _ROBUST_IN_CODE for text in string_consts)
+        if asked in _ASKS_FOR_ROBUST and not code_asks_for_robust:
+            findings.append(AuditFinding(
+                severity="warning",
+                message=(
+                    f"Spec requests vcov_type='{vcov}' but the code asks for no "
+                    "robust kind of standard error."
+                ),
+                spec_item=f"vcov_type={vcov}",
+            ))
 
     return findings
 
