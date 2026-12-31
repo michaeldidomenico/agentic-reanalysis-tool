@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from reanalysis_tool.config import Config
 from reanalysis_tool.summary_rows import rows_for_summary
+from reanalysis_tool.whole_file_counts import counts_from_every_row
 
 _ALLOWED_EXTENSIONS = {".csv", ".xlsx", ".xls", ".parquet", ".delta", ".tsv", ".tab", ".txt"}
 
@@ -320,13 +321,18 @@ def compact_schema_summary(
     max_rows: int = 1000,
     first_rows: int = 10,
 ) -> dict[str, Any]:
-    """Describe each data file to the language model from a sample of its rows.
+    """Describe each data file to the language model.
 
-    The description of a file is computed from its first ``first_rows`` rows plus
-    a simple random sample, without replacement, of ``max_rows`` of the other
-    rows (see :mod:`reanalysis_tool.summary_rows`).  A file with at most
-    ``first_rows + max_rows`` rows is used whole.  The first rows of a sorted
-    file alone can show a column as constant that varies further down.
+    Most of the description of a file is computed from its first ``first_rows``
+    rows plus a simple random sample, without replacement, of ``max_rows`` of
+    the other rows (see :mod:`reanalysis_tool.summary_rows`).  A file with at
+    most ``first_rows + max_rows`` rows is used whole.  The first rows of a
+    sorted file alone can show a column as constant that varies further down.
+
+    A random sample can do the same to a column with a rare value.  So two
+    numbers of each column, ``nunique_file`` and ``missing_rows_file``, are
+    computed from every row of the file, whatever ``first_rows`` and
+    ``max_rows`` are (see :mod:`reanalysis_tool.whole_file_counts`).
 
     Each file is read whole, once, because rows cannot be drawn at random from a
     file whose number of rows is unknown.  Reading takes time and memory in
@@ -351,6 +357,7 @@ def compact_schema_summary(
               "columns": [
                 {"name": "kwh_total", "dtype": "float64",
                  "missing_pct": 2.1, "nunique_sample": 872,
+                 "nunique_file": 301654, "missing_rows_file": 30112,
                  "sample_values": [0.0, 98.7, 1.23, 4.56, 7.89]},
                 ...
               ]
@@ -361,7 +368,10 @@ def compact_schema_summary(
     ``total_rows`` is the exact number of data rows of the file, and
     ``rows_used`` is the number of rows that the description is computed from.
     ``missing_pct``, ``nunique_sample`` and ``sample_values`` describe the rows
-    used, not the whole file.  A file that cannot be read is left out.
+    used, not the whole file.  ``nunique_file`` is the number of distinct values
+    of the column in all ``total_rows`` rows, not counting missing values, and
+    ``missing_rows_file`` is the number of those rows in which the column is
+    missing.  A file that cannot be read is left out.
 
     For columns with at most 20 distinct values, ``sample_values`` contains
     ``{"value": ..., "count": ...}`` dicts sorted by frequency; otherwise it
@@ -392,6 +402,8 @@ def compact_schema_summary(
             non_null = series.dropna()
             missing_pct = round(float(series.isna().mean()) * 100, 1)
             nunique = int(series.nunique())
+            # From `whole`, every row of the file, and not from `df`, the rows used.
+            nunique_file, missing_rows_file = counts_from_every_row(whole[col_name])
             dtype_str = str(series.dtype)
             if non_null.empty:
                 samples: list[Any] = []
@@ -421,6 +433,8 @@ def compact_schema_summary(
                 "dtype": dtype_str,
                 "missing_pct": missing_pct,
                 "nunique_sample": nunique,
+                "nunique_file": nunique_file,
+                "missing_rows_file": missing_rows_file,
                 "sample_values": samples,
             })
 

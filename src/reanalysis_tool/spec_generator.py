@@ -189,7 +189,8 @@ def format_schema_summary(schema: dict[str, Any]) -> str:
 
     Strips verbose ``count`` sub-keys from sample_values so categorical columns
     show only the values themselves, keeping the context window small.  Each
-    file keeps ``total_rows`` and ``rows_used`` exactly as the summary gives them.
+    file keeps ``total_rows`` and ``rows_used`` exactly as the summary gives them,
+    and each column keeps ``nunique_file`` and ``missing_rows_file``.
     """
     light_files = []
     for fi in schema.get("files", []):
@@ -205,6 +206,12 @@ def format_schema_summary(schema: dict[str, Any]) -> str:
                 "dtype": col["dtype"],
                 "missing_pct": col["missing_pct"],
                 "nunique_sample": col["nunique_sample"],
+                # The two numbers computed from every row, passed on as the
+                # summary gives them.  A summary without them raises KeyError
+                # here: the sampled number in their place would tell the model
+                # that a column is constant in the file when only the sample is.
+                "nunique_file": col["nunique_file"],
+                "missing_rows_file": col["missing_rows_file"],
                 "sample_values": flat_vals,
             })
         light_files.append({
@@ -349,15 +356,19 @@ design requires. The blocks or strata of a blocked design are such a variable. D
 column that measures something else in its place. If no analysis can be done, return an empty \
 list for "estimands" and an empty string for the field named "primary_outcome". If every \
 analysis can be done, return an empty list for "analyses_left_out".
-8. The schema summary of each file is computed from the rows counted in "rows_used", out of \
-the "total_rows" rows of the file: the first 10 rows and a random sample of the others. When \
-"rows_used" is smaller than "total_rows", a value that is rare in the file may be absent \
-from the summary, and a column may look constant or mostly missing when it is not. So for \
-such a file do not leave an analysis out only because a column looks constant or mostly \
-missing in the summary. In that case describe the column in the field named \
-"decision_notes". The analyst will then know to check the whole file. When "rows_used" \
-equals "total_rows", the summary shows every row of the file, and a constant column is a \
-reason to leave the analysis out, as rule 7 says.
+8. For each column, the schema summary gives two numbers that are computed from every row \
+of the file. "nunique_file" is the number of distinct values in the column, not counting \
+missing values. "missing_rows_file" is the number of rows in which the column has no value. \
+The other numbers of a column, and its sample values, are computed only from the rows \
+counted in "rows_used": the first 10 rows of the file and a random sample of the other rows. \
+A value that is rare in the file may be absent from the sample values. So use "nunique_file" \
+and "missing_rows_file", not the sample values, when you decide how many values a column \
+takes, for example whether it is binary. Use them also when you decide whether a column has \
+the same value in every row, as rule 7 asks. A column has the same value in every row when \
+"nunique_file" is 1 and "missing_rows_file" is 0. When "nunique_file" is 1 and \
+"missing_rows_file" is above 0, the rows with no value may be the second value of the \
+column, for example a treatment recorded as 1 or left blank. Do not leave an analysis out \
+because of such a column. Describe the column in the field named "decision_notes".
 """ + HYPOTHESES_RULE
 
 
@@ -398,8 +409,8 @@ def extract_analysis_spec(
     if _is_compact_schema(data_inventory_or_schema):
         data_section = format_schema_summary(data_inventory_or_schema)
         data_heading = (
-            '## Data Schema Summary (computed from "rows_used" of the "total_rows" rows '
-            "of each file)\n"
+            '## Data Schema Summary ("nunique_file" and "missing_rows_file" from every row; '
+            'the other numbers from "rows_used" of the "total_rows" rows of each file)\n'
         )
     else:
         data_section = json.dumps(data_inventory_or_schema, indent=2)
