@@ -30,6 +30,9 @@ NO_LIST_NOTE = (
 TEST_ITEMS = (
     "hypothesis_tested",
     "test_statistic",
+    # What the statistic is compared with.  It stands between the statistic and
+    # the p-value, as it does in a test, and it is never filled from either.
+    "reference_distribution",
     "p_value_method",
     "sidedness",
     "significance_level",
@@ -38,76 +41,115 @@ TEST_ITEMS = (
     "role",
 )
 
-HYPOTHESES_RULE = f"""\
-9. In the field named "hypotheses", list every hypothesis that the plan states, in the \
-plan's order, one entry for each. List a hypothesis whether or not the data allow its test: \
-a hypothesis whose analysis is in the field named "analyses_left_out" still belongs in \
-"hypotheses". If the plan states no hypothesis, for example because the study is \
-exploratory, return an empty list for "hypotheses". Do not make a hypothesis from an \
-outcome, a research question or an estimand that the plan does not state as a hypothesis.
-Each entry records only what the plan states about that hypothesis and its test. Each entry \
-has the fields listed at the end of this rule. This rule calls them the parts of the entry. \
-Where the plan does not \
-give a part, write exactly "{NOT_STATED}". The field named "outcomes" holds a list. So where \
-the plan does not name the outcomes of a hypothesis, write a list that holds only \
-"{NOT_STATED}". Some parts name a procedure that a plan may decline to use, such as an \
-adjustment for multiple testing or a confidence interval. For such a part write "none" only \
-when the plan itself says that the researchers will not use the procedure, for example "we \
-make no adjustment for multiple comparisons". A plan that says nothing about an adjustment gets \
-"{NOT_STATED}", not "none". Do not infer one part from another, from common practice, from \
-the estimands of rule 5, or from another hypothesis. Where one sentence of the plan covers \
-several hypotheses, write what that sentence states in the entry of each hypothesis that it \
-covers. For example, after "all tests are two-sided at the 0.05 level", write "two-sided" \
-for "sidedness" and "0.05" for "significance_level" in the entry of every hypothesis. Where \
-the plan gives a part, write it in the plan's words. The fields of an entry follow, \
-each with its name before the colon:
+# Rule 9 of the instructions.  Jake Bowers read and approved this text on
+# 2026-12-31, and tests/approved_rules.py holds a copy that the tests compare it
+# with.  Change no word of it without him.  A blank line ends each paragraph and
+# each field of the list, and the model is sent those blank lines.  A line that
+# ends in a backslash runs on into the next.
+HYPOTHESES_RULE = """\
+9. In the field named "hypotheses", return a list with one entry for each hypothesis that the \
+plan states, in the plan's order. An entry is one JSON object that describes one hypothesis and \
+the test that the plan commits to for it. List a hypothesis whether or not the data allow its \
+test: a hypothesis whose analysis is in the field named "analyses_left_out" still belongs in \
+"hypotheses". If the plan states no hypothesis, for example because the study is exploratory, \
+return an empty list for "hypotheses". Do not make a hypothesis from an outcome, a research \
+question or an estimand that the plan does not state as a hypothesis.
+
+An entry holds only what the plan states about its one hypothesis and about the test of that \
+hypothesis. Each entry has the fields listed at the end of this rule. Where the plan does not \
+say what belongs in a field, write exactly "not stated" in that field. The field named \
+"outcomes" holds a list. So where the plan does not say which outcomes a hypothesis is about, \
+write a list that holds only "not stated". Some fields name a procedure that a plan may decline \
+to use, such as an adjustment for multiple testing or a confidence interval. For such a field \
+write "none" only when the plan itself says that the researchers will not use the procedure, for \
+example "we make no adjustment for multiple comparisons". A plan that says nothing about an \
+adjustment gets "not stated", not "none". Do not infer what belongs in one field from another \
+field, from common practice, from the estimands of rule 5, or from another hypothesis. There is \
+one exception: you may work out a significance level from a confidence level, as the entry for \
+"significance_level" says. Where one sentence of the plan covers several hypotheses, write what \
+that sentence states in the entry of each hypothesis that it covers. For example, after "all \
+tests are two-sided at the 0.05 level", write "two-sided" for "sidedness" and "0.05" for \
+"significance_level" in the entry of every hypothesis. Where the plan says what belongs in a \
+field, write the plan's own words in that field. The fields of an entry follow, each with its \
+name before the colon:
+
 - label: the plan's name for the hypothesis, such as "H1" or "H2a". If the plan gives none, \
-write a few words that say what the hypothesis is about, such as "SMS and speed of \
-scheduling".
+write a few words that say what the hypothesis is about, such as "SMS and speed of scheduling".
+
 - statement: the claim about the world, in the plan's words. Plans usually state it as an \
-alternative or scientific hypothesis, for example "People who are sent the SMS message will \
-be quicker to schedule their appointments than people who were not assigned the SMS \
-message." This is the claim that the researchers expect to hold. It is not the hypothesis \
-that the test may reject.
-- outcomes: the outcomes that the hypothesis is about, named as the plan names them, not as \
-columns.
-- hypothesis_tested: the hypothesis that the plan's test may reject, in the plan's words and \
-in full detail. Where the plan says them, give the quantity that the hypothesis is about and \
-the value or range of values that it gives that quantity. The plan decides both: for example \
-"the ATE is zero", "the ATT is zero", "the ATE is 5", "the ATE is no smaller than 2", "no \
-unit would have shown any change under treatment" (the sharp null hypothesis of no effects), \
-or a set of hypothesized effects, such as "a constant effect of tau for every unit, for each \
-tau from -1 to 1". If the plan names the units, arms or subgroup compared, keep those words \
-here. Do not fit the plan's hypothesis to one of these examples, and do not decide what it \
-is from the test statistic or from the way of getting the p-value. If the plan says only "no \
-difference" or "no effect", write those words. If the plan gives the statement and never \
-says what its test may reject, write "{NOT_STATED}". Do not turn the statement into a \
-hypothesis of no effect.
-- test_statistic: the quantity computed from the data and compared with its reference \
-distribution, with any value that the plan fixes for it: for example a difference in means, \
-a t-statistic with the standard error that the plan names, a Wilcoxon rank sum statistic, or \
-a Stephenson rank statistic with s = 6.
-- p_value_method: how the plan gets the p-value from the statistic, that is, the reference \
-distribution: for example a t distribution with stated degrees of freedom, a Normal \
-approximation, randomization inference with the number of draws and any blocks or clusters \
-that it respects, or a bootstrap. Say whether the method rests on a large-sample \
-approximation, and on which one, if the plan says so.
-- sidedness: one-sided, with its direction, or two-sided. A directional statement does not \
-make the test one-sided.
-- significance_level: the significance level of the test, as the plan writes it, such as \
-"0.05" or "5 percent". A confidence level of 95 percent does not state the level of a test.
+alternative or scientific hypothesis, for example "People who are sent the SMS message will be \
+quicker to schedule their appointments than people who were not assigned the SMS message." This \
+is the claim that the researchers expect to hold. It is not the null hypothesis. Write the null \
+hypothesis in "hypothesis_tested".
+
+- outcomes: the outcomes that the hypothesis is about, under the names that the plan uses, not \
+as columns.
+
+- hypothesis_tested: the null hypothesis that the researchers will test, written in the plan's \
+words and in full detail. The researchers calculate the p-value as if this hypothesis were true. \
+They reject it when the p-value is smaller than their significance level. It is usually opposed \
+to the "statement" field above. It is not always a hypothesis of no effect. Where the plan \
+states them, write which quantity the hypothesis is about, and which value or range of values \
+the hypothesis claims for that quantity. Examples are "the ATE is zero", "the ATT is zero", "the \
+ATE is 5", "the ATE is no smaller than 2", "no unit would have shown any change under treatment" \
+(the sharp null hypothesis of no effects), and a set of hypothesized effects such as "a constant \
+effect of tau for every unit, for each tau from -1 to 1". If the plan says which units, arms or \
+subgroups the researchers compare, keep those words here. Do not replace the plan's hypothesis \
+with one of these examples. Do not work out the hypothesis from the test statistic or from the \
+way of calculating the p-value. If the plan says only "no difference" or "no effect", write \
+those words. If the plan gives the statement and never states a null hypothesis, write "not \
+stated".
+
+- test_statistic: the number that the researchers compute from the data and then compare with \
+the reference distribution. Some examples are a difference in means, a t-statistic, an \
+M-statistic with a Huber score function, a Wilcoxon rank sum statistic, and a Stephenson rank \
+statistic. There are many others. If the plan fixes a parameter of the statistic, such as s for \
+a Stephenson rank statistic, write its value.
+
+- reference_distribution: the distribution of the test statistic when the hypothesis in \
+"hypothesis_tested" is true. The researchers compare the observed test statistic with this \
+distribution. Some plans for testing a given hypothesis use a parametric distribution that rests \
+on assumptions about large samples, among other assumptions: for example a t distribution with \
+stated degrees of freedom, a Normal approximation or a chi-squared approximation. Other plans \
+for testing a given hypothesis use a non-parametric distribution. The researchers may generate \
+that distribution from the design of the study. Every possible assignment gives them the exact \
+distribution. A sample of permuted assignments gives them an approximation. Or they may use a \
+bootstrap distribution if they are testing hypotheses about populations using a sample. If the \
+plan says which assumptions or approximations the distribution rests on, write that too. If the \
+plan gives the number of permuted assignments, write it. If the plan says that the researchers \
+permute within blocks or permute whole clusters, write that.
+
+- p_value_method: how the researchers will calculate the p-value from the test statistic and its \
+reference distribution, in the plan's words. If the plan gives a formula, such as 2*min(upper_p, \
+lower_p) for a permutation distribution, write the formula. If the plan says only which software \
+the researchers will use, such as "We will use the reg command in Stata", write those words and \
+do not add what the software does by default. If the plan says that the researchers will reject \
+the hypothesis of no effect when a confidence interval excludes zero, write that.
+
+- sidedness: whether the researchers plan a two-sided test or a one-sided test. For a one-sided \
+test, write its direction too. Write this only from what the plan says about the test. The words \
+in "statement" may predict a direction, for example "will be quicker". That prediction does not \
+tell you that the test should be one-sided.
+
+- significance_level: the significance level of the test, as the plan writes it, such as "0.05" \
+or "5 percent". If the plan gives only a confidence level, write the significance level that it \
+implies, followed by the plan's words. For example: 0.05, implied by "95 percent confidence \
+intervals".
+
 - multiple_testing_adjustment: the procedure, and the hypotheses or outcomes that it covers, \
 such as "Benjamini-Hochberg across H1 to H4".
-- confidence_interval: how the plan makes a confidence interval or confidence set for this \
-hypothesis, in the plan's words. If the plan says how it makes the interval, record that. \
-The plan may calculate the interval directly, for example as the estimate plus or minus 1.96 \
-standard errors. Or it may invert a test. If the plan promises an interval and does not say \
-how, write the plan's words and add "method not stated". For an inverted \
-test give the details that the plan gives: the hypothesized effects tested, the model of \
-effects, the test statistic, the way of getting each p-value, and the level.
+
+- confidence_interval: how the researchers will make a confidence interval or confidence set for \
+this hypothesis, in the plan's words. They may calculate the interval directly. One example is \
+the estimate plus or minus 1.96 standard errors. Or they may invert a test. For an inverted test \
+write the details that the plan gives: the hypothesized effects tested, the model of effects, \
+the test statistic, the way of calculating each p-value, and the level. If the plan promises an \
+interval and does not say how the researchers will make it, write the plan's words and add \
+"method not stated".
+
 - role: the plan's own word for the standing of the hypothesis, such as confirmatory, \
-exploratory, primary or secondary. Do not turn "primary" into "confirmatory" or "secondary" \
-into "exploratory"."""
+exploratory, primary or secondary. Do not turn "primary" into "confirmatory" or "secondary" into \
+"exploratory"."""
 
 HYPOTHESIS_FORM: dict[str, Any] = {
     "type": "object",
@@ -129,6 +171,9 @@ class PlannedHypothesis(BaseModel):
     outcomes: list[str] = Field(default_factory=lambda: [NOT_REPORTED])
     hypothesis_tested: str = NOT_REPORTED
     test_statistic: str = NOT_REPORTED
+    # A summary saved before this field existed has no value for it, and reads
+    # "not reported": nobody asked that model for a reference distribution.
+    reference_distribution: str = NOT_REPORTED
     p_value_method: str = NOT_REPORTED
     sidedness: str = NOT_REPORTED
     significance_level: str = NOT_REPORTED

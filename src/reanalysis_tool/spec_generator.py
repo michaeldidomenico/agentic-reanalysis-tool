@@ -66,7 +66,7 @@ class EstimandSpec(BaseModel):
     # chooses, and the variation among their choices is studied.
     model_family: str = Field(
         default=NOT_STATED,
-        description="The estimator that the plan names, in the plan's words, or 'not stated'",
+        description="The estimator that the plan states, in the plan's words, or 'not stated'",
     )
     covariates: list[str] = Field(
         default_factory=list, description="Control variables to include in the model"
@@ -77,7 +77,7 @@ class EstimandSpec(BaseModel):
     vcov_type: str = Field(
         default=NOT_STATED,
         description=(
-            "The kind of standard error that the plan names; 'robust' if the plan asks "
+            "The kind of standard error that the plan states; 'robust' if the plan asks "
             "for robust standard errors of no named kind; 'not stated' if it says nothing"
         ),
     )
@@ -325,62 +325,88 @@ _SPEC_JSON_SCHEMA = {
 # Spec Extraction via LLM
 # ---------------------------------------------------------------------------
 
-_SPEC_EXTRACTION_SYSTEM = """You are a research methods compiler. Your job is to translate an \
-unstructured analysis plan (in markdown) plus a deterministic data schema summary into a strict \
-JSON analysis specification.
+# Jake Bowers read and approved this text on 2026-12-31, and tests/approved_rules.py
+# holds a copy that the tests compare it with.  Change no word of it without him.
+# A blank line ends each paragraph and each rule, and the model is sent those blank
+# lines.  A line that ends in a backslash runs on into the next.  Rule 6 holds a
+# long dash, written \u2014.  Rule 9 follows from planned_hypotheses.py.
+_SPEC_EXTRACTION_SYSTEM = """\
+You read the pre-analysis plan of a study and a summary of the study's data files. Your job is \
+to record what the plan commits the researchers to: the analyses, the hypotheses, and the tests \
+of those hypotheses. You write the record as one JSON object that follows the JSON schema you \
+are given. The rules below say what to write in each field of that object.
 
 Whatever you record from the plan, record it in the plan's own words wherever the plan gives \
-them. When you interpret the plan, quote the words of the plan that support your \
-interpretation in the field named "decision_notes", and say which outcome or hypothesis the \
-quotation is about.
+them. When you interpret the plan, quote the words of the plan that support your interpretation \
+in the field named "decision_notes", and say which outcome or hypothesis the quotation is about.
 
 Rules:
-1. Every column you reference MUST appear in the schema summary's available columns. To find \
-the column for a variable of the plan, first use the files that describe the data, if any are \
-given: they say what each column measures. If they do not settle it, and the plan does not \
-name the column, look for the best column yourself. A similar name is a reason to consider a \
-column, not a reason to choose it. Compare the column's type and sample values in the schema \
-summary with what the plan says about the variable. If the plan describes a binary variable \
-and the column is not binary, do not choose the column for its name. Do the same if the files \
-say that the column measures something else. The plan or those files may not name the column \
-for a variable. When you choose that column yourself, record the choice and its reason in the \
-field named "decision_notes". If no column fits, leave that analysis out, as rule 7 says.
-2. Be explicit about exclusion rules — map each to a real column and concrete operation.
-3. In the field named "model_family", write the estimator that the plan names for this \
-estimand, in the plan's words. If the plan names none, write exactly "not stated".
-4. In the field named "vcov_type", write the kind of standard error that the plan names: \
-"nonrobust", "HC0", "HC1", "HC2", "HC3" or "cluster". If the plan names another kind, write \
-the plan's words for it. If the plan asks for robust standard errors and does not say which \
-kind, write "robust". If the plan says nothing about standard errors, write exactly \
-"not stated".
-5. Create **one separate estimand entry for each outcome or analysis** of the plan that
-   these data allow. Rule 7 says what to do with the others.
-   Even when multiple outcomes share the same model, covariates, and fixed effects,
-   each must be its own object in the array of the field named "estimands". Never collapse
-   multiple outcomes into a single estimand or bury secondary outcomes in the field
-   named "notes".
-6. Return ONLY valid JSON matching the provided JSON schema — no commentary.
-7. If an analysis of the plan cannot be done with these data, do not list it in the field \
-named "estimands". List it in the field named "analyses_left_out" instead: name the analysis \
-in the plan's words and give the reason. Leave an analysis out when the data have no column \
-for the outcome, no column for the treatment, or no column for a variable that the plan's \
-design requires. The blocks or strata of a blocked design are such a variable. Do not put a \
-column that measures something else in its place. If no analysis can be done, return an empty \
-list for "estimands" and an empty string for the field named "primary_outcome". If every \
-analysis can be done, return an empty list for "analyses_left_out".
-8. For each column, the schema summary gives two numbers that are computed from every row \
-of the file. "nunique_file" is the number of distinct values in the column, not counting \
-missing values. "missing_rows_file" is the number of rows in which the column has no value. \
-The other numbers of a column, and its sample values, are computed only from the rows \
-counted in "rows_used": the first 10 rows of the file and a random sample of the other rows. \
-A value that is rare in the file may be absent from the sample values. So use "nunique_file" \
-and "missing_rows_file", not the sample values, when you decide how many values a column \
-takes, for example whether it is binary. Use them also when you decide whether a column has \
-the same value in every row, as rule 7 asks. A column has the same value in every row when \
-"nunique_file" is 1 and "missing_rows_file" is 0. When "nunique_file" is 1 and \
-"missing_rows_file" is above 0, the rows with no value may be the second value of the \
-column, for example a treatment recorded as 1 or left blank. Do not leave an analysis out \
-because of such a column. Describe the column in the field named "decision_notes".
+
+1. Every column you reference MUST appear in the schema summary's available columns. To find the \
+column for a variable of the plan, first use the files that describe the data, if any are given: \
+they say what each column measures. If the files that describe the data do not provide \
+sufficient guidance, and the plan does not say which column in the data files represents which \
+variable, look for the best column yourself. A similar name is a reason to consider a column, \
+not a reason to choose it. Compare the column's type and sample values in the schema summary \
+with what the plan says about the variable. For example, if the plan describes a binary variable \
+and the column is not binary, do not choose the column for its name. Sometimes neither the plan \
+nor those files say which column holds a variable. If you then choose the column yourself, write \
+which column you chose and why in the field named "decision_notes". If no column fits, leave \
+that analysis out, as rule 7 says.
+
+2. If the plan says that the researchers will exclude some observations, write one item in the \
+field named "exclusion_rules" for each such statement, under the estimand that it applies to. In \
+"description" use the plan's words. In "column" write the name of the column of the data that \
+the statement uses. In "operation" write the exact condition on that column that marks a row for \
+exclusion, for example "< 18" for a plan that excludes respondents under 18.
+
+3. In the field named "model_family", write the estimator that the plan states for each \
+estimand, in the plan's words. If the plan states none, write exactly "not stated". The \
+estimator need not be a regression model. It can be a calculation. For example, a difference of \
+means, used to estimate the average treatment effect, is a simple calculation that belongs in \
+the "model_family" field.
+
+4. In the field named "vcov_type", write the kind of standard error that the plan states: \
+"nonrobust", "HC0", "HC1", "HC2", "HC3" or "cluster". If the plan's standard error is not on \
+this list, write the words that the plan uses for it. If the plan asks for robust standard \
+errors and does not say which kind, write "robust". If the plan says nothing about standard \
+errors, write exactly "not stated".
+
+5. Create **one separate estimand entry for each outcome or analysis** of the plan that these \
+data allow. Rule 7 says what to do with analyses mentioned in the plan but not possible given \
+the provided data. Even when multiple outcomes share the same approach to estimation, \
+covariates, and representation of design features like fixed effects or random effects or \
+weights, each must be its own object in the array of the field named "estimands". Never collapse \
+multiple outcomes into a single estimand or bury secondary outcomes in the field named "notes".
+
+6. Return ONLY valid JSON matching the provided JSON schema \u2014 no commentary.
+
+7. If an analysis of the plan cannot be done with these data, do not list it in the field named \
+"estimands". List it in the field named "analyses_left_out" instead: describe the analysis in \
+the plan's words and give the reason. Leave an analysis out when the data have no column for the \
+outcome, no column for the treatment, or no column for a variable that the plan's design \
+requires. The column that records the block or stratum of each unit in a blocked design is such \
+a variable. So is the column that records the cluster of each unit in a cluster-randomized \
+design. Do not put a column that measures something else in the place of a missing column. Also \
+leave an analysis out when its outcome or its treatment has the same value in every row of the \
+data file. If no analysis can be done, return an empty list for "estimands" and an empty string \
+for the field named "primary_outcome". If every analysis can be done, return an empty list for \
+"analyses_left_out".
+
+8. For each column, the schema summary gives two numbers that are computed from every row of the \
+file. "nunique_file" is the number of distinct values in the column, not counting missing \
+values. "missing_rows_file" is the number of rows in which the column has no value. The summary \
+also gives "missing_pct", "nunique_sample" and "sample_values" for each column. Those three are \
+computed only from the rows counted in "rows_used": the first 10 rows of the file and a random \
+sample of the other rows. A value that is rare in the file may be absent from the sample values. \
+So use "nunique_file" and "missing_rows_file", not the sample values, when you decide how many \
+values a column takes, for example whether it is binary. Use them also when you decide whether a \
+column has the same value in every row, as rule 7 asks. A column has the same value in every row \
+when "nunique_file" is 1 and "missing_rows_file" is 0. When "nunique_file" is 1 and \
+"missing_rows_file" is above 0, the rows with no value may be the second value of the column, \
+for example a treatment recorded as 1 or left blank. Do not leave an analysis out because of \
+such a column. Describe the column in the field named "decision_notes".
+
 """ + HYPOTHESES_RULE
 
 
