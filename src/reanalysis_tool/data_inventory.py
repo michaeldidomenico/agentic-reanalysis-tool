@@ -9,6 +9,7 @@ import pandas as pd
 from pydantic import BaseModel
 
 from reanalysis_tool.config import Config
+from reanalysis_tool.summary_rows import rows_for_summary
 
 _ALLOWED_EXTENSIONS = {".csv", ".xlsx", ".xls", ".parquet", ".delta", ".tsv", ".tab", ".txt"}
 
@@ -306,48 +307,36 @@ def inspect_data(config: Config, output_path: Path | None = None) -> DataInvento
     )
     return inventory
 
-def _read_head(p: Path, n: int) -> pd.DataFrame:
-    """Read at most *n* rows from any supported format."""
-    ext = p.suffix.lower()
-    if ext == ".csv":
-        return pd.read_csv(p, nrows=n, low_memory=False)
-    elif ext in {".tsv", ".tab", ".txt"}:
-        try:
-            return pd.read_csv(p, sep="\t", nrows=n, low_memory=False)
-        except Exception:  # noqa: BLE001
-            return pd.read_csv(p, nrows=n, low_memory=False)
-    elif ext in {".xlsx", ".xls"}:
-        return pd.read_excel(p, nrows=n)
-    elif ext == ".parquet":
-        import pyarrow.parquet as pq
-        return pq.ParquetFile(str(p)).read_head(n).to_pandas()
-    raise ValueError(f"Unsupported: {ext}")
-
-
-def _total_rows_estimated(p: Path) -> int:
-    """Return total row count without loading the full DataFrame."""
-    ext = p.suffix.lower()
-    if ext == ".parquet":
-        import pyarrow.parquet as pq
-        return pq.ParquetFile(str(p)).metadata.num_rows
-    # CSV/TSV/XLSX: line-count heuristic (header + data rows)
-    try:
-        with open(p, "rb") as fh:
-            return sum(1 for _ in fh) - 1
-    except Exception:  # noqa: BLE001
-        return -1
+def _read_whole(p: Path) -> pd.DataFrame:
+    """Read every row of a data file; for an Excel file, every row of its first sheet."""
+    if p.suffix.lower() in {".xlsx", ".xls"}:
+        return pd.read_excel(p)
+    return _read_file(p)[0]
 
 
 def compact_schema_summary(
     raw_data_dir: str | Path,
     *,
     max_rows: int = 1000,
+    first_rows: int = 10,
 ) -> dict[str, Any]:
-    """Produce a lightweight, deterministic schema description for LLM context.
+    """Describe each data file to the language model from a sample of its rows.
 
-    Reads **at most** ``max_rows`` per data file.  The output is deliberately
-    small (~200-500 tokens) so it can be embedded in prompts without blowing
-    context limits on million-row datasets.
+    The description of a file is computed from its first ``first_rows`` rows plus
+    a simple random sample, without replacement, of ``max_rows`` of the other
+    rows (see :mod:`reanalysis_tool.summary_rows`).  A file with at most
+    ``first_rows + max_rows`` rows is used whole.  The first rows of a sorted
+    file alone can show a column as constant that varies further down.
+
+    Each file is read whole, once, because rows cannot be drawn at random from a
+    file whose number of rows is unknown.  Reading takes time and memory in
+    proportion to the size of the file, so a file of millions of rows may take
+    minutes and must fit in memory.  The output stays small (about 200 to 500
+    tokens for a file) whatever the size of the file.
+
+    The same file gives the same description in every run and on every machine,
+    because the sample depends only on the number of rows and on
+    ``summary_rows.SAMPLE_SEED``.
 
     Returns a plain dict::
 
@@ -357,21 +346,31 @@ def compact_schema_summary(
             {
               "filename": "nycha_energy.csv",
               "format": "csv",
-              "total_rows": 1_448_832,
+              "total_rows": 1448832,
+              "rows_used": 1010,
               "columns": [
                 {"name": "kwh_total", "dtype": "float64",
                  "missing_pct": 2.1, "nunique_sample": 872,
-                 "sample_values": [1.23, 0.0, …]},
-                …
+                 "sample_values": [0.0, 98.7, 1.23, 4.56, 7.89]},
+                ...
               ]
             }
           ]
         }
 
-    For columns with ≤ 20 unique values, ``sample_values`` contains
-    ``{"value": …, "count": …}`` dicts sorted by frequency; otherwise it
-    holds ``[min, max, …up-to-3 distinct samples]``.
+    ``total_rows`` is the exact number of data rows of the file, and
+    ``rows_used`` is the number of rows that the description is computed from.
+    ``missing_pct``, ``nunique_sample`` and ``sample_values`` describe the rows
+    used, not the whole file.  A file that cannot be read is left out.
+
+    For columns with at most 20 distinct values, ``sample_values`` contains
+    ``{"value": ..., "count": ...}`` dicts sorted by frequency; otherwise it
+    holds the smallest value, the largest, and up to 3 more distinct values.
     """
+    if first_rows < 0 or max_rows < 0:
+        # Checked here and not below, where a failed read makes the tool skip
+        # the file: a wrong argument must not look like a folder with no data.
+        raise ValueError("first_rows and max_rows must be 0 or more.")
     raw = Path(raw_data_dir)
     if not raw.exists():
         return {"n_files": 0, "files": []}
@@ -381,10 +380,11 @@ def compact_schema_summary(
         if not p.is_file() or p.suffix.lower() not in _ALLOWED_EXTENSIONS:
             continue
         try:
-            df = _read_head(p, max_rows)
-            total = _total_rows_estimated(p)
+            whole = _read_whole(p)
         except Exception:  # noqa: BLE001,S112
             continue
+        total = len(whole)
+        df = whole.iloc[rows_for_summary(total, first_rows, max_rows)]
 
         cols_out: list[dict[str, Any]] = []
         for col_name in df.columns:
@@ -428,6 +428,7 @@ def compact_schema_summary(
             "filename": p.name,
             "format": p.suffix.lower().lstrip("."),
             "total_rows": total,
+            "rows_used": len(df),
             "columns": cols_out,
         })
 

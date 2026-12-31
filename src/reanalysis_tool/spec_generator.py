@@ -188,7 +188,8 @@ def format_schema_summary(schema: dict[str, Any]) -> str:
     suitable for LLM prompts (~200-500 tokens per file).
 
     Strips verbose ``count`` sub-keys from sample_values so categorical columns
-    show only the values themselves, keeping the context window small.
+    show only the values themselves, keeping the context window small.  Each
+    file keeps ``total_rows`` and ``rows_used`` exactly as the summary gives them.
     """
     light_files = []
     for fi in schema.get("files", []):
@@ -210,6 +211,9 @@ def format_schema_summary(schema: dict[str, Any]) -> str:
             "filename": fi["filename"],
             "format": fi["format"],
             "total_rows": fi["total_rows"],
+            # Passed on as the summary reports it.  The model compares the two
+            # numbers to learn whether the summary shows every row of the file.
+            "rows_used": fi["rows_used"],
             "columns": light_cols,
         })
     return json.dumps({"n_files": schema.get("n_files"), "files": light_files}, indent=2)
@@ -345,14 +349,15 @@ design requires. The blocks or strata of a blocked design are such a variable. D
 column that measures something else in its place. If no analysis can be done, return an empty \
 list for "estimands" and an empty string for the field named "primary_outcome". If every \
 analysis can be done, return an empty list for "analyses_left_out".
-8. The schema summary shows at most the first 1000 rows of each file. When a file has more \
-rows than that, a column that looks constant or mostly missing in the summary may differ in \
-the rest of the file. A binary variable of the plan may look constant in those rows. So \
-when a file has more than 1000 rows, do not leave an analysis out only because a column \
-looks constant or mostly missing in the summary. In that case describe the column in the \
-field named "decision_notes". The analyst will then know to check the whole file. When the \
-summary shows every row of the file, a constant column is a reason to leave the analysis \
-out, as rule 7 says.
+8. The schema summary of each file is computed from the rows counted in "rows_used", out of \
+the "total_rows" rows of the file: the first 10 rows and a random sample of the others. When \
+"rows_used" is smaller than "total_rows", a value that is rare in the file may be absent \
+from the summary, and a column may look constant or mostly missing when it is not. So for \
+such a file do not leave an analysis out only because a column looks constant or mostly \
+missing in the summary. In that case describe the column in the field named \
+"decision_notes". The analyst will then know to check the whole file. When "rows_used" \
+equals "total_rows", the summary shows every row of the file, and a constant column is a \
+reason to leave the analysis out, as rule 7 says.
 """ + HYPOTHESES_RULE
 
 
@@ -392,7 +397,10 @@ def extract_analysis_spec(
 
     if _is_compact_schema(data_inventory_or_schema):
         data_section = format_schema_summary(data_inventory_or_schema)
-        data_heading = "## Data Schema Summary (first 1000 rows sampled)\n"
+        data_heading = (
+            '## Data Schema Summary (computed from "rows_used" of the "total_rows" rows '
+            "of each file)\n"
+        )
     else:
         data_section = json.dumps(data_inventory_or_schema, indent=2)
         data_heading = "## Data Inventory (JSON)\n"
