@@ -11,6 +11,7 @@ from typing import Any
 import pandas as pd
 
 from reanalysis_tool.config import Config
+from reanalysis_tool.left_out_report import analyses_left_out_by_run, left_out_lines
 from reanalysis_tool.outcome_registry import (
     REGISTRY_FILENAME,
     OutcomeRegistry,
@@ -394,6 +395,7 @@ def synthesize(config: Config) -> tuple[dict[str, Any], str]:
         "rejected_runs": len(rejected),
         "acceptance_rate": len(accepted) / len(results) if results else 0.0,
         "rejection_reasons": [r.get("error", "unknown") for r in rejected],
+        "analyses_left_out": analyses_left_out_by_run(accepted),
         "estimates_by_outcome": outcome_summaries,
         "total_llm_usage": {
             "prompt_tokens": total_prompt_tokens,
@@ -739,6 +741,9 @@ def _build_report(
                 "own choices. See the theme frequencies above for common vs. rare choices.*",
                 "",
             ]
+
+    # ---- Analyses that the agents left out, and why ----
+    lines += left_out_lines(summary.get("analyses_left_out") or {})
 
     # ---- Rejections ----
     lines += ["## Rejection Reasons", ""]
