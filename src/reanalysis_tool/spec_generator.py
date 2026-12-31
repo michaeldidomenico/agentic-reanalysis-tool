@@ -310,6 +310,11 @@ _SPEC_EXTRACTION_SYSTEM = """You are a research methods compiler. Your job is to
 unstructured analysis plan (in markdown) plus a deterministic data schema summary into a strict \
 JSON analysis specification.
 
+Whatever you record from the plan, record it in the plan's own words wherever the plan gives \
+them. When you interpret the plan, quote the words of the plan that support your \
+interpretation in the field named "decision_notes", and say which outcome or hypothesis the \
+quotation is about.
+
 Rules:
 1. Every column you reference MUST appear in the schema summary's available columns. To find \
 the column for a variable of the plan, first use the files that describe the data, if any are \
