@@ -18,12 +18,14 @@ explanation:
 
 The model that writes the summary sees the name, type and some values of each
 column, computed from the first 10 rows of each data file and a random sample of
-1000 of the others.  It can therefore see that a column is absent.  For a file
-of more than 1010 rows it cannot know that a column is constant or mostly missing
-in the whole file, and it never sees whether an ID is repeated.  So the model is told to leave an analysis
-out when a column that the analysis needs is absent.  Of the other faults it
-writes down what it saw, for the agents, who read the whole data.  These tests
-therefore cover the first two of the examples above.  The agents' part, and what
+1000 of the others.  It also sees two numbers for each column that the tool
+computes from every row: how many distinct values the column has, and in how
+many rows it has no value.  It can therefore see that a column is absent, and
+whether a column has the same value in every row.  It never sees whether an ID
+is repeated.  The model is told to leave an analysis out when a column that the
+analysis needs is absent, and these tests cover that: the first two of the
+examples above.  test_rows_used_sent_to_model.py covers what the model is told
+about the two numbers.  The agents read the whole data.  Their part, and what
 the tool does when an agent reports that an analysis cannot be done, is a later
 change.
 
@@ -274,9 +276,9 @@ def test_the_model_is_told_when_to_leave_an_analysis_out(project, model_service)
     than 1010 rows the sample values of a column come from 1010 of the rows.  A
     treatment that few units received can be constant in those rows and vary in
     the whole file.  So the summary also gives, for each column, two numbers
-    computed from every row, and the model must judge from those whether a
-    column is constant or mostly missing.  A column with one value in the whole
-    file is a reason to leave the analysis out (test_rows_used_sent_to_model.py).
+    computed from every row, and the model must use those to decide whether a
+    column has the same value in every row.  A column of one value and blank
+    rows is not such a column (test_rows_used_sent_to_model.py has all of rule 8).
     """
     model_service.reply = {"primary_outcome": "m1", "estimands": [VOTED]}
     start_one_run(project)
@@ -293,11 +295,12 @@ def test_the_model_is_told_when_to_leave_an_analysis_out(project, model_service)
     assert "blocks or strata" in told
     # A summary with no analysis is allowed.
     assert 'If no analysis can be done, return an empty list for "estimands"' in told
-    # What the model judges a constant or mostly missing column from.
-    assert "two numbers computed from every row of the file" in told
-    assert 'from "nunique_file" and "missing_pct_file", not from the sample values' in told
-    assert 'A column whose "nunique_file" is 1 is constant in the whole file' in told
-    assert "which is a reason to leave the analysis out, as rule 7 says" in told
+    # What the model decides from that a column has the same value in every row.
+    assert "two numbers that are computed from every row of the file" in told
+    assert 'use "nunique_file" and "missing_rows_file", not the sample values' in told
+    assert ('A column has the same value in every row when "nunique_file" is 1 and '
+            '"missing_rows_file" is 0') in told
+    assert "Do not leave an analysis out because of such a column" in told
 
 
 def test_a_summary_that_explains_why_it_is_empty_is_not_called_a_fault():

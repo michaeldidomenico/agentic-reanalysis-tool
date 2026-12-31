@@ -8,19 +8,26 @@ model would then leave the analysis out, or the analyst would have to open the
 file to find out.
 
 The tool reads every row of the file anyway.  So, as Jake Bowers decided, it
-also reports for each column two numbers that it computes from all the rows:
+also reports for each column two whole numbers that it computes from all the rows:
 
 - `nunique_file`, the number of distinct values, not counting missing ones;
-- `missing_pct_file`, the percent of rows with no value, to one decimal place.
+- `missing_rows_file`, the number of rows in which the column is missing.
+
+The second is a number of rows and not a percent, because a percent rounded to
+one decimal place shows 2 missing rows of 50,000 as 0.0, the same as none.
 
 `nunique_sample`, `missing_pct` and `sample_values` keep their meaning: they
 describe the rows used.
 
 Each wrong version that these tests are written against computes the two numbers
-from the rows used, or from the first 1010 rows.  So every rare value and every
-missing value below sits in a row that is neither among the first 1010 rows nor
-among the rows used.  `rows_not_used` finds those rows by asking the tool's own
-function which rows it uses.
+from the rows used, or from the first 1010 rows.  So in the long and the medium
+study below, every rare value sits in a row that is neither among the first 1010
+rows nor among the rows used.  `rows_not_used` finds those rows.  Most columns
+with missing values are missing in such rows only.  `two_recorded` and
+`one_or_blank` are the reverse: they have a value in such rows only, so the rows
+used show them as never recorded.  `never_recorded` has no value in any row.
+The short file and the two files of the last test are not built that way, and
+their tests say so.
 """
 from __future__ import annotations
 
@@ -28,25 +35,23 @@ import numpy as np
 import pandas as pd
 import pytest
 from rows_sampled_support import N_DRAWN, N_FIRST, column, summarize, write
+from whole_file_support import rows_not_used, whole_file_numbers
 
 from reanalysis_tool.data_inventory import compact_schema_summary
-from reanalysis_tool.summary_rows import rows_for_summary
 
 N_LONG = 50_000
 N_MEDIUM = 3000  # for the formats: an xlsx file of 50,000 rows takes long to write
 
 
-def rows_not_used(n_rows: int) -> np.ndarray:
-    """Rows after the first 1010 that the summary of a file of `n_rows` rows leaves out."""
-    used = rows_for_summary(n_rows, N_FIRST, N_DRAWN)
-    return np.setdiff1d(np.arange(N_FIRST + N_DRAWN, n_rows), used)
-
 
 def long_study() -> pd.DataFrame:
-    """50,000 made-up rows whose rare and missing values are all in rows not used.
+    """50,000 made-up rows in which the rows used show no rare value.
 
-    About 48,990 * (1 - 1000 / 49,990) = 48,010 rows are not used, enough for
-    the 25,000 that `half_recorded` needs.
+    Every 1 of `treatment`, every missing value of `income`, `half_recorded`,
+    `site` and `two_missing`, and every value of `two_recorded` and
+    `one_or_blank` is in a row not used.  About
+    48,990 * (1 - 1000 / 49,990) = 48,010 rows are not used, enough for the
+    25,000 that `half_recorded` needs.
     """
     row = np.arange(N_LONG)
     unused = rows_not_used(N_LONG)
@@ -60,13 +65,22 @@ def long_study() -> pd.DataFrame:
     half_recorded[unused[:25_000]] = np.nan
     site = np.full(N_LONG, "north", dtype=object)
     site[unused[:12_345]] = None
+    two_missing = np.full(N_LONG, 1.0)
+    two_missing[unused[[100, 200]]] = np.nan
+    two_recorded = np.full(N_LONG, np.nan)
+    two_recorded[unused[[100, 200]]] = 1.0
+    one_or_blank = np.full(N_LONG, np.nan)
+    one_or_blank[unused[:300]] = 1.0
     return pd.DataFrame({
         "row_id": row,                    # never missing, so no line of the csv is blank
         "treatment": treatment,           # 1 in 5 rows
         "always_zero": 0,
-        "income": income,                 # missing in 150 rows: 150 / 50,000 = 0.3 percent
-        "half_recorded": half_recorded,   # missing in 25,000 rows: 50.0 percent
-        "site": site,                     # missing in 12,345 rows: 24.69 percent
+        "income": income,                 # missing in 150 rows
+        "half_recorded": half_recorded,   # missing in 25,000 rows
+        "site": site,                     # missing in 12,345 rows
+        "two_missing": two_missing,       # missing in 2 rows
+        "two_recorded": two_recorded,     # missing in 50,000 - 2 = 49,998 rows
+        "one_or_blank": one_or_blank,     # 1 in 300 rows, missing in 50,000 - 300 = 49,700
         "never_recorded": np.nan,
     })
 
@@ -85,16 +99,14 @@ def long_summary(tmp_path_factory) -> dict:
 
 def test_a_treatment_that_five_rows_in_50000_received_is_not_called_constant(long_summary):
     """The substantive point.  The rows used hold only zeros, and the file holds 5 ones."""
-    treatment = column(long_summary, "treatment")
-    assert treatment["nunique_sample"] == 1
-    assert treatment["nunique_file"] == 2
-    assert type(treatment["nunique_file"]) is int
+    assert column(long_summary, "treatment")["nunique_sample"] == 1
+    assert whole_file_numbers(long_summary, "treatment") == (2, 0)
 
 
-def test_a_column_with_one_value_in_all_50000_rows_has_nunique_file_1(long_summary):
-    """Rule 8 tells the model that 1 means constant, so 1 must mean exactly that."""
-    assert column(long_summary, "always_zero")["nunique_file"] == 1
-    assert column(long_summary, "always_zero")["missing_pct_file"] == 0.0
+def test_a_column_with_one_value_in_all_50000_rows_has_nunique_file_1_and_no_missing_row(
+        long_summary):
+    """Rule 8 tells the model that 1 and 0 mean the same value in every row."""
+    assert whole_file_numbers(long_summary, "always_zero") == (1, 0)
 
 
 def test_distinct_values_are_counted_in_all_rows_not_in_the_rows_used(long_summary):
@@ -104,46 +116,62 @@ def test_distinct_values_are_counted_in_all_rows_not_in_the_rows_used(long_summa
     400 * (1 - 1/400)^1010 = 32, so the rows used show fewer than 400.
     """
     assert column(long_summary, "row_id")["nunique_sample"] == N_FIRST + N_DRAWN
-    assert column(long_summary, "row_id")["nunique_file"] == N_LONG
+    assert whole_file_numbers(long_summary, "row_id") == (N_LONG, 0)
     assert column(long_summary, "income")["nunique_sample"] < 400
-    assert column(long_summary, "income")["nunique_file"] == 400
+    assert whole_file_numbers(long_summary, "income")[0] == 400
 
 
-def test_missing_pct_file_is_the_percent_of_all_rows_with_no_value(long_summary):
-    """No row used has a missing value here, so the sampled percent is 0 for all three.
-
-    50.0 would be 0.5 if the tool reported a fraction.  12,345 / 50,000 is
-    24.69 percent, which the tool rounds to 24.7 as it rounds `missing_pct`.
-    """
-    for name, percent in [("income", 0.3), ("half_recorded", 50.0), ("site", 24.7)]:
+def test_missing_rows_file_is_the_number_of_all_rows_with_no_value(long_summary):
+    """No row used has a missing value here, so the sampled percent is 0 for all three."""
+    for name, rows in [("income", 150), ("half_recorded", 25_000), ("site", 12_345)]:
         assert column(long_summary, name)["missing_pct"] == 0.0
-        assert column(long_summary, name)["missing_pct_file"] == percent
+        assert whole_file_numbers(long_summary, name)[1] == rows
+
+
+def test_two_missing_rows_in_50000_are_reported_as_2_and_49998_as_49998(long_summary):
+    """The reason for a number of rows.  A percent would show 0.0 and 100.0.
+
+    2 / 50,000 is 0.004 percent and 49,998 / 50,000 is 99.996 percent.  So a
+    percent to one decimal place cannot tell `two_missing` from a column with
+    no missing value, nor `two_recorded` from a column with no value at all.
+    """
+    assert whole_file_numbers(long_summary, "two_missing") == (1, 2)
+    assert whole_file_numbers(long_summary, "two_recorded") == (1, 49_998)
+    # The rows used show nothing of either fact.
+    assert column(long_summary, "two_missing")["missing_pct"] == 0.0
+    assert column(long_summary, "two_recorded")["missing_pct"] == 100.0
+    assert column(long_summary, "two_recorded")["nunique_sample"] == 0
+
+
+def test_a_treatment_recorded_as_1_or_left_blank_has_one_value_and_missing_rows(long_summary):
+    """Rule 8 tells the model that the blank rows of such a column may be its second value.
+
+    The model can tell this column from `always_zero` only by the number of
+    rows with no value: 50,000 - 300 = 49,700 here, and 0 there.
+    """
+    assert whole_file_numbers(long_summary, "one_or_blank") == (1, 49_700)
 
 
 def test_a_missing_value_is_not_counted_as_a_distinct_value(long_summary):
-    """A column of one value and some missing ones is constant where it is recorded.
+    """A tool that counts "no value" as a value reports 2 for these and 401 for `income`.
 
-    A tool that counts "no value" as a value reports 2 for `half_recorded` and
-    for `site`, and 401 for `income`.  The model would then not see that the
-    column is constant.
+    The model could then not tell a column of one value and blanks from a
+    column of two values.
     """
-    assert column(long_summary, "half_recorded")["nunique_file"] == 1
-    assert column(long_summary, "site")["nunique_file"] == 1
-    assert column(long_summary, "income")["nunique_file"] == 400
+    assert whole_file_numbers(long_summary, "half_recorded")[0] == 1
+    assert whole_file_numbers(long_summary, "site")[0] == 1
+    assert whole_file_numbers(long_summary, "income")[0] == 400
 
 
 def test_a_column_with_no_value_in_any_row_has_no_distinct_value(long_summary):
-    never = column(long_summary, "never_recorded")
-    assert never["nunique_file"] == 0
-    assert type(never["nunique_file"]) is int
-    assert never["missing_pct_file"] == 100.0
+    assert whole_file_numbers(long_summary, "never_recorded") == (0, N_LONG)
 
 
-def test_in_a_short_file_the_whole_file_numbers_equal_the_sampled_ones(tmp_path):
-    """A file of 12 rows is used whole, so both pairs of numbers describe the same rows.
+def test_in_a_short_file_the_whole_file_numbers_describe_the_rows_used(tmp_path):
+    """A file of 12 rows is used whole, so both sets of numbers describe the same rows.
 
-    `dose` has 3 missing values in 12 rows, 25.0 percent, and the two values
-    1.5 and 2.5.  `arm` has 6 missing values, 50.0 percent, and one value.
+    `dose` has the two values 1.5 and 2.5 and is missing in 3 of 12 rows, which
+    is 25.0 percent.  `arm` has one value and is missing in 6 rows, 50.0 percent.
     """
     dose = [1.5, 1.5, np.nan, 2.5, 2.5, np.nan, 1.5, 2.5, np.nan, 1.5, 2.5, 1.5]
     arm = ["treated", None] * 6
@@ -151,12 +179,11 @@ def test_in_a_short_file_the_whole_file_numbers_equal_the_sampled_ones(tmp_path)
           tmp_path / "short.csv")
     summary = summarize(tmp_path)
     assert summary["rows_used"] == 12
-    expected = {"row_id": (12, 0.0), "dose": (2, 25.0), "arm": (1, 50.0)}
-    for name, (distinct, percent) in expected.items():
-        described = column(summary, name)
-        assert (described["nunique_file"], described["missing_pct_file"]) == (distinct, percent)
-        assert described["nunique_sample"] == described["nunique_file"]
-        assert described["missing_pct"] == described["missing_pct_file"]
+    expected = {"row_id": (12, 0, 0.0), "dose": (2, 3, 25.0), "arm": (1, 6, 50.0)}
+    for name, (distinct, rows, percent) in expected.items():
+        assert whole_file_numbers(summary, name) == (distinct, rows)
+        assert column(summary, name)["nunique_sample"] == distinct
+        assert column(summary, name)["missing_pct"] == percent
 
 
 def medium_study() -> pd.DataFrame:
@@ -174,21 +201,32 @@ def medium_study() -> pd.DataFrame:
     arm[unused[500:560]] = None
     return pd.DataFrame({
         "row_id": row,
-        "score": score,   # 7 values; missing in 303 rows: 10.1 percent
-        "arm": arm,       # 2 values; missing in 60 rows: 2.0 percent
+        "score": score,   # 7 values; missing in 303 rows
+        "arm": arm,       # 2 values; missing in 60 rows
         "day": pd.Timestamp("2026-01-01") + pd.to_timedelta(row % 30, unit="D"),
     })
 
 
-@pytest.mark.parametrize("suffix", ["csv", "tsv", "parquet", "xlsx"])
-def test_every_format_and_every_type_of_column_gets_the_same_two_numbers(tmp_path, suffix):
+# The tool accepts files with these endings.  It reads .tab and .txt as it reads .tsv.
+NO_XLS = "pandas has no writer for .xls files, and this environment has no reader (xlrd)"
+NO_DELTA = "the tool lists .delta among its formats and has no reader for it, nor has pandas"
+ENDINGS = ["csv", "tsv", "tab", "txt", "parquet", "xlsx",
+           pytest.param("xls", marks=pytest.mark.skip(reason=NO_XLS)),
+           pytest.param("delta", marks=pytest.mark.skip(reason=NO_DELTA))]
+
+
+@pytest.mark.parametrize("suffix", ENDINGS)
+def test_a_file_of_each_format_that_can_be_written_gets_the_same_two_numbers(tmp_path, suffix):
     """The two numbers describe the data, so the format of the file must not change them.
 
     A version that adds them for csv files only fails here with a missing name.
     The date column is text in a csv file and a date in a parquet or xlsx file.
+    The types that csv cannot hold are in test_whole_file_counts_every_kind.py.
     """
     if suffix == "parquet":
         pytest.importorskip("pyarrow")
+    if suffix == "xlsx":
+        pytest.importorskip("openpyxl")
     write(medium_study(), tmp_path / f"study.{suffix}")
     summary = summarize(tmp_path)
     assert summary["total_rows"] == N_MEDIUM
@@ -196,11 +234,9 @@ def test_every_format_and_every_type_of_column_gets_the_same_two_numbers(tmp_pat
     # The rows used hold neither the 3 treated rows nor any missing value.
     assert column(summary, "arm")["nunique_sample"] == 1
     assert column(summary, "score")["missing_pct"] == 0.0
-    expected = {"row_id": (N_MEDIUM, 0.0), "score": (7, 10.1), "arm": (2, 2.0), "day": (30, 0.0)}
-    for name, (distinct, percent) in expected.items():
-        described = column(summary, name)
-        assert type(described["nunique_file"]) is int
-        assert (described["nunique_file"], described["missing_pct_file"]) == (distinct, percent)
+    expected = {"row_id": (N_MEDIUM, 0), "score": (7, 303), "arm": (2, 60), "day": (30, 0)}
+    for name, numbers in expected.items():
+        assert whole_file_numbers(summary, name) == numbers
 
 
 def test_the_two_numbers_do_not_depend_on_how_many_rows_the_caller_asks_for(tmp_path):
@@ -208,17 +244,18 @@ def test_the_two_numbers_do_not_depend_on_how_many_rows_the_caller_asks_for(tmp_
     write(medium_study(), tmp_path / "study.csv")
     summary = summarize(tmp_path, first_rows=0, max_rows=5)
     assert summary["rows_used"] == 5
-    assert column(summary, "row_id")["nunique_file"] == N_MEDIUM
-    assert column(summary, "arm")["nunique_file"] == 2
-    assert column(summary, "score")["missing_pct_file"] == 10.1
+    assert whole_file_numbers(summary, "row_id") == (N_MEDIUM, 0)
+    assert whole_file_numbers(summary, "arm") == (2, 60)
+    assert whole_file_numbers(summary, "score") == (7, 303)
 
 
 def test_each_file_of_a_folder_gets_the_numbers_of_its_own_rows(tmp_path):
     """Two files with the same column names must not share or add up their counts.
 
     `wave` has 3 values in the first file and 7 in the second.  It is missing
-    in 200 of 2000 rows, 10.0 percent, and in 600 of 3000 rows, 20.0 percent.
-    The second file's `only_here` is not in the first.
+    in the last 200 of 2000 rows and in the last 600 of 3000 rows.  The second
+    file's `only_here` is not in the first.  Some of those rows are among the
+    rows used: this test is about keeping the files apart.
     """
     row = np.arange(2000)
     first = pd.DataFrame({"row_id": row, "wave": np.where(row >= 1800, np.nan, row % 3)})
@@ -233,12 +270,10 @@ def test_each_file_of_a_folder_gets_the_numbers_of_its_own_rows(tmp_path):
     both = compact_schema_summary(tmp_path)
     assert [f["filename"] for f in both["files"]] == ["a_first.csv", "b_second.csv"]
     expected = [
-        {"row_id": (2000, 0.0), "wave": (3, 10.0)},
-        {"row_id": (3000, 0.0), "wave": (7, 20.0), "only_here": (11, 0.0)},
+        {"row_id": (2000, 0), "wave": (3, 200)},
+        {"row_id": (3000, 0), "wave": (7, 600), "only_here": (11, 0)},
     ]
     for file_summary, columns in zip(both["files"], expected, strict=True):
         assert [c["name"] for c in file_summary["columns"]] == list(columns)
-        for name, (distinct, percent) in columns.items():
-            described = column(file_summary, name)
-            assert (described["nunique_file"], described["missing_pct_file"]) == (
-                distinct, percent)
+        for name, numbers in columns.items():
+            assert whole_file_numbers(file_summary, name) == numbers
