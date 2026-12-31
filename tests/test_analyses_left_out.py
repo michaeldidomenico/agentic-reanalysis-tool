@@ -297,8 +297,8 @@ def test_the_model_is_told_when_to_leave_an_analysis_out(project, model_service)
     assert "at most the first 1000 rows of each file" in told
     assert "constant or mostly missing" in told
     assert "A binary variable of the plan may look constant in those rows" in told
-    assert "do not leave the analysis out for that reason alone" in told
-    assert 'Say what you saw in the field named "decision_notes"' in told
+    assert "do not leave an analysis out only because a column looks constant" in told
+    assert 'describe the column in the field named "decision_notes"' in told
 
 
 def test_a_summary_that_explains_why_it_is_empty_is_not_called_a_fault():
