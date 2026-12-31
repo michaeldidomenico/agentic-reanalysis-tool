@@ -332,10 +332,10 @@ and "logistic" for binary outcomes. Note ambiguity in the field named "decision_
 6. Return ONLY valid JSON matching the provided JSON schema — no commentary.
 7. If an analysis of the plan cannot be done with these data, do not list it in the field \
 named "estimands". List it in the field named "analyses_left_out" instead: name the analysis \
-in the plan's words and give the reason. Leave an analysis out when the data have no column for the outcome, no column for the \
-treatment, or no column for a variable that the plan's design requires. The blocks or strata \
-of a blocked design are such a variable. Do not put a column that measures something else in \
-its place. If no analysis can be done, return an empty list for "estimands" and an empty \
+in the plan's words and give the reason. Leave an analysis out when the data have no column \
+for the outcome, no column for the treatment, or no column for a variable that the plan's \
+design requires. The blocks or strata of a blocked design are such a variable. Do not put a \
+column that measures something else in its place. If no analysis can be done, return an empty list for "estimands" and an empty \
 string for the field named "primary_outcome". If every analysis can be done, return an empty \
 list for "analyses_left_out".
 8. The schema summary shows at most the first 1000 rows of each file. When a file has more \

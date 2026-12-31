@@ -292,7 +292,7 @@ def test_the_model_is_told_when_to_leave_an_analysis_out(project, model_service)
     assert "no column for the treatment" in told
     assert "blocks or strata" in told
     # A summary with no analysis is allowed.
-    assert "If no analysis can be done, return an empty list of estimands" in told
+    assert 'If no analysis can be done, return an empty list for "estimands"' in told
     # What the model cannot judge from the first 1000 rows.
     assert "at most the first 1000 rows of each file" in told
     assert "constant or mostly missing" in told
