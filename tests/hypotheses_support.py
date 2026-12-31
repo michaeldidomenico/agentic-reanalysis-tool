@@ -1,0 +1,172 @@
+"""Made-up replies and a stand-in model service for the tests about hypotheses.
+
+Two test files use these: one about the replies that the tool accepts, and one
+about what the tool tells the model.  Nothing here uses the network.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+from click.testing import CliRunner
+from openai.resources.chat.completions import Completions
+
+from reanalysis_tool.cli import main
+from reanalysis_tool.config import load_config
+from reanalysis_tool.orchestrator import run_with_agents
+
+DATA = "m1,m3,treat\n1,2,0\n0,1,1\n"
+
+# The model writes this where the plan does not give an item.
+NOT_STATED = "not stated"
+# The tool writes this where the model left an item blank or out.
+NOT_REPORTED = "not reported"
+
+# The items that the tool keeps about the test of each hypothesis.  Each is text.
+ITEMS = (
+    "hypothesis_tested",
+    "null_type",
+    "test_statistic",
+    "p_value_method",
+    "sidedness",
+    "significance_level",
+    "multiple_testing_adjustment",
+    "test_inversion",
+    "role",
+)
+EVERY_PART = {"label", "statement", "outcomes", *ITEMS}
+
+VOTED = {"outcome_column": "m1", "treatment_column": "treat", "model_family": "OLS"}
+
+# The plan says everything about this hypothesis.
+H1 = {
+    "label": "H1",
+    "statement": "Good news about the incumbent raises the share who vote for the incumbent.",
+    "outcomes": ["vote for the incumbent (M1)"],
+    "hypothesis_tested": "The average treatment effect of good news on M1 is zero.",
+    "null_type": "weak",
+    "test_statistic": "t-statistic of the coefficient on treatment",
+    "p_value_method": "randomization inference with 2000 draws of the assignment",
+    "sidedness": "one-sided, in the direction of a positive effect",
+    "significance_level": "0.05",
+    "multiple_testing_adjustment": "Benjamini-Hochberg across H1 to H4",
+    "test_inversion": "none",
+    "role": "confirmatory",
+}
+# The plan states this hypothesis, gives it no label, and says nothing of its test.
+H2 = {
+    "label": "",
+    "statement": "Bad news about the incumbent lowers turnout.",
+    "outcomes": ["turnout (M3)"],
+    **dict.fromkeys(ITEMS, NOT_STATED),
+}
+# A sharp hypothesis about effects other than zero, tested with a rank statistic,
+# and inverted to make a confidence interval.  It has no label either, and its
+# statement is long.  The words "none" and "5 percent" are the plan's own.
+H3 = {
+    "label": "",
+    "statement": (
+        "Among voters who expected worse of the incumbent than the information "
+        "showed, the information raises the evaluation of the incumbent, and it "
+        "does so most for the few voters who respond most strongly, so that the "
+        "effect is concentrated in the upper tail of the distribution of the "
+        "outcome and is small or absent for most voters in the study."
+    ),
+    "outcomes": ["evaluation of the incumbent (M5)", "vote for the incumbent (M1)"],
+    "hypothesis_tested": (
+        "Constant additive effect: y_i(1) = y_i(0) + tau for every voter i, "
+        "for each tau from -1 to 1 in steps of 0.05."
+    ),
+    "null_type": "sharp",
+    "test_statistic": "Stephenson rank statistic with s = 6",
+    "p_value_method": "exact permutation distribution within blocks",
+    "sidedness": "two-sided",
+    "significance_level": "5 percent",
+    "multiple_testing_adjustment": "none",
+    "test_inversion": "The 95 percent confidence set is every tau not rejected.",
+    "role": "secondary",
+}
+NO_COLUMN_FOR_EQ13 = {
+    "analysis": "H10: effect of the information on the answer to question Eq13",
+    "reason": "No column of the data holds the answers to Eq13.",
+}
+H10 = {
+    "label": "H10",
+    "statement": "The information changes the answer to question Eq13.",
+    "outcomes": ["answer to question Eq13"],
+    "hypothesis_tested": "No difference in means between the two groups.",
+    "null_type": NOT_STATED,
+    "test_statistic": "two-sample t-statistic",
+    "p_value_method": NOT_STATED,
+    "sidedness": "two-sided",
+    "significance_level": "0.05",
+    "multiple_testing_adjustment": NOT_STATED,
+    "test_inversion": NOT_STATED,
+    "role": "exploratory",
+}
+
+
+def new_project(tmp_path: Path, monkeypatch) -> Path:
+    """A new project with one data file and a made-up key."""
+    monkeypatch.setenv("OPENROUTER_API_KEY", "made-up-key")
+    folder = tmp_path / "project"
+    outcome = CliRunner().invoke(main, ["init", "--path", str(folder)])
+    assert outcome.exit_code == 0, outcome.output
+    (folder / "input" / "raw_data" / "data.csv").write_text(DATA)
+    return folder
+
+
+def stand_in_model_service(monkeypatch) -> SimpleNamespace:
+    """Stand in for the model service.
+
+    `reply` is the summary that the made-up model returns, as a Python dict.
+    `requests` keeps what the tool sent each time.
+    """
+    service = SimpleNamespace(reply={}, requests=[])
+
+    def fake_create(self, **kwargs):
+        service.requests.append(kwargs)
+        return SimpleNamespace(
+            choices=[SimpleNamespace(
+                finish_reason="stop",
+                message=SimpleNamespace(content=json.dumps(service.reply)),
+            )],
+            usage={},
+        )
+
+    monkeypatch.setattr(Completions, "create", fake_create)
+    return service
+
+
+def start_one_run(project: Path):
+    """Call `run_with_agents`, as `reanalysis run` does, with one made-up agent.
+
+    Returns the plan summary that the agent was handed, or None if it got none,
+    and the folder of the run.
+    """
+    handed = []
+
+    def agent(run_dir, summary):
+        handed.append(summary)
+        return {"validation_status": "accepted"}
+
+    workspace = project / "ai_work" / "runs" / "run_0001"
+    run_with_agents(load_config(project / "config.yaml"), [workspace], ["any"], agent)
+    assert len(handed) == 1
+    return handed[0], workspace
+
+
+def summary_file(workspace: Path) -> dict:
+    """The summary as the agent finds it in its own folder."""
+    return json.loads((workspace / "work" / "analysis_spec.json").read_text())
+
+
+def reply_with(hypotheses, estimands=(VOTED,), left_out=()) -> dict:
+    """A made-up reply of the model."""
+    return {
+        "primary_outcome": "m1" if estimands else "",
+        "estimands": list(estimands),
+        "analyses_left_out": list(left_out),
+        "hypotheses": hypotheses,
+    }
