@@ -50,13 +50,15 @@ has the fields listed at the end of this rule. This rule calls them the parts of
 Rules 3 and 4 do not apply here: this rule has no fallback value. Where the plan does not \
 give a part, write exactly "{NOT_STATED}". The field named "outcomes" holds a list. So where \
 the plan does not name the outcomes of a hypothesis, write a list that holds only \
-"{NOT_STATED}". Write \
-"none" only when the plan itself says that the researchers will not do it, for example "we make no \
-adjustment for multiple comparisons". A plan that says nothing about an adjustment gets \
+"{NOT_STATED}". Some parts name a procedure that a plan may decline to use, such as an \
+adjustment for multiple testing or a confidence interval. For such a part write "none" only \
+when the plan itself says that the researchers will not use the procedure, for example "we \
+make no adjustment for multiple comparisons". A plan that says nothing about an adjustment gets \
 "{NOT_STATED}", not "none". Do not infer one part from another, from common practice, from \
 the estimands of rule 5, or from another hypothesis. Where one sentence of the plan covers \
 several hypotheses, for example "all tests are two-sided at the 0.05 level", that sentence \
-states the part for each of them. Use the plan's words. The fields of an entry follow, \
+states the part for each of them. Where the plan gives a part, write it in the plan's \
+words. The fields of an entry follow, \
 each with its name before the colon:
 - label: the plan's name for the hypothesis, such as "H1" or "H2a". If the plan gives none, \
 write a few words that say what the hypothesis is about, such as "SMS and speed of \
@@ -69,8 +71,8 @@ that the test may reject.
 - outcomes: the outcomes that the hypothesis is about, named as the plan names them, not as \
 columns.
 - hypothesis_tested: the hypothesis that the plan's test may reject, in the plan's words and \
-in full detail. Say which quantity it is about, and which value or range of values it gives \
-that quantity. The plan decides both: for example "the ATE is zero", "the ATT is zero", "the \
+in full detail. Where the plan says them, give the quantity that the hypothesis is about \
+and the value or range of values that it gives that quantity. The plan decides both: for example "the ATE is zero", "the ATT is zero", "the \
 ATE is 5", "the ATE is no smaller than 2", "no unit would have shown any change under \
 treatment" (the sharp null hypothesis of no effects), or a set of hypothesized effects, such \
 as "a constant effect of tau for every unit, for each tau from -1 to 1". If the plan names \
@@ -95,8 +97,10 @@ make the test one-sided.
 - multiple_testing_adjustment: the procedure, and the hypotheses or outcomes that it covers, \
 such as "Benjamini-Hochberg across H1 to H4".
 - confidence_interval: how the plan makes a confidence interval or confidence set for this \
-hypothesis, in the plan's words. Say whether the plan calculates the interval directly, such \
-as the estimate plus or minus 1.96 standard errors, or by inverting a test. For an inverted \
+hypothesis, in the plan's words. If the plan says how it makes the interval, record that. \
+The plan may calculate the interval directly, for example as the estimate plus or minus 1.96 \
+standard errors. Or it may invert a test. If the plan promises an interval and does not say \
+how, write the plan's words and add "method not stated". For an inverted \
 test give the details that the plan gives: the hypothesized effects tested, the model of \
 effects, the test statistic, the way of getting each p-value, and the level.
 - role: the plan's own word for the standing of the hypothesis, such as confirmatory, \
