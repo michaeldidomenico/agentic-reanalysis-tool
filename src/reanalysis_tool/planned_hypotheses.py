@@ -56,8 +56,9 @@ when the plan itself says that the researchers will not use the procedure, for e
 make no adjustment for multiple comparisons". A plan that says nothing about an adjustment gets \
 "{NOT_STATED}", not "none". Do not infer one part from another, from common practice, from \
 the estimands of rule 5, or from another hypothesis. Where one sentence of the plan covers \
-several hypotheses, for example "all tests are two-sided at the 0.05 level", that sentence \
-states the part for each of them. Where the plan gives a part, write it in the plan's \
+several hypotheses, write what that sentence states in the entry of each hypothesis that it \
+covers. For example, after "all tests are two-sided at the 0.05 level", write "two-sided" \
+for "sidedness" and "0.05" for "significance_level" in the entry of every hypothesis. Where the plan gives a part, write it in the plan's \
 words. The fields of an entry follow, \
 each with its name before the colon:
 - label: the plan's name for the hypothesis, such as "H1" or "H2a". If the plan gives none, \
