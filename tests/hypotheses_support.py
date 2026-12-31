@@ -26,7 +26,6 @@ NOT_REPORTED = "not reported"
 # The items that the tool keeps about the test of each hypothesis.  Each is text.
 ITEMS = (
     "hypothesis_tested",
-    "null_type",
     "test_statistic",
     "p_value_method",
     "sidedness",
@@ -45,7 +44,6 @@ H1 = {
     "statement": "Good news about the incumbent raises the share who vote for the incumbent.",
     "outcomes": ["vote for the incumbent (M1)"],
     "hypothesis_tested": "The average treatment effect of good news on M1 is zero.",
-    "null_type": "weak",
     "test_statistic": "t-statistic of the difference in means, with HC2 standard errors",
     "p_value_method": "randomization inference with 2000 draws of the assignment",
     "sidedness": "one-sided, in the direction of a positive effect",
@@ -80,7 +78,6 @@ H3 = {
         "Constant additive effect: y_i(1) = y_i(0) + tau for every voter i, "
         "for each tau from 0 to 1 in steps of 0.05."
     ),
-    "null_type": "sharp",
     "test_statistic": "Stephenson rank statistic with s = 6",
     "p_value_method": "exact permutation distribution within blocks",
     "sidedness": "one-sided, against effects larger than tau",
@@ -100,7 +97,6 @@ H10 = {
     "statement": "The information changes the answer to question Eq13.",
     "outcomes": ["answer to question Eq13"],
     "hypothesis_tested": "No difference in means between the two groups.",
-    "null_type": NOT_STATED,
     "test_statistic": "two-sample t-statistic",
     "p_value_method": NOT_STATED,
     "sidedness": "two-sided",

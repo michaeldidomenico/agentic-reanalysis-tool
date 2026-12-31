@@ -102,7 +102,7 @@ def test_an_entry_that_states_no_hypothesis_is_dropped_and_counted(
 
 @pytest.mark.parametrize(("place", "item", "blank"), [
     (0, "hypothesis_tested", ""),
-    (1, "null_type", "   "),
+    (1, "hypothesis_tested", "   "),
     (0, "test_statistic", None),
     (1, "p_value_method", "absent"),
     (0, "sidedness", "absent"),
@@ -236,7 +236,7 @@ def test_entries_that_look_alike_are_all_kept_and_share_nothing(project, model_s
 
 @pytest.mark.parametrize(("item", "words"), [
     # A plan may test that two distributions are equal, or bound an effect.
-    ("null_type", "the two outcome distributions are equal"),
+    ("hypothesis_tested", "the two outcome distributions are equal"),
     # These are the model's answers, whatever we think of them.  Only a blank
     # is marked "not reported".
     ("confidence_interval", "N/A"),

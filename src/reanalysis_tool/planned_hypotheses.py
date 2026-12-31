@@ -29,7 +29,6 @@ NO_LIST_NOTE = (
 # words, because plans differ too much for a fixed set of allowed values.
 TEST_ITEMS = (
     "hypothesis_tested",
-    "null_type",
     "test_statistic",
     "p_value_method",
     "sidedness",
@@ -55,27 +54,27 @@ adjustment for multiple comparisons". A plan that says nothing about an adjustme
 the estimands of rule 5, or from another hypothesis. Where one sentence of the plan covers \
 several hypotheses, for example "all tests are two-sided at the 0.05 level", that sentence \
 states the part for each of them. Use the plan's words. The parts of an entry:
-- label: the plan's name for the hypothesis, such as "H1" or "H2a". An empty string if the \
-plan gives none.
-- statement: the claim about the world, in the plan's words, for example "the information \
-raises turnout". This is the claim that the researchers expect to hold. It is not the \
-hypothesis that the test may reject.
+- label: the plan's name for the hypothesis, such as "H1" or "H2a". If the plan gives none, \
+write a few words that say what the hypothesis is about, such as "SMS and speed of \
+scheduling".
+- statement: the claim about the world, in the plan's words. Plans usually state it as an \
+alternative or scientific hypothesis, for example "People who are sent the SMS message will \
+be quicker to schedule their appointments than people who were not assigned the SMS \
+message." This is the claim that the researchers expect to hold. It is not the hypothesis \
+that the test may reject.
 - outcomes: the outcomes that the hypothesis is about, named as the plan names them, not as \
 columns.
-- hypothesis_tested: the hypothesis that the plan's test may reject, in the plan's words. It \
-is often a hypothesis of no effect. It may be about effects other than zero, such as "the \
-effect is at most 0.1", or a set of hypothesized effects, such as "a constant effect of tau, \
-for each tau from -1 to 1". If the plan names the units, arms or subgroup compared, keep \
-those words here. If the plan gives the statement and never says what its test may reject, \
+- hypothesis_tested: the hypothesis that the plan's test may reject, in the plan's words and \
+in full detail. Say which quantity it is about, and which value or range of values it gives \
+that quantity. The plan decides both: for example "the ATE is zero", "the ATT is zero", "the \
+ATE is 5", "the ATE is no smaller than 2", "no unit would have shown any change under \
+treatment" (the sharp null hypothesis of no effects), or a set of hypothesized effects, such \
+as "a constant effect of tau for every unit, for each tau from -1 to 1". If the plan names \
+the units, arms or subgroup compared, keep those words here. Do not fit the plan's \
+hypothesis to one of these examples, and do not decide what it is from the test statistic or \
+from the way of getting the p-value. If the plan says only "no difference" or "no effect", \
+write those words. If the plan gives the statement and never says what its test may reject, \
 write "{NOT_STATED}". Do not turn the statement into a hypothesis of no effect.
-- null_type: "weak" if the plan says that the hypothesis tested is about an average effect, \
-such as an ATE, ITT, ATT, CATE or LATE equal to some value. "sharp" if the plan says that it \
-is about the potential outcomes of every unit, such as no effect for any unit, or the same \
-effect tau for every unit. Any other kind in the plan's words, such as equality of two \
-distributions. Decide this from what the plan says about the hypothesis tested, never from \
-the test statistic or from the way of getting the p-value: a t-statistic can test a sharp \
-hypothesis, and "randomization inference" does not by itself say which kind the plan means. \
-If the plan says only "no difference" or "no effect", write "{NOT_STATED}".
 - test_statistic: the quantity computed from the data and compared with its reference \
 distribution, with any value that the plan fixes for it: for example a difference in means, \
 a t-statistic with the standard error that the plan names, a Wilcoxon rank sum statistic, or \
@@ -83,7 +82,8 @@ a Stephenson rank statistic with s = 6.
 - p_value_method: how the plan gets the p-value from the statistic, that is, the reference \
 distribution: for example a t distribution with stated degrees of freedom, a Normal \
 approximation, randomization inference with the number of draws and any blocks or clusters \
-that it respects, or a bootstrap.
+that it respects, or a bootstrap. Say whether the method rests on a large-sample \
+approximation, and on which one, if the plan says so.
 - sidedness: one-sided, with its direction, or two-sided. A directional statement does not \
 make the test one-sided.
 - significance_level: the significance level of the test, as the plan writes it, such as \
@@ -91,9 +91,10 @@ make the test one-sided.
 - multiple_testing_adjustment: the procedure, and the hypotheses or outcomes that it covers, \
 such as "Benjamini-Hochberg across H1 to H4".
 - confidence_interval: how the plan makes a confidence interval or confidence set for this \
-hypothesis, in the plan's words. Say whether the plan inverts the test, which hypothesized \
-effects it tests, and the level. If the plan makes the interval another way, such as the \
-estimate plus or minus 1.96 standard errors, say that.
+hypothesis, in the plan's words. Say whether the plan calculates the interval directly, such \
+as the estimate plus or minus 1.96 standard errors, or by inverting a test. For an inverted \
+test give the details that the plan gives: the hypothesized effects tested, the model of \
+effects, the test statistic, the way of getting each p-value, and the level.
 - role: the plan's own word for the standing of the hypothesis, such as confirmatory, \
 exploratory, primary or secondary. Do not turn "primary" into "confirmatory" or "secondary" \
 into "exploratory"."""
@@ -117,7 +118,6 @@ class PlannedHypothesis(BaseModel):
     statement: str
     outcomes: list[str] = Field(default_factory=lambda: [NOT_REPORTED])
     hypothesis_tested: str = NOT_REPORTED
-    null_type: str = NOT_REPORTED
     test_statistic: str = NOT_REPORTED
     p_value_method: str = NOT_REPORTED
     sidedness: str = NOT_REPORTED

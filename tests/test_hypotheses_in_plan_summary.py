@@ -15,10 +15,11 @@ Multiple Comparisons".  The EGAP guide to pre-analysis plans asks for the same.
 
 A planned test has several parts, and the summary keeps them apart:
 
-- the hypothesis tested.  It may be weak, about an average (ATE = 0, ITT = 0),
-  or sharp, about the potential outcomes of every unit.  It need not be a
-  hypothesis of no effect: a researcher may test a set of hypothesized effects
-  and invert those tests to make a confidence interval;
+- the hypothesis tested, in full detail and in the plan's words: that the ATE
+  is zero, that the ATT is zero, that the ATE is 5, that no unit would have
+  shown any change (the sharp null hypothesis of no effects), or a set of
+  hypothesized effects that a researcher tests and inverts to make a confidence
+  interval.  The tool does not sort these into kinds: the plan decides;
 - the test statistic, such as a t-statistic, a Wilcoxon rank statistic, or a
   Stephenson rank statistic with a chosen s;
 - how the plan gets the p-value, the side, the level, and any adjustment for
