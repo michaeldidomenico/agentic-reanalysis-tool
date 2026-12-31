@@ -50,10 +50,11 @@ The analysis plan is the source of truth.
   code references real columns.
 - `work/analysis_spec.json` -- **optional, advisory**. If present it is ONE
   defensible reading of the plan produced by a deterministic extractor. It is
-  useful context, but it is NOT binding: follow the plan's explicit requirements,
-  and where the extractor's spec is a default or an inference (rather than explicit
-  plan language), you may choose differently. If it is absent, work from
-  `plan_text.md` directly.
+  useful context, but it is NOT binding: follow the plan's explicit requirements.
+  Where the spec holds an inference and not the plan's explicit language, you may
+  choose differently. Where a field of the spec says "not stated", the plan did
+  not say. "not stated" is not the name of a method. If the file is absent, work
+  from `plan_text.md` directly.
 - `input/raw_data/` -- raw data files (CSV, Parquet, Excel).
 
 ## What You Must Produce
@@ -71,8 +72,11 @@ The analysis plan is the source of truth.
 2. Load data from `input/raw_data/`. Check actual column names match the plan/spec.
 3. Apply any exclusion rules BEFORE fitting models.
 4. Create derived outcome variables as described in the plan/spec transformations.
-5. Fit models using statsmodels (smf.ols or smf.logit) with the requested
-   variance estimator.
+5. Fit the models with the estimator and the standard errors that the plan
+   states. The spec repeats them in `model_family` and `vcov_type`. Where the
+   spec says "not stated", the plan did not say, so the choice is yours. Record
+   each such choice and your reason in the `decision_notes` of that result in
+   `output/results.json`. statsmodels is installed.
 6. Write results to `output/results.json` as a valid JSON array.
 7. If you get errors, diagnose them from the actual traceback and fix the issue.
 8. Common pitfalls:
